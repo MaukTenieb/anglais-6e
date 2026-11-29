@@ -172,7 +172,7 @@ function Chapitre(id) {
       act('🎧', 'Écoute', () => push(Ecoute(id))),
       act('▶️', 'Séance', () => push(Jeu({ ch: id, mode: 'seance' }))),
       act('⏱️', 'Chrono', () => push(Jeu({ ch: id, mode: 'chrono' }))),
-      act('⚔️', p >= 3 ? 'Duel' : 'Duel : palier 3', () => push(Jeu({ ch: id, mode: 'duel' })), p < 3),
+      act('⚔️', p >= 3 ? 'Duel' : 'Duel dès le palier 3', () => push(Jeu({ ch: id, mode: 'duel' })), p < 3),
       isVoc ? act('🃏', 'Memory', () => push(Memory(id))) : null),
     isVoc && VOCAB[id] ? h('section', { class: 'fiche' }, h('h3', {}, 'Thèmes'), h('ul', {}, Object.values(VOCAB[id].groups).map(g => h('li', {}, g[0])))) : c.rules && c.rules.length ? h('section', { class: 'fiche' }, h('h3', {}, 'La règle'), h('p', { class: 'rule' }, c.rules[0][1])) : null,
     navBar(''));
@@ -207,21 +207,21 @@ function Ecoute(id) {
 // ---------- Caractères des Masks en duel (transposés de leurs fiches Korong!) ----------
 const TRAITS = {
   unkle_maukie: { t: 'Un tambour bat de plus en plus vite : réponds avant le coup suivant.', timer: i => Math.max(6, 14 - i * 0.6), drum: 1 },
-  dogxim: { t: 'Une attaque sur quatre compte double, pour lui comme pour toi.', dbl: i => i % 4 === 3 },
+  dogxim: { t: 'Une question sur quatre compte double, pour lui comme pour toi.', dbl: i => i % 4 === 3 },
   c7h5n3o6: { t: 'Une armure énorme : il encaisse 11 coups au lieu de 8.', hp: 11 },
-  naphta: { t: 'Une attaque sur quatre prend feu : une erreur y brûle deux de tes allumettes.', fire: i => i % 4 === 1 },
+  naphta: { t: 'Une question sur quatre prend feu : une erreur sur elle te coûte deux allumettes.', fire: i => i % 4 === 1 },
   tsui_pen: { t: 'Un voile de papillons cache les réponses pendant deux secondes.', veil: 2000 },
   honey_buzzard: { t: 'Un tour sur trois se joue en six secondes.', timer: i => i % 3 === 2 ? 6 : null },
   hatra_loves: { t: 'Les réponses changent de place au bout d\'une seconde.', bounce: 1000 },
-  croisiere_noire: { t: 'Un essaim l\'entoure : quatre réponses à chaque question, et des questions plus dures.', lvl: 3, buzz: 1 },
+  croisiere_noire: { t: 'Un essaim l\'entoure : quatre réponses par question et des questions plus dures.', lvl: 3, buzz: 1 },
   aube: { t: 'Chacune de tes erreurs lui rend une allumette.', heal: 1 },
   silent_pact: { t: 'Duel en silence : ni voix ni bruitages.', mute: 1 },
-  maiden_call: { t: 'Le téléphone sonne : une question sur trois se joue à l\'oreille.', listen: i => i % 3 === 1 },
+  maiden_call: { t: 'Le téléphone sonne : une question sur trois passe uniquement par l\'oreille.', listen: i => i % 3 === 1 },
   plague_of_justinian: { t: 'Ton temps de réponse raccourcit à chaque tour.', timer: i => Math.max(5, 16 - i) },
   poisoned_well: { t: 'Une question facile, puis une difficile, à tour de rôle.', alt: 1 },
   cadaver_synod: { t: 'Quand tu mènes, une erreur brûle deux de tes allumettes.', lead: 1 },
   truce: { t: 'Ils sont deux : il faut deux bonnes réponses de suite pour les toucher.', pair: 1 },
-  grand_colonel: { t: 'Toutes tes leçons se mélangent, et il encaisse 12 coups.', hp: 12, mix: 1 },
+  grand_colonel: { t: 'Toutes tes leçons se mélangent et il encaisse 12 coups.', hp: 12, mix: 1 },
   malika: { t: 'Après une erreur, ta prochaine bonne réponse rapporte 3 secondes.' },
   auvergne: { t: 'Il fredonne un indice : note grave, la réponse est à gauche ; note aiguë, à droite.' },
 };
@@ -300,7 +300,7 @@ function Jeu(opt) {
   const el = h('main', { class: 'screen jeu mode-' + mode + (T.mute ? ' muted' : ''), style: { '--mc': m.c } },
     h('header', { class: 'top' }, h('button', { class: 'ghost back', 'aria-label': 'Quitter', onclick: () => { A.sfx('tap'); pop(); } }, '✕'), bar, comboEl),
     h('section', { class: 'stage' }, h('div', { class: 'guide' }, mk, bubble), hud), area, foot);
-  if (!items.length) { area.append(h('p', { class: 'empty' }, mode === 'revisions' ? 'Rien à réviser pour l\'instant. Joue une séance : ses cartes reviendront ici le jour où il faudra les revoir.' : 'Aucun exercice de ce type pour ce chapitre.')); return { el }; }
+  if (!items.length) { area.append(h('p', { class: 'empty' }, mode === 'revisions' ? 'Rien à réviser pour l\'instant. Joue une séance : ses cartes reviendront ici le jour venu.' : 'Aucun exercice de ce type pour ce chapitre.')); return { el }; }
 
   let prevHp = 3, prevBoss = null;
   let lastLit = false;
@@ -363,7 +363,7 @@ function Jeu(opt) {
     area.append(box);
     if (mode === 'duel' && T.veil) { const v = h('div', { class: 'veil', 'aria-hidden': 'true' }, '🦋 🦋 🦋'); box.append(v); setTimeout(() => v.remove(), T.veil); }
     if (mode === 'duel' && T.bounce) setTimeout(() => { if (area.dataset.locked) return; const bs = [...box.querySelectorAll('.opt')]; rnd.shuffle(bs).forEach(b => box.append(b)); A.sfx('flip'); }, T.bounce);
-    if (mode === 'revisions') foot.append(h('button', { class: 'cta ghost2 hum', 'aria-label': 'Indice d\'Auvergne', onclick: () => { const k = it.opts.indexOf(it.ans[0]); A.hum(k % 2 === 0); setFace(mk, 'think'); } }, '🎵 Fredonner un indice'));
+    if (mode === 'revisions') foot.append(h('button', { class: 'cta ghost2 hum', 'aria-label': 'Fredonner un indice', onclick: () => { const k = it.opts.indexOf(it.ans[0]); A.hum(k % 2 === 0); setFace(mk, 'think'); } }, '🎵 Fredonner un indice'));
   }
   function renderSpeak(it) {
     const pic = IMG[it.q] ? h('img', { class: 'pic', src: 'img/voc/' + IMG[it.q].f, alt: '' }) : null;
@@ -479,7 +479,7 @@ function Jeu(opt) {
     setTimeout(() => document.addEventListener('keydown', onKey), 150);
   }
   const PRAISE = ['Juste !', 'Bien vu !', 'Exact !', 'Parfait !', 'Bravo !', 'Yes!', 'Spot on!', 'Nice one!'];
-  const pickPraise = () => combo >= 5 ? `Combo ×${combo} !` : rnd.pick(PRAISE);
+  const pickPraise = () => combo >= 5 ? `${combo} d'affilée !` : rnd.pick(PRAISE);
 
   function finish() {
     if (done) return; done = true; clearInterval(tInt); A.stopVoice();
@@ -606,7 +606,7 @@ function Defi() {
 function Collection() {
   const ids = Object.keys(MASKS).sort((a, b) => MASKS[a].no - MASKS[b].no);
   const owned = id => !!st.masks[id] || (id === MODES.review.mask && S.known(st) >= 50) || (id === MODES.chrono.mask && Object.values(st.chapters).some(c => (c.chrono || 0) >= 20)) || (id === MODES.duel.mask && Object.values(st.chapters).some(c => c.p >= PALIERS));
-  const how = id => { const c = CHAPTERS.find(x => x.mask === id); if (c) return `Palier 5 de « ${c.t} »`; if (id === MODES.review.mask) return '50 mots acquis'; if (id === MODES.chrono.mask) return '20 bonnes réponses en un chrono'; return 'Un chapitre au palier 5'; };
+  const how = id => { const c = CHAPTERS.find(x => x.mask === id); if (c) return `Palier 5 de « ${c.t} »`; if (id === MODES.review.mask) return '50 mots acquis'; if (id === MODES.chrono.mask) return '20 bonnes réponses au chrono'; return 'Un chapitre au palier 5'; };
   const lockInfo = id => { const c = CHAPTERS.find(x => x.mask === id); if (!c) return h('small', { title: how(id) }, how(id)); return h('span', { class: 'lock', title: how(id), 'aria-label': how(id) }, h('span', { class: 'chn' }, String(CHAPTERS.indexOf(c) + 1).padStart(2, '0')), h('span', { class: 'pal' }, Array.from({ length: PALIERS }, (_, k) => h('i', { class: k < palier(c.id) ? 'on' : '' })))); };
   const el = h('main', { class: 'screen coll' }, topBar(false, 'Collection'),
     h('section', { class: 'cards' }, ids.map(id => { const o = owned(id), m = MASKS[id];
@@ -641,7 +641,7 @@ function Reglages() {
   const el = h('main', { class: 'screen regl' }, topBar(false, 'Réglages'),
     sl('voice', '🗣️ Voix'), sl('sfx', '🔔 Effets'), sl('music', '🎵 Musique'), tg('motion', '💥 Secousses et étincelles'), tg('webvoice', '🔈 Voix du navigateur pour les phrases sans enregistrement'),
     h('h3', {}, 'Sauvegarde'),
-    h('p', { class: 'hint' }, 'Ta progression est enregistrée sur cet appareil. Pour continuer sur un autre appareil, copie le code, puis colle-le dans cette case sur le nouvel appareil.'),
+    h('p', { class: 'hint' }, 'Ta progression reste sur cet appareil. Pour la retrouver ailleurs, copie ce code et colle-le dans cette case sur l\'autre appareil.'),
     code,
     h('div', { class: 'acts' }, h('button', { class: 'cta ghost2', onclick: () => { code.value = S.exportCode(st); code.select(); } }, '📤 Code'),
       h('button', { class: 'cta ghost2', onclick: () => { try { st = S.importCode(code.value); S.save(st); A.setVolumes(st.settings); code.value = '✔ Progression chargée.'; } catch { code.value = 'Ce code ne marche pas. Recopie-le en entier.'; } } }, '📥 Charger')),

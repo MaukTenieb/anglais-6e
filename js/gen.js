@@ -133,7 +133,7 @@ G.g2 = [
     const d = near ? (p[2] ? 'These' : 'This') : (p[2] ? 'Those' : 'That');
     const s = `${d} ${p[0]} ${p[2] ? 'are' : 'is'} ${p[1]}.`;
     const alt = `${cap(p[1])} ${p[2] ? 'are' : 'is'} ${d.toLowerCase()} ${p[0]} .`;
-    return order('g2.order', `Remets dans l'ordre (${near ? 'proche' : 'loin'}).`, s, r, { alts: [alt], why: 'Démonstratif + nom + be + la fin de la phrase.' });
+    return order('g2.order', `Remets dans l'ordre (${near ? 'proche' : 'loin'}).`, s, r, { alts: [alt], why: 'Démonstratif + nom + be + fin de la phrase.' });
   },
 ];
 
@@ -153,8 +153,8 @@ G.g3 = [
     const o = owner(r), n = r.pick(o.n || OBJ.map(x => x[0]));
     const q = `${o.d} → ___ ${n}`;
     const why = { his: 'his : garçon, homme ou animal de compagnie mâle.', her: 'her : fille, femme ou animal de compagnie femelle.', its: 'its : objet ou animal sauvage.', their: 'their : plusieurs possesseurs.' }[o.det];
-    if (lvl === 3) return typed('g3.det', 'Écris le possessif qui remplace le possesseur.', q, o.det, { why, say: `${o.det} ${n}` });
-    return choice('g3.det', 'Quel possessif remplace le possesseur ?', q, o.det, (lvl === 1 ? r.shuffle(uniq([o.det, ...r.sample(['his', 'her', 'its', 'their'].filter(x => x !== o.det && !(o.pet && x === 'its')), 2)])) : ['my', 'your', 'his', 'her', 'its', 'our', 'their'].filter(x => !(o.pet && x === 'its'))), { why, say: `${o.det} ${n}` });
+    if (lvl === 3) return typed('g3.det', 'Écris le possessif qui correspond au possesseur.', q, o.det, { why, say: `${o.det} ${n}` });
+    return choice('g3.det', 'Quel possessif correspond au possesseur ?', q, o.det, (lvl === 1 ? r.shuffle(uniq([o.det, ...r.sample(['his', 'her', 'its', 'their'].filter(x => x !== o.det && !(o.pet && x === 'its')), 2)])) : ['my', 'your', 'his', 'her', 'its', 'our', 'their'].filter(x => !(o.pet && x === 'its'))), { why, say: `${o.det} ${n}` });
   },
   (r, lvl) => { // pronom sujet -> possessif
     const P = [['I', 'my'], ['you', 'your'], ['he', 'his'], ['she', 'her'], ['we', 'our'], ['they', 'their']];
@@ -162,8 +162,8 @@ G.g3 = [
     const verb = ['I', 'you', 'we', 'they'].includes(p[0]) ? 'like' : 'likes';
     const q = `${cap(p[0])} ${verb} ___ ${n}.`;
     const s = `${cap(p[0])} ${verb} ${p[1]} ${n}.`;
-    if (lvl === 3) return typed('g3.pron', 'Complète avec le possessif qui va avec le sujet.', q, p[1], { say: s, why: `${p[0]} → ${p[1]}.` });
-    return choice('g3.pron', 'Complète avec le possessif qui va avec le sujet.', q, p[1], ['my', 'your', 'his', 'her', 'its', 'our', 'their'], { say: s, why: `${p[0]} → ${p[1]}.` });
+    if (lvl === 3) return typed('g3.pron', 'Complète avec le possessif qui correspond au sujet.', q, p[1], { say: s, why: `${p[0]} → ${p[1]}.` });
+    return choice('g3.pron', 'Complète avec le possessif qui correspond au sujet.', q, p[1], ['my', 'your', 'his', 'her', 'its', 'our', 'their'], { say: s, why: `${p[0]} → ${p[1]}.` });
   },
   (r, lvl) => { // traduire : toutes les possibilités
     const [en, fr, g] = r.pick(OBJ), col = r.pick(ADJ_COLOR.slice(0, 8));
@@ -311,7 +311,7 @@ G.g7 = [
   (r, lvl) => { // orthographe -ing
     const v = r.pick(['dance', 'run', 'sit', 'swim', 'write', 'make', 'take', 'come', 'shop', 'stop', 'play', 'read', 'go', 'have', 'drive', 'ride', 'hike', 'smile', 'clap', 'eat', 'sing', 'jog', 'win', 'live', 'listen', 'travel']);
     const f = ing(v);
-    const why = v === 'travel' ? 'travel → travelling : en anglais britannique, le l final double.' : /e$/.test(v) && f !== v + 'ing' ? 'Le e final tombe.' : (f.length === v.length + 4 ? 'Mot d\'une syllabe qui finit par une voyelle + une consonne : on double la consonne.' : 'On ajoute -ing.');
+    const why = v === 'travel' ? 'travel → travelling : en anglais britannique, le l final se double.' : /e$/.test(v) && f !== v + 'ing' ? 'Le e final tombe.' : (f.length === v.length + 4 ? 'Mot d\'une syllabe qui finit par une voyelle + une consonne : on double la consonne.' : 'On ajoute -ing.');
     return typed('g7.ing', 'Écris le verbe en -ing.', `${v} → ___`, f, { say: f, why });
   },
   (r, lvl) => { // négatif
@@ -363,7 +363,7 @@ G.g9 = [
   (r, lvl) => { // forme en -ed
     const v = r.pick(['complete', 'study', 'drop', 'visit', 'watch', 'invite', 'stop', 'marry', 'play', 'start', 'chat', 'jog', 'walk', 'dance', 'live', 'carry', 'travel', 'cry', 'love', 'help', 'listen', 'like', 'finish', 'kick', 'pass', 'climb', 'camp', 'save', 'hike', 'discover', 'destroy', 'wish', 'perform', 'recite']);
     const f = past(v);
-    const why = v === 'travel' ? 'travel → travelled : en anglais britannique, le l final double.' : /ied$/.test(f) ? 'Consonne + y : -ied.' : /e$/.test(v) ? 'Base en e : + d.' : (f.length === v.length + 3 ? 'Mot d\'une syllabe qui finit par une voyelle + une consonne : on double la consonne.' : 'Base + -ed.');
+    const why = v === 'travel' ? 'travel → travelled : en anglais britannique, le l final se double.' : /ied$/.test(f) ? 'Consonne + y : -ied.' : /e$/.test(v) ? 'Base en e : + d.' : (f.length === v.length + 3 ? 'Mot d\'une syllabe qui finit par une voyelle + une consonne : on double la consonne.' : 'Base + -ed.');
     return typed('g9.ed', 'Écris le prétérit.', `${v} → ___`, f, { say: f, why });
   },
   (r, lvl) => { // irréguliers enseignés
