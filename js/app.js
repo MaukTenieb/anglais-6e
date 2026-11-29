@@ -516,7 +516,7 @@ function Jeu(opt) {
     const fill = (q, a) => { let s = String(q || '').includes('___') ? String(q).replace(/___/g, a) : ''; s = s.replace(/(^|\s)Ø\s+/g, '$1').replace(/\s+([.,!?])/g, '$1').trim(); return s ? s[0].toUpperCase() + s.slice(1) : ''; };
     const missed = []; items.forEach(x => { if (x.retry && x.ans && !missed.some(m => m.q === x.q)) missed.push({ q: x.q, full: fill(x.q, String(x.ans[0])), a: String(x.ans[0]) }); });
     const learnt = ALLWORDS.filter(w => (!ch || w.ch === ch) && w.pos !== 'x' && new RegExp('\\b' + w.en.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(seenTxt)).slice(0, 6).map(w => ({ en: w.en, fr: w.fr }));
-    const done4 = items.slice(0, Math.max(i, 1)).filter(x => x.q && x.q.includes('___') && x.ans).slice(0, 4).map(x => ({ en: fill(x.q, String(x.ans[0])), fr: '' })).filter(x => x.en);
+    const done4 = items.slice(0, Math.max(i, 1)).filter(x => x.q && x.q.includes('___') && x.ans).slice(0, 8).map(x => ({ en: fill(x.q, String(x.ans[0])), fr: '' })).filter(x => x.en && x.en.split(/\s+/).length >= 3).slice(0, 4);
     if (!learnt.length) learnt.push(...done4);
     A.setMute(false);
     replace(Resultat({ mode, ch, okN, total, xp, best, won, gainP, unlocked, guideId, boss: opt.boss, label, missed: missed.slice(0, 5), learnt }));

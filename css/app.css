@@ -885,3 +885,10 @@ button, .opt, .tok, .mcard, .tile, .act { touch-action: manipulation; }
 @media (max-width: 600px) and (orientation: portrait) { .screen.jeu:not(.mode-duel):not(:has(.sol)) .stage { justify-content: flex-end !important; } .screen.jeu:not(.mode-duel):not(:has(.sol)) .guide .mask.actor { margin-top: 0 !important; } }
 @media (max-width: 600px) and (orientation: portrait) { .screen.jeu:not(.mode-duel):not(:has(.sol)) > .stage { flex: 1 1 auto !important; } .screen.jeu:not(.mode-duel):not(:has(.sol)) > .area { flex: 0 0 auto !important; } }
 @media (max-width: 600px) and (orientation: portrait) { .screen.jeu.mode-duel:not(:has(.sol)) > .stage { flex: 1 1 auto !important; justify-content: flex-end !important; } .screen.jeu.mode-duel:not(:has(.sol)) > .area { flex: 0 0 auto !important; justify-content: flex-end !important; } }
+/* Jury 27 */
+@media (max-width: 600px) and (orientation: portrait) { .screen.defi { display: flex; flex-direction: column; } .screen.defi > .cta, .screen.defi .cta.go { margin-top: auto; margin-bottom: 12px; } }
+@media (orientation: landscape) and (max-height: 560px) {
+  .screen.jeu:not(.mode-duel):has(.sol) .area .choices { display: none; }
+  .mode-duel .guide .mask.actor { margin-left: 24px; }
+}
+@media (min-width: 1000px) and (min-height: 640px) { .screen.jeu:not(.mode-duel):not(:has(.sol)) .guide .mask.actor { width: clamp(180px, 30vh, 300px) !important; } }
