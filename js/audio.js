@@ -7,13 +7,13 @@ const gain01 = v => Math.max(0, Math.min(1, v)) ** 2;
 function ensure() {
   if (ctx) return ctx;
   ctx = new (window.AudioContext || window.webkitAudioContext)();
-  const master = ctx.createGain(); master.connect(ctx.destination);
+  const master = ctx.createGain(); const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -3; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .1; master.connect(lim); lim.connect(ctx.destination);
   for (const k of ['music', 'sfx', 'voice']) { bus[k] = ctx.createGain(); bus[k].connect(master); }
   bus.duck = ctx.createGain(); bus.duck.connect(bus.music);
   apply();
   return ctx;
 }
-export function setVolumes(s) { settings = { ...settings, ...s }; if (ctx) apply(); }
+export function setVolumes(s) { settings = { ...settings, ...s }; if (ctx) apply(); if (music && music._fallback) music.volume = gain01(settings.music); }
 function apply() { for (const k of ['music', 'sfx', 'voice']) bus[k].gain.value = gain01(settings[k]); }
 export function unlock() { ensure(); if (ctx.state === 'suspended') ctx.resume(); }
 
@@ -49,7 +49,9 @@ export function stopVoice() { if (current) { current.pause(); current = null; } 
 export function hasClip(text) { return !!(idx && idx[text]); }
 
 // Effets synthétisés, façon borne d'arcade
+let vary = 1, vgain = 1;
 function tone(f, t0, d, type = 'square', v = .18, glide = 0) {
+  f *= vary; if (glide) glide *= vary; v *= vgain;
   const o = ctx.createOscillator(), g = ctx.createGain();
   o.type = type; o.frequency.setValueAtTime(f, t0); if (glide) o.frequency.exponentialRampToValueAtTime(glide, t0 + d);
   g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + .008); g.gain.exponentialRampToValueAtTime(.0001, t0 + d);
@@ -69,7 +71,7 @@ const SFX = {
   drum: t => { tone(90, t, .12, 'sine', .35, 45); tone(180, t, .03, 'triangle', .08); },
   buzz: t => { for (let k = 0; k < 6; k++) tone(118 + k * 3, t + k * .05, .3, 'sawtooth', .03); },
 };
-export function sfx(name) { if (muted) return; ensure(); const f = SFX[name]; if (f) f(ctx.currentTime + .01); }
+export function sfx(name) { if (muted) return; ensure(); const f = SFX[name]; if (!f) return; vary = 2 ** ((Math.random() * 2 - 1) / 12); vgain = 10 ** ((Math.random() * 4 - 2) / 20); f(ctx.currentTime + .01); vary = 1; vgain = 1; }
 
 // Auvergne fredonne : note grave pour la gauche, note aiguë pour la droite
 export function hum(left) { ensure(); const f = left ? 196 : 784; tone(f, ctx.currentTime + .02, .5, 'sine', .25); tone(f * 1.5, ctx.currentTime + .25, .45, 'sine', .12); }
@@ -80,7 +82,7 @@ export function playMusic(url) {
   if (music && music.src.endsWith(url)) { if (music.paused) music.play().catch(() => {}); return; }
   if (music) music.pause();
   music = new Audio(url); music.loop = true; music.crossOrigin = 'anonymous';
-  try { ctx.createMediaElementSource(music).connect(bus.duck); } catch { music.volume = gain01(settings.music); }
+  try { ctx.createMediaElementSource(music).connect(bus.duck); } catch { music._fallback = 1; music.volume = gain01(settings.music); }
   music.play().catch(() => {});
 }
 export function stopMusic() { if (music) music.pause(); music = null; }

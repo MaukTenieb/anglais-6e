@@ -8,7 +8,7 @@ const F = fsrs({ request_retention: 0.9, enable_fuzz: true, maximum_interval: 36
 function fresh() {
   return {
     version: SAVE_VERSION, xp: 0, streak: { n: 0, last: null }, chapters: {}, cards: {}, masks: {},
-    log: [], acc: {}, settings: { music: 0.5, sfx: 0.8, voice: 1, motion: 1, webvoice: 1 },
+    log: [], acc: {}, settings: { music: 0.5, sfx: 0.8, voice: 1, motion: (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 0 : 1, webvoice: 1 },
   };
 }
 function migrate(d) {

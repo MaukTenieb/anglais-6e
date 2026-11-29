@@ -86,3 +86,11 @@ ts-fsrs (open-spaced-repetition), licence MIT, dans `js/vendor-fsrs.js`.
 ## Leçons
 
 Programme de sixième d'après le manuel Mon anglais 6e (Belin Éducation). Les règles sont reformulées ; les listes de vocabulaire reprennent celles des cinq axes ; les phrases d'exercices sont écrites pour ce jeu.
+
+## Décors
+
+Les huit décors (img/decor) sont des images générées par IA avec Google Gemini (modèle d'image Nano Banana), le 29 novembre 2026, sur un compte de Mauk Tenieb : Carte, Séance, Duel, Révisions, Défi, Progrès, Collection, Écoute. Chaque décor existe en paysage (-l, 1280 px) et en portrait (-p, recadrage central de la même source). Les sources en 1376 × 768 px sont dans img/decor/src. Les prompts suivent le style décrit dans docs/MIDJOURNEY.md (étiquette d'allumettes lithographiée des années 1950) ; Midjourney n'a pas servi.
+
+## Signatures sonores des Masks
+
+audio/masks : sons des Masks repris d'Insert Koin (Mauk Tenieb), normalisés à −18 LUFS, pic −1,5 dBTP.

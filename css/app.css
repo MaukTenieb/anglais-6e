@@ -650,3 +650,15 @@ h3 { margin: 6px 0 0; font: 400 22px/1 'Bebas Neue', sans-serif; letter-spacing:
   .sol b { display: block; padding-top: .4em; }
   .jeu .foot:has(.sol) { max-height: 78dvh; overflow-y: auto; }
 }
+/* Audit game-ui-ux / input-systems */
+@media (hover: hover) and (pointer: fine) { .opt[data-k] { position: relative; } .opt[data-k]::after { content: attr(data-k); position: absolute; left: 8px; top: 6px; font: 400 13px/1 'DM Mono', monospace; opacity: .5; } }
+.opt.good::before { content: "✓ "; } .opt.wrong::before { content: "✗ "; }
+.pairs .opt.good::before { content: attr(data-n); }
+.ex .say { min-height: 44px; min-width: 44px; }
+button, .opt, .tok, .mcard, .tile, .act { touch-action: manipulation; }
+.nav small, .ccard small, .kpi small, .hp.boss small { font-size: max(13px, .8rem); }
+.code, .credits { font-size: max(14px, .85rem); }
+/* Audit game-feel / create-game-assets */
+.calm .screen.jeu, .calm .pal i.snuff, .calm .mask.hit, .calm .mask.actor, .calm .mask.actor.enter, .calm .mask.actor.bounce { animation: none !important; }
+.mask.actor { filter: drop-shadow(0 12px 12px rgba(0,0,0,.7)) drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
+.mask.actor[data-id="silent_pact"], .mask.actor[data-id="croisiere_noire"], .mask.actor[data-id="honey_buzzard"], .mask.actor[data-id="plague_of_justinian"] { filter: drop-shadow(0 -1px 0 rgba(239,227,200,.45)) drop-shadow(0 12px 12px rgba(0,0,0,.7)); }

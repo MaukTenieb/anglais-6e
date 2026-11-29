@@ -36,13 +36,15 @@ function typo(root) {
   });
 }
 installPictos(document.body);
+document.addEventListener('animationend', e => { if (e.target.classList?.contains('mask')) e.target.classList.remove('hit', 'bounce'); });
+const calm = () => document.documentElement.classList.toggle('calm', !st.settings.motion); calm(); setInterval(calm, 1000);
 new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) typo(n.parentElement || n); else if (n.nodeType === 3 && n.parentElement) typo(n.parentElement.parentElement || n.parentElement); }).observe(document.documentElement, { childList: true, subtree: true, characterData: false });
 
 // ---------- Mask ----------
 function mask(id, face = 'idle', cls = '') {
   const m = MASKS[id];
   const el = h('div', { class: 'mask ' + cls, role: 'img', 'aria-label': m.n, 'data-id': id, style: { '--mc': m.c, backgroundImage: `url(img/masks/${/\bactor\b/.test(cls) ? 'hi/' : ''}${id}.webp)` } });
-  if (VID.has(id) && /\b(md|xl)\b/.test(cls)) {
+  if (VID.has(id) && st.settings.motion && /\b(md|xl)\b/.test(cls)) {
     const v = h('video', { class: 'mv', muted: true, playsinline: true, loop: true, autoplay: true, preload: 'auto', src: `img/masks/video/${id}-idle.mp4`, 'aria-hidden': 'true' });
     v.muted = true; v.onended = () => { v.loop = true; v.src = `img/masks/video/${id}-idle.mp4`; v.play().catch(() => {}); };
     el.append(v); el._v = v; el.classList.add('vid');
@@ -58,12 +60,12 @@ function setFace(el, face) { const f = typeof face === 'number' ? face : FACE[fa
 // ---------- pile d'écrans ----------
 const stack = [];
 const root = () => $('#app');
-function show(screen) { const mu = screen.music === undefined ? 'musique/sun.mp3' : screen.music; if (mu) A.playMusic(mu); else A.stopMusic(); root().replaceChildren(screen.el); screen.el.querySelector('[autofocus],button,input')?.focus({ preventScroll: true }); fitAll(screen.el); }
+function show(screen) { const mu = screen.music === undefined ? 'musique/sun.mp3' : screen.music; if (mu) A.playMusic(mu); else A.stopMusic(); root().replaceChildren(screen.el); (screen.el.querySelector('[autofocus]') || screen.el.querySelector('.opt, .inp, .cta, input') || screen.el.querySelector('button'))?.focus({ preventScroll: true }); fitAll(screen.el); }
 function push(screen) { stack.push(screen); show(screen); }
 function pop() { A.stopVoice(); const s = stack.pop(); s?.leave?.(); const top = stack[stack.length - 1]; if (top) { if (top.refresh) top.refresh(); else show(top); } }
 function replace(screen) { A.stopVoice(); const s = stack.pop(); s?.leave?.(); push(screen); }
 function home() { A.stopVoice(); while (stack.length > 1) { const s = stack.pop(); s.leave?.(); } stack[0].refresh(); }
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && stack.length > 1 && !document.querySelector('dialog[open]')) pop(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && stack.length > 1 && !document.querySelector('dialog[open]')) { if (stack.at(-1)?.el.classList.contains('jeu') && !confirm('Quitter la partie ?')) return; pop(); } });
 
 // Texte trop long pour sa case : défilement sur place, façon téléprompteur
 function fitAll(el) {
@@ -77,9 +79,9 @@ const tp = (txt, cls = '') => h('span', { class: 'tp ' + cls }, h('span', {}, tx
 
 // ---------- retours (game-feel) ----------
 let trauma = 0, shakeEl = null;
-function shake(el, amount) { if (!st.settings.motion) return; shakeEl = el; trauma = Math.min(1, trauma + amount); }
+function shake(el, amount) { if (!st.settings.motion) return; if (el && el.classList.contains('actor')) el = el.parentElement; if (shakeEl && shakeEl !== el) shakeEl.style.transform = ''; shakeEl = el; trauma = Math.min(1, trauma + amount); }
 let last = performance.now(), t0 = 0;
-setInterval(() => { document.querySelectorAll('.mask').forEach(m => { const f = +m.dataset.face; if ((f === 0 || f === 2 || f === 3) && Math.random() < .28) { setFace(m, 1); setTimeout(() => setFace(m, f), 140); } else if (f === 0 && m.closest('.guide, .trait') && Math.random() < .12) { setFace(m, Math.random() < .5 ? 2 : 3); setTimeout(() => { if (+m.dataset.face !== 1) setFace(m, 0); }, 900); } }); }, 1700);
+setInterval(() => { if (!st.settings.motion) return; document.querySelectorAll('.mask').forEach(m => { const f = +m.dataset.face; if ((f === 0 || f === 2 || f === 3) && Math.random() < .28) { setFace(m, 1); setTimeout(() => setFace(m, f), 140); } else if (f === 0 && m.closest('.guide, .trait') && Math.random() < .12) { setFace(m, Math.random() < .5 ? 2 : 3); setTimeout(() => { if (+m.dataset.face !== 1) setFace(m, 0); }, 900); } }); }, 1700);
 (function loop(now) {
   const dt = (now - last) / 1000; last = now;
   if (trauma > 0 && shakeEl) {
@@ -291,7 +293,7 @@ function Jeu(opt) {
   if (T.mute) A.setMute(true);
   const bar = h('div', { class: 'progress' }, h('i'));
   const comboEl = h('span', { class: 'combo' });
-  const bubble = h('p', { class: 'bubble' });
+  const bubble = h('p', { class: 'bubble', 'aria-live': 'polite' });
   const area = h('section', { class: 'area' });
   const foot = h('footer', { class: 'foot' });
   const hud = h('div', { class: 'hud' });
@@ -313,6 +315,7 @@ function Jeu(opt) {
   if (mode === 'chrono') tInt = setInterval(() => { timer--; if (timer <= 5 && timer > 0) A.sfx('tick'); drawHud(); setBar(); if (timer <= 0) finish(); }, 1000);
 
   function render() {
+    setTimeout(() => { area.querySelector('.opt:not(:disabled), .inp, .tok')?.focus({ preventScroll: true }); const bf = window.__buf; window.__buf = null; if (bf && performance.now() - bf.t < 250) area.querySelector(`.opt[data-k="${bf.k}"]:not(:disabled)`)?.click(); }, 0);
     if (done) return;
     if (i >= items.length) return finish();
     // Filet anti-frustration : après deux erreurs de suite, un exercice plus simple du même chapitre
@@ -460,15 +463,16 @@ function Jeu(opt) {
     const say = ok && it.ty === 'type' && it.ans.length > 1 ? given : (it.say || (it.ty !== 'pairs' && /[a-z]/i.test(sol || '') ? sol : null));
     if (say) A.say(say);
     if (quick) return;
-    const cont = h('button', { class: 'cta ' + (ok ? 'ok' : 'ko'), autofocus: true, onclick: () => { delete area.dataset.locked; i++; if (mode === 'duel' && (hp <= 0 || boss <= 0)) return finish(); render(); } }, 'Continuer');
-    const panel = h('div', { class: 'sol ' + (ok ? 'ok' : 'ko') },
+    let gone = 0; const next = () => { if (gone++) return; document.removeEventListener('keydown', onKey); delete area.dataset.locked; i++; if (mode === 'duel' && (hp <= 0 || boss <= 0)) return finish(); render(); };
+    const cont = h('button', { class: 'cta ' + (ok ? 'ok' : 'ko'), autofocus: true, onclick: next }, 'Continuer');
+    const panel = h('div', { class: 'sol ' + (ok ? 'ok' : 'ko'), role: 'status' },
       h('b', {}, ok ? pickPraise() : near ? 'Presque ! Une lettre à corriger.' : 'La bonne réponse :'),
       !ok && sol ? h('p', { class: 'ans' }, sol, say ? h('button', { class: 'ghost', onclick: () => A.say(say) }, '🔊') : null) : null,
       !ok && it.why ? h('p', { class: 'why' }, it.why) : null,
       !ok && given && it.ty === 'choice' ? (wd => wd && norm(wd.en) !== norm(wd.fr) ? h('p', { class: 'why' }, `${given} = ${wd.en === given ? wd.fr : wd.en}`) : null)(ALLWORDS.find(w => (w.en === given || w.fr === given) && norm(given) !== norm(sol || ''))) : null,
       ok && it.ty === 'type' && it.ans.length > 1 && norm(given) !== norm(it.ans[0]) ? h('p', { class: 'why' }, 'Autre réponse juste : ' + it.ans[0]) : null);
     foot.replaceChildren(panel, cont); cont.focus();
-    const onKey = e => { if (e.key === 'Enter') { document.removeEventListener('keydown', onKey); cont.click(); } };
+    const onKey = e => { if (e.key === 'Enter' && e.target !== cont) { e.preventDefault(); next(); } };
     setTimeout(() => document.addEventListener('keydown', onKey), 150);
   }
   const PRAISE = ['Juste !', 'Bien vu !', 'Exact !', 'Parfait !', 'Bravo !', 'Yes!', 'Spot on!', 'Nice one!'];
@@ -636,7 +640,7 @@ async function boot() {
   document.addEventListener('pointerdown', () => { A.unlock(); const top = stack[stack.length - 1]; const mu = top && (top.music === undefined ? 'musique/sun.mp3' : top.music); if (mu) A.playMusic(mu); }, { once: true });
   push(Carte());
   // raccourcis clavier : 1-7 pour les options
-  document.addEventListener('keydown', e => { if (/^[1-7]$/.test(e.key) && !(e.target instanceof HTMLInputElement)) { const b = document.querySelector(`.opt[data-k="${e.key}"]:not(:disabled)`); b?.click(); } });
+  document.addEventListener('keydown', e => { if (/^[1-7]$/.test(e.key) && !(e.target instanceof HTMLInputElement)) { const b = document.querySelector(`.area:not([data-locked]) .opt[data-k="${e.key}"]:not(:disabled)`); if (b) b.click(); else window.__buf = { k: e.key, t: performance.now() }; } });
   window.__a6e = { st: () => st, make, GENS };
 }
 boot();
