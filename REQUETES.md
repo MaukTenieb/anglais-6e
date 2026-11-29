@@ -16,4 +16,4 @@ Liste vivante des demandes de Mauk Tenieb sur l'appli, avec la preuve de leur é
 | Couverture du programme officiel de 6e, grammaire | fait | tableau de QUALITE.md |
 | Couverture du lexique A1 de 6e | fait | `node tests/couverture.mjs`, 184 sur 184 |
 | Claude teste lui-même, sans renvoyer de test à Mauk Tenieb | fait | tests/ (validate, couverture, ui_audit, screens, capture_det, compare, simulate) |
-| Refonte de la feuille de style, une règle par format | à faire | 110 `!important` (compte de `node tests/requetes.mjs`) |
+| Refonte de la feuille de style, une règle par format | en cours | étape 1 : règles mortes des étiquettes retirées, `tests/compare.py` 0 écran changé ; reste 110 `!important` |
