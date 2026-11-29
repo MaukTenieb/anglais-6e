@@ -456,7 +456,7 @@ function Jeu(opt) {
       h('b', {}, ok ? pickPraise() : near ? 'Presque ! Une lettre à corriger.' : 'La bonne réponse :'),
       !ok && sol ? h('p', { class: 'ans' }, sol, say ? h('button', { class: 'ghost', onclick: () => A.say(say) }, '🔊') : null) : null,
       !ok && it.why ? h('p', { class: 'why' }, it.why) : null,
-      !ok && given && it.ty === 'choice' ? (wd => wd ? h('p', { class: 'why' }, `${given} = ${wd.en === given ? wd.fr : wd.en}`) : null)(ALLWORDS.find(w => (w.en === given || w.fr === given) && norm(given) !== norm(sol || ''))) : null,
+      !ok && given && it.ty === 'choice' ? (wd => wd && norm(wd.en) !== norm(wd.fr) ? h('p', { class: 'why' }, `${given} = ${wd.en === given ? wd.fr : wd.en}`) : null)(ALLWORDS.find(w => (w.en === given || w.fr === given) && norm(given) !== norm(sol || ''))) : null,
       ok && it.ty === 'type' && it.ans.length > 1 && norm(given) !== norm(it.ans[0]) ? h('p', { class: 'why' }, 'Autre réponse juste : ' + it.ans[0]) : null);
     foot.replaceChildren(panel, cont); cont.focus();
     const onKey = e => { if (e.key === 'Enter') { document.removeEventListener('keydown', onKey); cont.click(); } };
