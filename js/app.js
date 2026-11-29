@@ -316,7 +316,7 @@ function Jeu(opt) {
     const it = items[i]; setBar(); setFace(mk, errRun >= 2 ? 'think' : mode === 'duel' ? 'side' : 'look');
     clearInterval(qTimer); el.querySelector('.qtimer')?.remove();
     if (errRun >= 2) bubble.textContent = 'Respire. Cette question est plus facile.';
-    if (errRun < 2) bubble.textContent = it.ins; else setTimeout(() => { bubble.textContent = it.ins; }, 1600);
+    if (errRun < 2) bubble.textContent = it.retry ? 'Encore une fois : ' + it.ins.charAt(0).toLowerCase() + it.ins.slice(1) : it.ins; else setTimeout(() => { bubble.textContent = it.ins; }, 1600);
     area.replaceChildren(); foot.replaceChildren();
     let word = it.word || (it.key && it.key.startsWith('v:') && ALLWORDS.find(w => w.en === it.key.slice(2)));
     if (!word && it.q && !/\b(red|blue|green|yellow|white|black|orange|pink|purple|brown|grey|blond|ginger)\b/i.test(it.q)) { const hit = (it.q.toLowerCase().match(/[a-z]+/g) || []).map(t => IMG[t] ? t : IMG[t.replace(/s$/, '')] ? t.replace(/s$/, '') : null).find(Boolean); if (hit) word = { en: hit }; }
@@ -437,6 +437,7 @@ function Jeu(opt) {
         if (T.pair) pairHit = 0;
       }
       if (mode === 'chrono') sharpen = true;
+      if (['seance', 'revisions', 'defi'].includes(mode) && !it.retry && it.ty !== 'pairs') items.push({ ...it, retry: 1 });
     }
     setCombo(); drawHud(); if (mode !== 'chrono') bar.firstChild.style.width = Math.min(100, (i + 1) / items.length * 100) + '%';
     if (ok && combo === 3 && MOTTO[guideId] && !T.mute) { const keep = bubble.textContent; bubble.textContent = '« ' + MOTTO[guideId] + ' »'; setTimeout(() => { if (bubble.textContent.startsWith('«')) bubble.textContent = keep; }, 1800); }

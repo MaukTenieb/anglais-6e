@@ -524,3 +524,11 @@ h3 { margin: 6px 0 0; font: 400 22px/1 'Bebas Neue', sans-serif; letter-spacing:
 .bars { height: 176px; padding-top: 18px; }
 .bars .b { height: 158px; }
 .bars .b > i { max-height: calc(100% - 48px); }
+/* Jury 7 : mêmes proportions partout */
+.cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (orientation: landscape) { .cards { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (orientation: landscape) and (max-height: 560px) {
+  .mem .memory { width: min(100%, calc((100dvh - 215px) / 2 * .75 * 6 + 50px)); margin-inline: auto; }
+  .mem .mcard { height: auto !important; aspect-ratio: 3 / 4 !important; }
+  .mem > .cta { width: min(100%, 420px); margin-inline: auto; }
+}
