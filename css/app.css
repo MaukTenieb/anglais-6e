@@ -803,3 +803,6 @@ button, .opt, .tok, .mcard, .tile, .act { touch-action: manipulation; }
 .chap .hero h2, .chap .hero .nm, .chap .hero .who b { text-shadow: 0 2px 0 #000, 0 0 12px #000; }
 @keyframes fillin { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (max-width: 600px) and (orientation: portrait) { .screen.jeu:not(.mode-duel) .area > .q { flex: 0 0 auto !important; } .screen.jeu:not(.mode-duel):not(:has(.sol)) .area { justify-content: center !important; } }
+/* Masks vivants (js/live.js) */
+.mask.living { background-image: none !important; }
+.mask.living .live { object-fit: fill; }

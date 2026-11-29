@@ -94,3 +94,6 @@ Les huit décors (img/decor) sont des images générées par IA avec Google Gemi
 ## Signatures sonores des Masks
 
 audio/masks : sons des Masks repris d'Insert Koin (Mauk Tenieb), normalisés à −18 LUFS, pic −1,5 dBTP.
+
+## Masks vivants
+Animation calculée en direct par js/live.js (WebGL). La profondeur vient de la silhouette découpée : densité d alpha autour de chaque pixel, méthode des parallaxes 2,5D de DepthFlow (github.com/BrokenSource/DepthFlow) et Depthy (github.com/panrafal/depthy), adaptée sans modèle de profondeur.

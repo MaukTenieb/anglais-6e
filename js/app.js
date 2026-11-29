@@ -1,6 +1,7 @@
 // Interface du jeu. Écrans en pile (skill game-ui-ux), retours en trois niveaux (skill game-feel).
 import { installPictos } from './picto.js';
 import { CHAPTERS, MASKS, MODES, FACE, VOCAB } from './data.js';
+import { animate as animateLive } from './live.js';
 import { make, rngFrom, GENS, TYPES, ALLWORDS } from './gen.js';
 import { matches, lev, norm } from './lang.js';
 import * as S from './store.js';
@@ -49,6 +50,7 @@ function mask(id, face = 'idle', cls = '') {
     v.muted = true; v.onended = () => { v.loop = true; v.src = `img/masks/video/${id}-idle.mp4`; v.play().catch(() => {}); };
     el.append(v); el._v = v; el.classList.add('vid');
   }
+  if (/\bactor\b/.test(cls) && st.settings.motion && !el._v) animateLive(el, `img/masks/hi/${id}.webp`);
   setFace(el, face); return el;
 }
 // Décors et Masks animés : chargés seulement s'ils figurent dans les index (aucune requête perdue)
