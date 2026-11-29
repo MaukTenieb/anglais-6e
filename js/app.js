@@ -531,7 +531,7 @@ function Memory(id) {
     grid.append(b);
   });
   function end() { const s = Math.round((Date.now() - t0) / 1000); const xp = Math.max(10, 80 - (moves - words.length) * 5); st.xp += xp; S.touchStreak(st); S.save(st); info.textContent = `Gagné en ${moves} coups et ${s} s : +${xp} XP.`; feedback('large', grid, m.c); }
-  const el = h('main', { class: 'screen mem', style: { '--mc': m.c } }, topBar(true, 'Memory'), h('section', { class: 'hero row' }, mk, info), grid,
+  const el = h('main', { class: 'screen mem', style: { '--mc': m.c, '--mimg': `url(${new URL('img/masks/' + CH[id].mask + '.webp', location.href).href})` } }, topBar(true, 'Memory'), h('section', { class: 'hero row' }, mk, info), grid,
     h('button', { class: 'cta', onclick: () => replace(Memory(id)) }, '↻ Nouvelle partie'));
   return { el };
 }

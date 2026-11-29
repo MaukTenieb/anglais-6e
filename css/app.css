@@ -467,3 +467,7 @@ h3 { margin: 6px 0 0; font: 400 22px/1 'Bebas Neue', sans-serif; letter-spacing:
 .mode-duel .guide .mask, .mode-duel .trait .mask.xl { width: clamp(96px, 28vmin, 220px); }
 .mode-duel .guide .bubble { min-width: min(24ch, 100%); }
 @media (orientation: landscape) and (max-height: 520px) { .mode-duel .guide { flex: 1.4; } .mode-duel .guide .mask { width: clamp(96px, 28vmin, 220px); } }
+.jeu:not(.mode-duel) .guide .mask { width: clamp(96px, max(24vmin, 19vh), 220px); }
+.screen.mem .mcard .back { background: var(--paper2); color: var(--inkp); box-shadow: inset 0 0 0 3px var(--paper2), inset 0 0 0 6px var(--mc), 0 3px 0 #000; justify-content: flex-end; gap: 2px; padding-bottom: 8%; font: 400 1.05em/1 'Bebas Neue', sans-serif; }
+.screen.mem .mcard .back::before { content: ""; width: min(80cqw, 68cqh); flex: none; aspect-ratio: 200 / 176; background: var(--mimg) 0 0 / 800% 100% no-repeat; border-radius: 50%; box-shadow: 0 0 0 2px var(--mc); }
+.screen.mem .mcard .back { container-type: size; }
