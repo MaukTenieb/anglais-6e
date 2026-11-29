@@ -114,3 +114,24 @@ Chaque passage relève les défauts créés par la correction précédente (exem
   - « the cat → it : pronom complément, placé après le verbe » ;
   - « camp → camped ».
 - Sur iPhone, la musique baisse aussi sous la voix, quand le navigateur passe par la lecture de secours.
+
+### Couverture du programme officiel de sixième (29 nov. 2026)
+Source : programme de langues vivantes, classe de sixième, annexe 3 (https://www.education.gouv.fr/sites/default/files/ensel621_annexe3.pdf), faits de langue A1 et A1+.
+
+| Fait de langue du programme | Avant | Maintenant |
+|---|---|---|
+| Articles a, the, Ø ; démonstratifs ; possessifs ; génitif ; pronoms sujets et compléments | chapitres g1 à g5 | idem |
+| Présent simple, 3e personne ; be + ing ; prétérit was / were | chapitres g6 à g9 | idem |
+| can / can't | absent | Exploring nature (v3.can) |
+| must / mustn't | absent | Daily life, règlement de l'école (v2.must) |
+| Impératif affirmatif et négatif | absent | On stage, indications de scène (v5.imp) |
+| there is / there are | absent | Daily life, la maison (v2.there) |
+| Prépositions de lieu on, in, under, between | absent | Daily life (v2.prep) |
+| I would like / I like | absent | Daily life, la nourriture (v2.wlike) |
+| Adjectif épithète devant le nom | absent | Description (v1.adj) |
+| Pluriels irréguliers (foot / feet…) | absent | Telling a story, le corps (v4.pl) |
+| Pronoms possessifs (A1+), interrogatifs, coordination, connecteurs | absent | à faire |
+| Lexique : nationalités, métiers, fêtes, l'heure | absent ou partiel | à faire |
+
+Chaque fiche de chapitre de vocabulaire affiche sa rubrique Grammaire.
+Contrôles : `node tests/validate.mjs` 0 défaut ; `tests/ui_audit.py` 0 défaut ; `tests/compare.py`, écarts limités aux écrans dont le contenu a changé (fiches, tirage des questions).

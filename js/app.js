@@ -62,7 +62,7 @@ function setFace(el, face) { const f = typeof face === 'number' ? face : FACE[fa
 // ---------- pile d'écrans ----------
 const stack = [];
 const root = () => $('#app');
-function show(screen) { const mu = screen.music === undefined ? 'musique/sun.mp3' : screen.music; if (mu) { if (A.ready()) A.playMusic(mu); } else A.stopMusic(); root().replaceChildren(screen.el); requestAnimationFrame(() => (screen.el.querySelector('[autofocus]') || screen.el.querySelector('.opt, .inp, .cta, input') || screen.el.querySelector('button'))?.focus({ preventScroll: true })); fitAll(screen.el); }
+function show(screen) { const mu = screen.music === undefined ? 'musique/sun.mp3' : screen.music; if (mu) { if (A.ready()) A.playMusic(mu); } else A.stopMusic(); root().replaceChildren(screen.el); scrollTo(0, 0); requestAnimationFrame(() => (screen.el.querySelector('[autofocus]') || screen.el.querySelector('.opt, .inp, .cta, input') || screen.el.querySelector('button'))?.focus({ preventScroll: true })); fitAll(screen.el); }
 function push(screen) { stack.push(screen); show(screen); }
 function pop() { A.stopVoice(); const s = stack.pop(); s?.leave?.(); const top = stack[stack.length - 1]; if (top) { if (top.refresh) top.refresh(); else show(top); } }
 function replace(screen) { A.stopVoice(); const s = stack.pop(); s?.leave?.(); push(screen); }
@@ -187,7 +187,7 @@ function Chapitre(id) {
       act('⏱️', 'Chrono', () => push(Jeu({ ch: id, mode: 'chrono' }))),
       act('⚔️', p >= 3 ? 'Duel' : 'Duel dès le palier 3', () => push(Jeu({ ch: id, mode: 'duel' })), p < 3),
       isVoc ? act('🃏', 'Memory', () => push(Memory(id))) : null),
-    isVoc && VOCAB[id] ? h('section', { class: 'fiche' }, h('h3', {}, 'Thèmes'), h('ul', {}, Object.values(VOCAB[id].groups).map(g => h('li', {}, g[0])))) : c.rules && c.rules.length ? h('section', { class: 'fiche' }, h('h3', {}, 'La règle'), h('p', { class: 'rule' }, c.rules[0][1])) : null,
+    isVoc && VOCAB[id] ? h('section', { class: 'fiche' }, h('h3', {}, 'Thèmes'), h('ul', {}, Object.values(VOCAB[id].groups).map(g => h('li', {}, g[0]))), c.gram ? [h('h3', {}, 'Grammaire'), ...c.gram.map(g => h('p', { class: 'rule' }, h('b', {}, g[0] + ' : '), g[1]))] : null) : c.rules && c.rules.length ? h('section', { class: 'fiche' }, h('h3', {}, 'La règle'), h('p', { class: 'rule' }, c.rules[0][1])) : null,
     navBar(''));
   return { el, enter() { }, refresh() { replace(Chapitre(id)); } };
 }

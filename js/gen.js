@@ -444,6 +444,9 @@ function vocabGens(ch) {
 // exercices propres à chaque axe
 const EXTRA = {
   v1: [
+    (r) => { // programme 6e : adjectif épithète placé avant le nom
+      const S = r.pick(['She has a red dress.', 'He has short black hair.', 'It is a big house.', 'Tom has a blue coat.', 'She has long curly hair.', 'I have a new jacket.']);
+      return order('v1.adj', "Remets dans l'ordre. L'adjectif se place devant le nom.", S, r, { why: "En anglais, l'adjectif se place devant le nom et ne s'accorde jamais : a red dress, red dresses." }); },
     (r) => { const NEAR = { sporty: ['energetic'], energetic: ['sporty'], talkative: ['funny'], funny: ['talkative'], 'hard-working': ['curious'], curious: ['hard-working'], shy: ['polite'], polite: ['shy', 'honest'], honest: ['polite'], lazy: [] };
       const T = [['Leo never stops talking.', 'talkative'], ['Karim tells great jokes.', 'funny'], ['Amelia goes running every morning.', 'sporty'], ['Jenny studies every evening.', 'hard-working'], ['Sam never says hello to new people.', 'shy'], ['Ava always says please and thank you.', 'polite'], ['Tom never tidies his room.', 'lazy'], ['Lily asks a lot of questions.', 'curious'], ['Noah never tells lies.', 'honest'], ['Mia runs, jumps and dances all day.', 'energetic']];
       const t = r.pick(T), name = t[0].split(' ')[0];
@@ -470,6 +473,22 @@ const EXTRA = {
       return choice(`vd:v1.${trap}`, `Lis la description. ${q}`, en, a, r.shuffle(uniq(o)), { say: en, why }); },
   ],
   v2: [
+    (r) => { // programme 6e : there is / there are
+      const T = [['a sofa in the living room', 0], ['two beds in my bedroom', 1], ['a fridge in the kitchen', 0], ['three chairs in the kitchen', 1], ['an apple on the table', 0], ['some books on the shelf', 1], ['a garden behind the house', 0], ['two bathrooms upstairs', 1]];
+      const t = r.pick(T), a = t[1] ? 'There are' : 'There is';
+      return choice('v2.there', 'There is ou there are ?', `___ ${t[0]}.`, a, ['There is', 'There are'], { say: `${a} ${t[0]}.`, why: t[1] ? `There are + nom pluriel (${t[0].split(' ').slice(0, 2).join(' ')}) : « il y a ».` : `There is + nom singulier (${t[0].split(' ').slice(0, 2).join(' ')}) : « il y a ».` }); },
+    (r) => { // programme 6e : prépositions de lieu
+      const T = [['The cat is ___ the bed.', 'under', 'sous'], ['The book is ___ the table.', 'on', 'sur'], ['The milk is ___ the fridge.', 'in', 'dans'], ['The lamp is ___ the sofa and the chair.', 'between', 'entre'], ['The dog is ___ the table.', 'under', 'sous'], ['My bag is ___ the chair.', 'on', 'sur'], ['The bathroom is ___ the kitchen and my bedroom.', 'between', 'entre'], ['My clothes are ___ the wardrobe.', 'in', 'dans']];
+      const t = r.pick(T);
+      return choice('v2.prep', `Complète avec la bonne préposition : « ${t[2]} ».`, t[0], t[1], ['on', 'in', 'under', 'between'], { say: t[0].replace('___', t[1]), why: `${t[2]} = ${t[1]}. (on = sur, in = dans, under = sous, between = entre)` }); },
+    (r) => { // programme 6e : must / mustn't (règlement de l'école)
+      const T = [['run in the corridors', 0], ['do your homework', 1], ['eat in the classroom', 0], ['listen to the teacher', 1], ['use your phone in class', 0], ['be on time', 1], ['shout in the library', 0], ['bring your books', 1]];
+      const t = r.pick(T), a = t[1] ? 'must' : "mustn't";
+      return choice('v2.must', "Règlement de l'école : must ou mustn't ?", `You ___ ${t[0]}.`, a, ['must', "mustn't"], { say: `You ${a} ${t[0]}.`, why: t[1] ? 'must + base verbale : obligation (« tu dois »).' : "mustn't + base verbale : interdiction (« tu ne dois pas »)." }); },
+    (r) => { // programme 6e : I would like (souhait) / I like (goût)
+      const T = [["— What would you like? — I ___ an orange juice, please.", 'would like'], ["I ___ chocolate. It's my favourite!", 'like'], ["— Can I help you? — Yes, I ___ a sandwich, please.", 'would like'], ['My brother ___ pizza. He eats it every Friday.', 'likes'], ["I ___ a glass of water, please.", 'would like'], ['We ___ apples. We eat them every day.', 'like']];
+      const t = r.pick(T);
+      return choice('v2.wlike', 'Goût général ou souhait poli ?', t[0], t[1], ['like', 'likes', 'would like'], { say: t[0].replace('___', t[1]), why: t[1] === 'would like' ? 'would like : souhait poli, maintenant (« je voudrais »).' : `${t[1]} : goût général, présent simple (« aimer »).` }); },
     (r) => { const H = HOURS; const h = r.pick(H); return choice('vh:hours', 'Comment dit-on cette heure ?', `${h[0]} (${h[1]})`, h[2][0], r.shuffle(uniq([h[2][0], ...r.sample(H.filter(x => x !== h).map(x => x[2][0]), 3)])), { say: h[2][0] }); },
     (r) => { const m = r.pick([0, 5, 10, 15, 20, 25, 30, 45]), hr = r.int(1, 11);
       const nx = hr === 12 ? 1 : hr + 1;
@@ -481,12 +500,20 @@ const EXTRA = {
       const t = r.pick(T); return choice(`v:${t[1]}`, 'Complète le texte.', t[0], t[1], r.shuffle(t[2]), { say: t[0].replace('___', t[1]) }); },
   ],
   v3: [
+    (r) => { // programme 6e : can / can't
+      const T = [['Fish', 'swim', 1], ['Penguins', 'fly', 0], ['Birds', 'fly', 1], ['Snakes', 'walk', 0], ['Kangaroos', 'jump', 1], ['Cats', 'climb trees', 1], ['Elephants', 'jump', 0], ['Dogs', 'talk', 0], ['Monkeys', 'climb trees', 1], ['Fish', 'walk', 0]];
+      const t = r.pick(T), a = t[2] ? 'can' : "can't";
+      return choice('v3.can', "Can ou can't ?", `${t[0]} ___ ${t[1]}.`, a, ['can', "can't"], { say: `${t[0]} ${a} ${t[1]}.`, why: `${a} + base verbale (${t[1].split(' ')[0]}), sans to et sans -s : ${t[2] ? 'capacité' : 'incapacité'}.` }); },
     (r) => { const T = [['I am very colourful and I can repeat your words.', 'parrot'], ['I cut trees with my teeth and I build dams in rivers.', 'beaver'], ['I am black and white and I run in the savannah.', 'zebra'], ['I am a big green reptile with sharp teeth, and I swim in rivers.', 'alligator'], ['I say "croak" and I jump from leaf to leaf.', 'frog'], ['I have long ears, I eat carrots and I hop.', 'rabbit'], ['I have no legs and I can be dangerous.', 'snake'], ['I am slow and I carry my house on my back.', 'turtle'], ['I swim in ponds and I say "quack".', 'duck'], ['I have four legs and people ride me.', 'horse'], ['I have wings and I sing in the trees.', 'bird']];
       const t = r.pick(T); return choice(`v:${t[1]}`, 'Devine l\'animal qui parle.', t[0], `I'm ${article(t[1])} ${t[1]}.`, r.shuffle(uniq([t[1], ...r.sample(T.map(x => x[1]).filter(x => x !== t[1] && !near(x, t[1])), 3)])).map(x => `I'm ${article(x)} ${x}.`), { say: `${t[0]} I'm ${article(t[1])} ${t[1]}.` }); },
     (r) => { const T = [['I am making a fire.', 'Je fais un feu.'], ['I am watching birds.', "J'observe les oiseaux."], ['I am taking pictures.', 'Je prends des photos.'], ['I am picking flowers.', 'Je cueille des fleurs.'], ['I am climbing the mountain.', "J'escalade la montagne."], ['We are camping by the lake.', 'Nous campons près du lac.'], ['I am fishing in the river.', 'Je pêche dans la rivière.'], ['They are swimming in the pond.', 'Ils nagent dans la mare.']];
       const t = r.pick(T); return choice('vs:v3.act', 'Trouve la traduction.', t[0], t[1], r.shuffle(uniq([t[1], ...r.sample(T.map(x => x[1]).filter(x => x !== t[1]), 2)])), { say: t[0] }); },
   ],
   v4: [
+    (r) => { // programme 6e : pluriels irréguliers
+      const T = [['foot', 'feet', 'pied'], ['tooth', 'teeth', 'dent'], ['child', 'children', 'enfant'], ['man', 'men', 'homme'], ['woman', 'women', 'femme'], ['mouse', 'mice', 'souris']];
+      const t = r.pick(T);
+      return choice('v4.pl', 'Pluriel irrégulier : choisis la bonne forme.', `one ${t[0]} → two ___`, t[1], [t[1], t[0] + 's', t[0] + 'es', t[1] + 's'], { say: `one ${t[0]}, two ${t[1]}`, why: `${t[0]} → ${t[1]} (${t[2]}) : pluriel irrégulier, à savoir par cœur.` }); },
     (r) => { const T = [['I touch a cat with them.', 'my fingers'], ['I hold my pen with it.', 'my hand'], ['I look at the stars with them.', 'my eyes'], ['I listen to music with them.', 'my ears'], ['I eat and I talk with it.', 'my mouth'], ['What you use to walk.', 'my legs'], ['What you use to smell.', 'my nose'], ['What you use to kick a ball.', 'my foot']];
       const t = r.pick(T); return choice(`v:${t[1].split(' ')[1].replace(/s$/, '')}`, 'Trouve la partie du corps.', t[0], t[1], r.shuffle(uniq([t[1], ...r.sample(T.map(x => x[1]).filter(x => x !== t[1] && !near(x, t[1])), 3)])), { say: `${t[0]} ${t[1]}.` }); },
     (r) => { const H = ['brave', 'gentle', 'loving', 'protect', 'good'], V = ['mean', 'evil', 'destroy', 'jealous'];
@@ -497,6 +524,12 @@ const EXTRA = {
       const t = r.pick(T); const FRT = { journey: 'voyage', woods: 'bois', creature: 'créature', destroy: 'détruire', frightened: 'effrayée', saved: 'a sauvé' }; return choice('vs:v4.tale', 'Complète le conte.', t[0], t[1], r.shuffle(t[2]), { say: t[0].replace('___', t[1]), why: `${t[1]} = ${FRT[t[1]]} : le seul mot qui donne une phrase logique.` }); },
   ],
   v5: [
+    (r) => { // programme 6e : impératif affirmatif et négatif (indications de scène)
+      const T = [['Assieds-toi !', 'Sit down!'], ['Ne bouge pas !', "Don't move!"], ['Écoute !', 'Listen!'], ['Ne parle pas !', "Don't talk!"], ['Lève-toi !', 'Stand up!'], ['Ne ris pas !', "Don't laugh!"], ['Chante !', 'Sing!'], ['Ne regarde pas le public !', "Don't look at the audience!"]];
+      const t = r.pick(T), neg = t[1].startsWith("Don't"), base = neg ? t[1].slice(6) : t[1];
+      const v = base.replace(/!$/, '').split(' '), v3 = [v[0] + 's', ...v.slice(1)].join(' ') + '!';
+      const wrong = neg ? [base.charAt(0).toUpperCase() + base.slice(1), "Doesn't " + base, 'Not ' + base] : ["Don't " + base.charAt(0).toLowerCase() + base.slice(1), v3, 'You ' + base.charAt(0).toLowerCase() + base.slice(1)];
+      return choice('v5.imp', 'Indication de scène : choisis la bonne phrase.', t[0], t[1], [t[1], ...wrong], { say: t[1], why: neg ? "Impératif négatif : Don't + base verbale." : 'Impératif : base verbale seule, sans sujet.' }); },
     (r) => { const T = [['He feels proud.', 'Il se sent fier.'], ['He feels cheerful.', 'Il se sent de bonne humeur.'], ['He feels surprised.', 'Il se sent surpris.'], ['She feels confident.', 'Elle se sent confiante.'], ['She feels anxious.', 'Elle se sent anxieuse.'], ['They feel excited.', 'Ils se sentent enthousiastes.']];
       const t = r.pick(T); return choice('vs:v5.feel', 'Trouve la traduction.', t[0], t[1], r.shuffle(uniq([t[1], ...r.sample(T.map(x => x[1]).filter(x => x !== t[1]), 2)])), { say: t[0] }); },
     (r) => { const T = [['Boots are for your hands.', 'faux'], ['A violin is a musical instrument.', 'vrai'], ['A coat keeps you warm in winter.', 'vrai'], ['You can eat a guitar.', 'faux'], ['Gloves are for your hands.', 'vrai'], ['A beanie is for your feet.', 'faux'], ['A singer holds a mic on stage.', 'vrai'], ['A belt is a music genre.', 'faux']];
