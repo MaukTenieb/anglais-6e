@@ -1,4 +1,5 @@
 // Interface du jeu. Écrans en pile (skill game-ui-ux), retours en trois niveaux (skill game-feel).
+import { installPictos } from './picto.js';
 import { CHAPTERS, MASKS, MODES, FACE, VOCAB } from './data.js';
 import { make, rngFrom, GENS, TYPES, ALLWORDS } from './gen.js';
 import { matches, lev, norm } from './lang.js';
@@ -34,6 +35,7 @@ function typo(root) {
     }
   });
 }
+installPictos(document.body);
 new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) typo(n.parentElement || n); else if (n.nodeType === 3 && n.parentElement) typo(n.parentElement.parentElement || n.parentElement); }).observe(document.documentElement, { childList: true, subtree: true, characterData: false });
 
 // ---------- Mask ----------
@@ -427,7 +429,7 @@ function Jeu(opt) {
       }
       if (mode === 'chrono' && sharpen) { timer += 3; sharpen = false; pop1(btn || area, '+3 s', 'time'); }
     } else {
-      combo = 0; setFace(mk, mode === 'duel' ? 'angry' : 'fail'); feedback('bad', area);
+      combo = 0; setFace(mk, mode === 'duel' ? 'angry' : 'fail'); if (st.settings.motion) { mk.classList.remove('hit'); void mk.offsetWidth; mk.classList.add('hit'); } feedback('bad', area);
       if (mode === 'duel') {
         const lead = (bossMax - boss) - (3 - hp) >= 2;
         hp -= (T.fire && T.fire(i)) || (T.dbl && T.dbl(i)) || (T.lead && lead) ? 2 : 1; hp = Math.max(0, hp);
@@ -554,13 +556,14 @@ function Revisions() {
 // ---------- DÉFI ----------
 function Defi() {
   let chSel = CHAPTERS[0].id, tySel = 'choice';
-  const chs = h('div', { class: 'chips' }), tys = h('div', { class: 'chips' });
+  const chs = h('div', { class: 'chips' }), tys = h('div', { class: 'chips' }), hero = h('section', { class: 'hero row defi-hero' });
   const draw = () => {
+    const mc = CH[chSel].mask; hero.style.setProperty('--mc', MASKS[mc].c); hero.replaceChildren(mask(mc, 'look', 'md'), h('p', { class: 'bubble' }, `${MASKS[mc].n} t'attend : ${CH[chSel].t}.`));
     chs.replaceChildren(...CHAPTERS.map(c => h('button', { class: 'chip' + (c.id === chSel ? ' on' : ''), style: { '--mc': MASKS[c.mask].c }, onclick: () => { chSel = c.id; A.sfx('tap'); draw(); } }, mask(c.mask, 'idle', 'xs'), tp(c.t))));
     tys.replaceChildren(...Object.entries(TYPES).map(([k, t]) => h('button', { class: 'chip' + (k === tySel ? ' on' : ''), onclick: () => { tySel = k; A.sfx('tap'); draw(); } }, { choice: '☑️ ', type: '⌨️ ', order: '🧩 ', pairs: '🔗 ', listen: '🎧 ' }[k], t)));
     fitAll(el);
   };
-  const el = h('main', { class: 'screen defi' }, topBar(false, 'Défi'),
+  const el = h('main', { class: 'screen defi' }, topBar(false, 'Défi'), hero,
     h('h3', {}, 'Chapitre'), chs, h('h3', {}, 'Exercice'), tys,
     h('button', { class: 'cta', onclick: () => push(Jeu({ ch: chSel, mode: 'defi', type: tySel })) }, '▶️ Lancer'), navBar('defi'));
   draw();

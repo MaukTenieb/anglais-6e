@@ -503,3 +503,12 @@ h3 { margin: 6px 0 0; font: 400 22px/1 'Bebas Neue', sans-serif; letter-spacing:
 .jeu:not(.mode-duel) .guide .mask { width: clamp(110px, max(26vmin, 24vh), 230px); }
 .mode-duel .guide .mask { width: clamp(110px, max(28vmin, 24vh), 230px); }
 .bars .b > i > i[style*="height: 0%"]::before { background: #3b2b22; }
+/* Pictos gravés */
+.pi { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -.2em; background: currentColor; -webkit-mask: var(--pi) center / contain no-repeat; mask: var(--pi) center / contain no-repeat; flex: none; }
+.nav .ic, .stats span, .act .ic, .kpi .ic, .chip { filter: none; }
+.act .ic { color: var(--red); } .act:disabled .ic { color: #8a7a66; }
+.kpi .ic { color: var(--red); font-size: 1.3em; }
+.stats .pi { color: var(--gold); }
+.nav .ic { color: #8a7a66; } .nav button.on .ic { color: var(--gold); }
+.cta .pi { color: currentColor; }
+@media (orientation: landscape) and (max-height: 560px) { .defi > .cta { position: static; } .defi .hero { gap: 10px; } .defi .hero .mask { width: 64px; } }
