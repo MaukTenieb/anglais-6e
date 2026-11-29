@@ -58,3 +58,19 @@ Mesures (Playwright, cache désactivé) : premier chargement 2,51 Mo en 44 requ�
 | Pire cas | Carte affichée après deux fichiers JSON (4G lente : +0,84 s) | Carte affichée tout de suite, fichiers chargés en parallèle |
 | Cache | Aucun service worker, rien hors ligne | Service worker : images, voix, musique, polices et sons en cache |
 | Tâche longue au démarrage | 129 ms de mise en page forcée par le focus | Focus reporté à l'image suivante |
+
+## Porte de langue : une seule bonne réponse par question
+
+Méthode : 2 545 questions à choix différentes extraites des générateurs, relues ligne par ligne par trois correcteurs indépendants (niveau A1 britannique). 52 cas signalés, regroupés en 20 causes, toutes corrigées dans les générateurs.
+
+| Cause | Exemple signalé | Correctif |
+|---|---|---|
+| Quasi-synonymes opposés | sporty contre energetic ; fat, big, chubby ; forest contre woods ; act out contre perform ; hike contre have a walk ; curious contre talkative | Liste de quasi-synonymes (`SYN`) jamais opposés dans une même question |
+| its pour un animal de compagnie | Daisy (ma chienne) → her, avec its proposé | its retiré des propositions pour les animaux de compagnie, conformément à la leçon |
+| Génitif d'un prénom en -s | Idris's ou Idris' | Prénoms en -s retirés de cet exercice |
+| Repère de temps invraisemblable | « I go to bed early right now », « He wakes up every week », « fly to Dublin every day » | Repères de temps propres à chaque verbe |
+| Contexte trop mince | « I remember ___ summer in Ireland » | « … ten years ago » |
+| Devinettes et corps | bird contre parrot ; my fingers contre my hand ; my foot contre my legs | Quasi-synonymes exclus |
+| Intrus défendable | desk, have lunch, feel | Exclus des intrus |
+
+Contrôle après correction : nouvel échantillon de 2 567 questions, 0 résidu sur les cas signalés (deux restes en exercice d'écoute, où les mots se distinguent à l'oreille).

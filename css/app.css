@@ -666,3 +666,7 @@ button, .opt, .tok, .mcard, .tile, .act { touch-action: manipulation; }
 @media (min-width: 901px) { .screen.jeu:not(.mode-duel) .foot:has(.sol) { position: static; } }
 .ccard.locked .mask { filter: grayscale(1) contrast(1.6) brightness(.55) !important; }
 .jeu:not(.mode-duel) .guide .mask.actor { margin-top: 6vh; }
+@media (orientation: landscape) and (max-height: 560px) {
+  .jeu:not(.mode-duel):has(.sol) .stage { display: none; }
+  .jeu:not(.mode-duel) .foot:has(.sol) { grid-row: 2 / 4; align-self: stretch; max-height: calc(100dvh - 64px); overflow-y: auto; justify-content: flex-end; }
+}

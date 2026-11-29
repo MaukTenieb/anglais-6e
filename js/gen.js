@@ -28,6 +28,9 @@ export function words(ch) {
 export const ALLWORDS = Object.keys(VOCAB).flatMap(words);
 
 // Objets de la classe et des leçons, avec genre français pour les traductions
+// Quasi-synonymes à ne jamais opposer dans une même question (porte des correcteurs indépendants)
+const SYN = [['fat', 'big', 'chubby'], ['forest', 'woods'], ['act out', 'perform'], ['hike', 'have a walk'], ['curious', 'talkative'], ['sporty', 'hard-working', 'energetic'], ['bird', 'parrot'], ['my fingers', 'my hand'], ['my foot', 'my legs'], ['frightened', 'worried', 'scared']];
+export const near = (a, b) => a !== b && SYN.some(g => g.includes(a) && g.includes(b));
 const OBJ = [
   ['pen', 'stylo', 'm'], ['highlighter', 'surligneur', 'm'], ['pencil case', 'trousse', 'f'], ['school bag', 'sac de classe', 'm'], ['book', 'livre', 'm'], ['copybook', 'cahier', 'm'], ['notebook', 'carnet', 'm'], ['workbook', "cahier d'exercices", 'm'], ['dictionary', 'dictionnaire', 'm'], ['eraser', 'gomme', 'f'], ['diary', 'agenda', 'm'], ['calculator', 'calculatrice', 'f'], ['backpack', 'sac à dos', 'm'], ['umbrella', 'parapluie', 'm'], ['clock', 'horloge', 'f'], ['bike', 'vélo', 'm'], ['car', 'voiture', 'f'], ['dress', 'robe', 'f'], ['jacket', 'veste', 'f'], ['hat', 'chapeau', 'm'], ['guitar', 'guitare', 'f'], ['lamp', 'lampe', 'f'], ['chair', 'chaise', 'f'], ['desk', 'bureau', 'm'], ['coat', 'manteau', 'm'], ['scarf', 'écharpe', 'f'], ['necklace', 'collier', 'm'], ['violin', 'violon', 'm'], ['mic', 'micro', 'm'],
 ];
@@ -95,7 +98,6 @@ G.g1 = [
     const T = [
       [`${name} has ___ ${c1[0]} ${n1[0]} and ${article(c2[0])} ${c2[0]} ${n1[0]}.`, article(c1[0]), `${article(c1[0])} : on parle de cet objet pour la première fois, son ${article(c1[0]) === 'an' ? 'voyelle' : 'consonne'}.`],
       [`${name} has ${article(c1[0])} ${c1[0]} ${n1[0]} and ${article(c2[0])} ${c2[0]} ${n1[0]}. ___ ${c2[0]} ${n1[0]} is cool.`, 'The', 'The : on a déjà parlé de cet objet.'],
-      [`Look! There are ___ lions in the park.`, 'Ø', 'Ø : pluriel de a (a lion → Ø lions).'],
       [`In the documentary, I saw ___ ${r.pick(['elephant', 'alligator', 'owl', 'octopus', 'zebra', 'beaver', 'parrot'])}.`, null, ''],
     ];
     const t = r.pick(T);
@@ -121,7 +123,7 @@ G.g2 = [
     return choice('g2.dem', `Choisis : ${cue}.`, q, cap(ans), o.map(cap), { say: `${cap(ans)} ${noun} ${v} ${adj}.`, why: `${near ? 'Proche' : 'Éloigné'} et ${pl ? 'pluriel' : 'singulier'} : ${ans}.` });
   },
   (r, lvl) => { // proche / loin dans le temps
-    const T = [["It's noon. ___ morning, I ate eggs.", 'This', 'Ce matin, aujourd\'hui : moment proche.'], ['Do you remember my party in 2020? ___ day, I was very happy.', 'That', 'Ce jour-là, en 2020 : date éloignée.'], ['___ week, we are working a lot.', 'This', 'Cette semaine : moment proche.'], ['I remember ___ summer in Ireland.', 'that', 'Cet été-là : moment éloigné.']];
+    const T = [["It's noon. ___ morning, I ate eggs.", 'This', 'Ce matin, aujourd\'hui : moment proche.'], ['Do you remember my party in 2020? ___ day, I was very happy.', 'That', 'Ce jour-là, en 2020 : date éloignée.'], ['___ week, we are working a lot.', 'This', 'Cette semaine : moment proche.'], ['I remember ___ summer in Ireland, ten years ago.', 'that', 'Cet été-là, il y a dix ans : moment éloigné.']];
     const t = r.pick(T);
     return choice('g2.time', 'Proche ou éloigné dans le temps ?', t[0], t[1], t[1] === 'This' || t[1] === 'That' ? ['This', 'That'] : ['this', 'that'], { say: t[0].replace('___', t[1]), why: t[2] });
   },
@@ -142,9 +144,9 @@ function owner(r) {
   if (k === 1) return { d: r.pick(FEMALE), det: 'her', fr: 'son/sa' };
   if (k === 2) { const a = r.pick(MALE), b = r.pick(FEMALE); return { d: `${a} and ${b}`, det: 'their', fr: 'leur', n: ['house', 'car', 'garden', 'dog'] }; }
   if (k === 3) { const t = r.pick([['the classroom', ['clock', 'door', 'walls']], ['the school', ['library', 'canteen', 'teachers']], ['the house', ['kitchen', 'roof', 'garden']], ['the car', ['wheels', 'door', 'colour']], ['the zebra', ['stripes', 'head', 'legs']], ['the tree', ['leaves', 'branches', 'roots']], ['the snake', ['skin', 'eyes', 'tail']]]); return { d: t[0], det: 'its', fr: 'son/sa', n: t[1] }; }
-  if (k === 4) { const p = r.pick(PET_M); return { d: `${p[1]} (mon ${p[2]})`, det: 'his', fr: 'son/sa', n: ['ball', 'toys', 'food', 'bowl'] }; }
-  if (k === 5) { const p = r.pick(PET_F); return { d: `${p[1]} (ma ${p[2]})`, det: 'her', fr: 'son/sa', n: ['ball', 'toys', 'food', 'bowl'] }; }
-  return { d: r.pick(['my parents', 'the pupils', 'the teachers', 'my friends']), det: 'their', fr: 'leur', n: ['classroom', 'house', 'school', 'books'] };
+  if (k === 4) { const p = r.pick(PET_M); return { d: `${p[1]} (mon ${p[2]})`, det: 'his', fr: 'son/sa', pet: 1, n: ['ball', 'toys', 'food', 'bowl'] }; }
+  if (k === 5) { const p = r.pick(PET_F); return { d: `${p[1]} (ma ${p[2]})`, det: 'her', fr: 'son/sa', pet: 1, n: ['ball', 'toys', 'food', 'bowl'] }; }
+  const g6 = r.pick([['my parents', ['house', 'car', 'garden']], ['the pupils', ['classroom', 'school', 'books']], ['the teachers', ['classroom', 'school', 'books']], ['my friends', ['house', 'books', 'bikes']]]); return { d: g6[0], det: 'their', fr: 'leur', n: g6[1] };
 }
 G.g3 = [
   (r, lvl) => {
@@ -152,7 +154,7 @@ G.g3 = [
     const q = `${o.d} → ___ ${n}`;
     const why = { his: 'his : garçon, homme ou animal de compagnie mâle.', her: 'her : fille, femme ou animal de compagnie femelle.', its: 'its : objet ou animal sauvage.', their: 'their : plusieurs possesseurs.' }[o.det];
     if (lvl === 3) return typed('g3.det', 'Écris le possessif qui remplace le possesseur.', q, o.det, { why, say: `${o.det} ${n}` });
-    return choice('g3.det', 'Quel possessif remplace le possesseur ?', q, o.det, lvl === 1 ? r.shuffle(uniq([o.det, ...r.sample(['his', 'her', 'its', 'their'].filter(x => x !== o.det), 2)])) : ['my', 'your', 'his', 'her', 'its', 'our', 'their'], { why, say: `${o.det} ${n}` });
+    return choice('g3.det', 'Quel possessif remplace le possesseur ?', q, o.det, (lvl === 1 ? r.shuffle(uniq([o.det, ...r.sample(['his', 'her', 'its', 'their'].filter(x => x !== o.det && !(o.pet && x === 'its')), 2)])) : ['my', 'your', 'his', 'her', 'its', 'our', 'their'].filter(x => !(o.pet && x === 'its'))), { why, say: `${o.det} ${n}` });
   },
   (r, lvl) => { // pronom sujet -> possessif
     const P = [['I', 'my'], ['you', 'your'], ['he', 'his'], ['she', 'her'], ['we', 'our'], ['they', 'their']];
@@ -187,7 +189,7 @@ G.g4 = [
     const sing = r() < .5;
     const n = r.pick(POSS_N.filter(p => p[0] !== 'homework'))[0];
     let own, form, pl3 = null;
-    if (sing) { own = r.pick([...MALE, ...FEMALE, 'the boy', 'the girl', 'my aunt', 'my brother']); form = own + "'s"; }
+    if (sing) { own = r.pick([...MALE, ...FEMALE, 'the boy', 'the girl', 'my aunt', 'my brother'].filter(x => !/s$/.test(x))); form = own + "'s"; }
     else { const p = r.pick(PLUR_OWN); own = p[0]; form = p[1]; pl3 = p[2]; }
     const nn = sing ? n : r.pick(pl3);
     const ap = form.endsWith("'s") ? "'s" : "'";
@@ -334,10 +336,13 @@ G.g7 = [
 
 G.g8 = [
   (r, lvl) => {
-    const [v, c0] = r.pick(VERBS.filter(x => !['love', 'like', 'prefer', 'wish', 'buzz', 'live'].includes(x[0]))), [s, p] = r.pick(SUBJ);
+    const HAB = { 'wake up': ['every day', 'every morning'], walk: ['every day', 'every morning'], go: ['every day', 'every evening'], finish: ['every day'], dance: ['on Saturdays'], 'hang out': ['on Saturdays', 'every week'], have: ['every day', 'every morning'] };
+    const NONOW = ['go', 'wake up', 'finish', 'fly'];
+    const [v, c0] = r.pick(VERBS.filter(x => !['love', 'like', 'prefer', 'wish', 'buzz', 'live', 'fly'].includes(x[0])));
+    const [s, p] = r.pick(SUBJ.filter(x => !(v === 'hang out' && x[0] === 'My friends')));
     const c = fixSubjObj(c0, p).replace(/(^| )(every (day|evening)|very often|at (seven|five|\d.*))$/, '');
-    const now = r() < .5;
-    const mk = now ? r.pick(['now', 'right now', 'at the moment']) : r.pick(['every day', 'every morning', 'on Saturdays', 'every week', 'every evening']);
+    const now = !NONOW.includes(v) && r() < .5;
+    const mk = now ? r.pick(['now', 'right now', 'at the moment']) : r.pick(HAB[v] || ['every day', 'every morning', 'on Saturdays', 'every week', 'every evening']);
     const simple = s3(p) ? third(v) : v, prog = `${BE[p]} ${ing(v)}`;
     const a = now ? prog : simple;
     return choice('g8.pick', 'Choisis le bon présent.', `${s} ___ ${c} ${mk}.`, a, [simple, prog], { say: `${s} ${a} ${c} ${mk}.`, why: now ? `${mk} : action en cours, be + V-ing.` : `${mk} : habitude, présent simple.` });
@@ -389,7 +394,7 @@ function vocabGens(ch) {
   const HYPER = new Set(['body part', 'instruments', 'clothing style', 'subject', 'place', 'meal']);
   const same = w => W.filter(x => x.en === w.en || hd(x.fr) === hd(w.fr));
   const head1 = f => f.split(/[ ,(]/)[0];
-  const notSame = (w, arr) => arr.filter(x => !HYPER.has(x.en) && head1(x.fr) !== head1(w.fr) && !same(w).some(y => y.en === x.en || hd(y.fr) === hd(x.fr)));
+  const notSame = (w, arr) => arr.filter(x => !near(w.en, x.en) && !HYPER.has(x.en) && head1(x.fr) !== head1(w.fr) && !same(w).some(y => y.en === x.en || hd(y.fr) === hd(x.fr)));
   const cog = w => { const e = w.en.toLowerCase().replace(/[^a-z]/g, ''); return e === w.fr.toLowerCase().replace(/[^a-z]/g, '') || e === w.fr.split(/[ ,(]/)[0].toLowerCase().replace(/[^a-z]/g, ''); };
   const hear = (r, w) => choice(`v:${w.en}`, 'Écoute et choisis le mot entendu.', '🔊', w.en, opts(r, w.en, uniq(W.filter(x => x.pos === w.pos && x.en !== w.en).map(x => x.en)), 4), { say: w.en, listen: 1, word: w });
   return [
@@ -425,7 +430,7 @@ function vocabGens(ch) {
       const P0 = r.pick(['n', 'a', 'v'].filter(pp => W.filter(x => x.g === g && x.pos === pp).length >= 3 && W.some(x => x.g === other && x.pos === pp)));
       if (!P0) return null;
       const inG = r.sample(W.filter(x => x.g === g && x.pos === P0 && !W.some(y => y.g === other && y.en === x.en)), 3);
-      const odd = r.pick(W.filter(x => x.g === other && x.pos === P0 && !['short', 'get'].includes(x.en) && W.filter(y => y.en === x.en).length === 1));
+      const odd = r.pick(W.filter(x => x.g === other && x.pos === P0 && !['short', 'get', 'desk', 'have lunch', 'feel'].includes(x.en) && W.filter(y => y.en === x.en).length === 1));
       if (inG.length < 3 || !odd) return null;
       return choice(`vo:${ch}.${g}`, `Trouve l'intrus : trois mots appartiennent à « ${VOCAB[ch].groups[g][0]} ».`, '', odd.en, r.shuffle([...inG.map(x => x.en), odd.en]), { why: `${odd.en} appartient à « ${VOCAB[ch].groups[other][0]} ».` });
     },
@@ -437,7 +442,7 @@ const EXTRA = {
     (r) => { const NEAR = { sporty: ['energetic'], energetic: ['sporty'], talkative: ['funny'], funny: ['talkative'], 'hard-working': ['curious'], curious: ['hard-working'], shy: ['polite'], polite: ['shy', 'honest'], honest: ['polite'], lazy: [] };
       const T = [['Leo never stops talking.', 'talkative'], ['Karim tells great jokes.', 'funny'], ['Amelia goes running every morning.', 'sporty'], ['Jenny studies every evening.', 'hard-working'], ['Sam never says hello to new people.', 'shy'], ['Ava always says please and thank you.', 'polite'], ['Tom never tidies his room.', 'lazy'], ['Lily asks a lot of questions.', 'curious'], ['Noah never tells lies.', 'honest'], ['Mia runs, jumps and dances all day.', 'energetic']];
       const t = r.pick(T), name = t[0].split(' ')[0];
-      return choice(`v:${t[1]}`, 'Trouve l\'adjectif qui décrit le caractère.', `${t[0]} → ${name} is ___`, t[1], opts(r, t[1], T.map(x => x[1]).filter(x => !(NEAR[t[1]] || []).includes(x)), 4), { say: `${name} is ${t[1]}.` }); },
+      return choice(`v:${t[1]}`, 'Trouve l\'adjectif qui décrit le caractère.', `${t[0]} → ${name} is ___`, t[1], opts(r, t[1], T.map(x => x[1]).filter(x => !(NEAR[t[1]] || []).includes(x) && !near(x, t[1])), 4), { say: `${name} is ${t[1]}.` }); },
     (r) => { const T = [['Dina is my mother and Sam is my ___.', 'father'], ['I am a boy. My parents have one other child, a girl: she is my ___.', 'sister'], ['My mother has one brother, Ali. He\'s my ___.', 'uncle'], ['My mother\'s mother is my ___.', 'grandmother'], ['My aunt\'s son is my ___.', 'cousin'], ['My parents have two children: me and my ___, Tom. He is ten.', 'brother'], ['My father\'s father is my ___.', 'grandfather'], ['My mother has one sister. She\'s my ___.', 'aunt']];
       const t = r.pick(T); return choice(`v:${t[1]}`, 'Complète avec le bon membre de la famille.', t[0], t[1], opts(r, t[1], ['father', 'mother', 'sister', 'brother', 'uncle', 'aunt', 'cousin', 'grandmother', 'grandfather'], 4), { say: t[0].replace('___', t[1]) }); },
     (r) => { const H = ['red', 'blond', 'black', 'brown'], L = ['long', 'short'], S = ['straight', 'wavy', 'curly'], C = [['dress', 'a'], ['shirt', 'a'], ['coat', 'a'], ['skirt', 'a'], ['jacket', 'a'], ['T-shirt', 'a'], ['trousers', ''], ['shorts', '']], col = ['blue', 'white', 'orange', 'green', 'black', 'red'];
@@ -467,18 +472,18 @@ const EXTRA = {
       const digit = `${hr}:${String(m).padStart(2, '0')}`;
       const alt = m === 0 ? [numberWords(hr)] : [m < 10 ? `${numberWords(hr)} oh ${numberWords(m)}` : `${numberWords(hr)} ${numberWords(m)}`, ...(m % 15 === 0 && m !== 30 ? [`a ${said}`] : [])];
       return typed('vh:hours', `Écris l'heure en toutes lettres : ${digit}`, `It's ___`, [said, ...alt], { say: `It's ${said}.` }); },
-    (r) => { const T = [['I wake up at ___. I have breakfast in the kitchen.', '7:30 a.m.', ['7:30 a.m.', '7 p.m.']], ['I have breakfast in the ___.', 'kitchen', ['kitchen', 'bathroom', 'bedroom']], ['At 8:15 a.m., I ___.', 'go to school', ['go to school', 'hang out', 'have dinner']], ['My first subject of the day is ___.', 'biology', ['biology', 'kitchen', 'football practice']], ['After school, I ___ and watch TV.', 'do my homework', ['do my homework', 'go to school', 'have breakfast']], ['I watch TV in the ___ with my parents.', 'living room', ['living room', 'bathroom', 'library']], ['On weekends, I ___ with my friends.', 'hang out', ['hang out', 'study', 'go to school']], ['On weekends, I go to ___.', 'football practice', ['football practice', 'biology', 'kitchen']], ['My bedroom is ___: my clothes are on the floor!', 'messy', ['messy', 'tidy', 'healthy']], ['Fish and vegetables are ___.', 'healthy', ['healthy', 'messy', 'tidy']]];
+    (r) => { const T = [['I wake up at ___. I have breakfast in the kitchen.', '7:30 a.m.', ['7:30 a.m.', '7 p.m.']], ['I have breakfast in the ___.', 'kitchen', ['kitchen', 'bathroom', 'garden']], ['At 8:15 a.m., I ___.', 'go to school', ['go to school', 'hang out', 'have dinner']], ['My first subject of the day is ___.', 'biology', ['biology', 'kitchen', 'football practice']], ['After school, I ___ and watch TV.', 'do my homework', ['do my homework', 'go to school', 'have breakfast']], ['I watch TV in the ___ with my parents.', 'living room', ['living room', 'bathroom', 'library']], ['On weekends, I ___ with my friends.', 'hang out', ['hang out', 'have breakfast', 'go to school']], ['On weekends, I go to ___.', 'football practice', ['football practice', 'biology', 'kitchen']], ['My bedroom is ___: my clothes are on the floor!', 'messy', ['messy', 'tidy', 'healthy']], ['Fish and vegetables are ___.', 'healthy', ['healthy', 'messy', 'tidy']]];
       const t = r.pick(T); return choice(`v:${t[1]}`, 'Complète le texte.', t[0], t[1], r.shuffle(t[2]), { say: t[0].replace('___', t[1]) }); },
   ],
   v3: [
     (r) => { const T = [['I am very colourful and I can repeat your words.', 'parrot'], ['I cut trees with my teeth and I build dams in rivers.', 'beaver'], ['I am black and white and I run in the savannah.', 'zebra'], ['I am a big green reptile with sharp teeth, and I swim in rivers.', 'alligator'], ['I say "croak" and I jump from leaf to leaf.', 'frog'], ['I have long ears, I eat carrots and I hop.', 'rabbit'], ['I have no legs and I can be dangerous.', 'snake'], ['I am slow and I carry my house on my back.', 'turtle'], ['I swim in ponds and I say "quack".', 'duck'], ['I have four legs and people ride me.', 'horse'], ['I have wings and I sing in the trees.', 'bird']];
-      const t = r.pick(T); return choice(`v:${t[1]}`, 'Devine l\'animal qui parle.', t[0], `I'm ${article(t[1])} ${t[1]}.`, r.shuffle(uniq([t[1], ...r.sample(T.map(x => x[1]).filter(x => x !== t[1]), 3)])).map(x => `I'm ${article(x)} ${x}.`), { say: `${t[0]} I'm ${article(t[1])} ${t[1]}.` }); },
+      const t = r.pick(T); return choice(`v:${t[1]}`, 'Devine l\'animal qui parle.', t[0], `I'm ${article(t[1])} ${t[1]}.`, r.shuffle(uniq([t[1], ...r.sample(T.map(x => x[1]).filter(x => x !== t[1] && !near(x, t[1])), 3)])).map(x => `I'm ${article(x)} ${x}.`), { say: `${t[0]} I'm ${article(t[1])} ${t[1]}.` }); },
     (r) => { const T = [['I am making a fire.', 'Je fais un feu.'], ['I am watching birds.', "J'observe les oiseaux."], ['I am taking pictures.', 'Je prends des photos.'], ['I am picking flowers.', 'Je cueille des fleurs.'], ['I am climbing the mountain.', "J'escalade la montagne."], ['We are camping by the lake.', 'Nous campons près du lac.'], ['I am fishing in the river.', 'Je pêche dans la rivière.'], ['They are swimming in the pond.', 'Ils nagent dans la mare.']];
       const t = r.pick(T); return choice('vs:v3.act', 'Trouve la traduction.', t[0], t[1], r.shuffle(uniq([t[1], ...r.sample(T.map(x => x[1]).filter(x => x !== t[1]), 2)])), { say: t[0] }); },
   ],
   v4: [
     (r) => { const T = [['I touch a cat with them.', 'my fingers'], ['I hold my pen with it.', 'my hand'], ['I look at the stars with them.', 'my eyes'], ['I listen to music with them.', 'my ears'], ['I eat and I talk with it.', 'my mouth'], ['What you use to walk.', 'my legs'], ['What you use to smell.', 'my nose'], ['What you use to kick a ball.', 'my foot']];
-      const t = r.pick(T); return choice(`v:${t[1].split(' ')[1].replace(/s$/, '')}`, 'Trouve la partie du corps.', t[0], t[1], r.shuffle(uniq([t[1], ...r.sample(T.map(x => x[1]).filter(x => x !== t[1]), 3)])), { say: `${t[0]} ${t[1]}.` }); },
+      const t = r.pick(T); return choice(`v:${t[1].split(' ')[1].replace(/s$/, '')}`, 'Trouve la partie du corps.', t[0], t[1], r.shuffle(uniq([t[1], ...r.sample(T.map(x => x[1]).filter(x => x !== t[1] && !near(x, t[1])), 3)])), { say: `${t[0]} ${t[1]}.` }); },
     (r) => { const H = ['brave', 'gentle', 'loving', 'protect', 'good'], V = ['mean', 'evil', 'destroy', 'jealous'];
       const w = r.pick([...H, ...V]); return choice(`vs:v4.hero`, 'Ce mot décrit plutôt…', w, H.includes(w) ? 'un héros ou une héroïne' : 'un méchant ou une méchante', ['un héros ou une héroïne', 'un méchant ou une méchante'], { say: w }); },
     (r) => { const T = [['north', '⬆️'], ['south', '⬇️'], ['east', '➡️'], ['west', '⬅️']]; const t = r.pick(T);
