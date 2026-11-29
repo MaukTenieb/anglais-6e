@@ -636,3 +636,17 @@ h3 { margin: 6px 0 0; font: 400 22px/1 'Bebas Neue', sans-serif; letter-spacing:
 @media (prefers-reduced-motion: reduce) { .mask.actor, .mask.actor.enter, .mask.actor.bounce, .mask.actor.hit { animation: none; } }
 .jeu:not(.mode-duel) .guide { align-items: flex-end; }
 .mask.actor { filter: drop-shadow(0 0 1.5px rgba(239,227,200,.75)) drop-shadow(0 0 6px rgba(239,227,200,.18)) drop-shadow(0 12px 12px rgba(0,0,0,.7)); }
+/* Jury 14 */
+@keyframes actorRecoil { 0% { transform: translateX(0); } 20% { transform: translateX(9%) rotate(4deg) scale(.96); } 45% { transform: translateX(-4%) rotate(-2deg); } 100% { transform: none; } }
+.mask.actor[data-id="silent_pact"], .mask.actor[data-id="croisiere_noire"], .mask.actor[data-id="honey_buzzard"] { filter: drop-shadow(0 0 3px rgba(239,227,200,.9)) drop-shadow(0 0 10px rgba(239,227,200,.25)) drop-shadow(0 12px 12px rgba(0,0,0,.7)); }
+@media (min-width: 1000px) and (min-height: 640px) {
+  .jeu:not(.mode-duel) .stage { justify-content: center; }
+  .jeu:not(.mode-duel) .guide { flex-direction: column; align-items: center; text-align: center; }
+  .jeu:not(.mode-duel) .guide .mask.actor { width: clamp(220px, 34vh, 380px) !important; }
+  .mode-duel .guide .mask.actor { width: clamp(200px, 30vh, 340px) !important; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .jeu:has(.sol) .guide .mask.actor { width: clamp(80px, 24vh, 130px) !important; }
+  .sol b { display: block; padding-top: .4em; }
+  .jeu .foot:has(.sol) { max-height: 78dvh; overflow-y: auto; }
+}
