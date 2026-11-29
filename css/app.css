@@ -764,3 +764,4 @@ button, .opt, .tok, .mcard, .tile, .act { touch-action: manipulation; }
 .sol .ans .gloss { font-weight: 400; opacity: .85; margin-left: 4px; }
 @media (orientation: landscape) and (max-height: 560px) { .mode-duel .stage { gap: 24px; } .mode-duel .hud { flex: 0 0 auto; min-width: 140px; } }
 .mcard .front { font-size: clamp(11px, 2.6vmin, 15px); hyphens: auto; overflow-wrap: anywhere; }
+.forecast { margin-top: 8px; } .rev .bars, .forecast .bars { background: rgba(14,11,9,.88); border-radius: 3px; padding: 18px 10px 8px; }

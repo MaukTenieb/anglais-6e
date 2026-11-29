@@ -578,6 +578,9 @@ function Revisions() {
     due.length ? h('button', { class: 'cta', onclick: () => push(Jeu({ mode: 'revisions' })) }, `▶️ Réviser ${pl(Math.min(10, due.length), 'carte')}`) : null,
     !due.length ? h('p', { class: 'hint' }, (n => `🔁 ${n} carte${n > 1 ? 's' : ''} demain`)(S.dueKeys(st, new Date(Date.now() + 864e5)).length)) : null,
     !due.length ? h('button', { class: 'cta', onclick: () => { const c = (st.log.at(-1) || {}).ch || CHAPTERS[0].id; push(Jeu({ ch: c, mode: 'seance' })); } }, `▶️ Séance : ${CH[(st.log.at(-1) || {}).ch || CHAPTERS[0].id].t}`) : null,
+    (() => { const day = 864e5, now = Date.now(); const counts = Array.from({ length: 7 }, (_, d) => S.dueKeys(st, new Date(now + (d + 1) * day)).length - S.dueKeys(st, new Date(now + d * day)).length + (d === 0 ? due.length : 0)); const mx = Math.max(1, ...counts);
+      return h('section', { class: 'forecast' }, h('h3', {}, 'Les 7 prochains jours'), h('div', { class: 'bars' }, counts.map((n, d) => h('div', { class: 'b', title: `${n}` }, h('i', { style: { height: (n / mx * 100) + '%' } }, h('i', { style: { height: '100%' } })), h('small', {}, n || '\u00a0'), h('small', {}, ['D', 'L', 'M', 'M', 'J', 'V', 'S'][new Date(now + d * day).getDay()])))),
+        h('p', { class: 'hint' }, `${pl(S.known(st), 'mot solide', 'mots solides')} : ils reviennent de moins en moins souvent.`)); })(),
     navBar('revisions'));
   return { el, refresh() { replace(Revisions()); } };
 }
