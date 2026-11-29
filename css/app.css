@@ -618,3 +618,21 @@ h3 { margin: 6px 0 0; font: 400 22px/1 'Bebas Neue', sans-serif; letter-spacing:
   .jeu .foot:has(.sol) { grid-row: 2 / 4; align-self: end; }
 }
 .screen.jeu .area { padding-bottom: 8px; }
+/* Masks en scène : découpés, debout dans le décor, vivants */
+.mask.actor { aspect-ratio: auto; height: auto; border-radius: 0 !important; box-shadow: none !important; background-color: transparent !important; background-size: 800% 100%; filter: drop-shadow(0 10px 12px rgba(0,0,0,.65)) drop-shadow(0 0 1px rgba(0,0,0,.8)); transform-origin: 50% 100%; }
+.guide .mask.actor, .trait .mask.actor { aspect-ratio: var(--ar, 1.23); }
+.jeu:not(.mode-duel) .guide .mask.actor { width: clamp(150px, max(38vmin, 30vh), 360px) !important; }
+.mode-duel .guide .mask.actor { width: clamp(140px, max(34vmin, 28vh), 320px) !important; }
+.mode-duel .trait .mask.actor { width: clamp(160px, 40vh, 340px) !important; grid-row: auto; }
+.jeu:has(.sol) .guide .mask.actor { width: clamp(110px, 22dvh, 220px) !important; }
+@keyframes actorIdle { 0%, 100% { transform: translateY(0) scale(1, 1) rotate(0deg); } 30% { transform: translateY(-1px) scale(1.006, 1.014) rotate(-.4deg); } 65% { transform: translateY(0) scale(.998, 1.004) rotate(.35deg); } }
+@keyframes actorEnter { 0% { transform: translateX(-40%) scale(.92); opacity: 0; } 60% { transform: translateX(4%) scale(1.03, .97); opacity: 1; } 100% { transform: none; } }
+@keyframes actorHop { 0% { transform: scale(1.08, .9); } 35% { transform: translateY(-14%) scale(.94, 1.08); } 70% { transform: translateY(0) scale(1.06, .94); } 100% { transform: none; } }
+@keyframes actorRecoil { 0% { transform: translateX(0); filter: brightness(2) saturate(0); } 20% { transform: translateX(9%) rotate(4deg) scale(.96); } 45% { transform: translateX(-4%) rotate(-2deg); filter: none; } 100% { transform: none; } }
+.mask.actor { animation: actorIdle 3.8s ease-in-out infinite; }
+.mask.actor.enter { animation: actorEnter .7s cubic-bezier(.2,.9,.3,1.2); }
+.mask.actor.bounce { animation: actorHop .5s cubic-bezier(.3,1.6,.5,1); }
+.mask.actor.hit { animation: actorRecoil .5s cubic-bezier(.3,1.4,.5,1); }
+@media (prefers-reduced-motion: reduce) { .mask.actor, .mask.actor.enter, .mask.actor.bounce, .mask.actor.hit { animation: none; } }
+.jeu:not(.mode-duel) .guide { align-items: flex-end; }
+.mask.actor { filter: drop-shadow(0 0 1.5px rgba(239,227,200,.75)) drop-shadow(0 0 6px rgba(239,227,200,.18)) drop-shadow(0 12px 12px rgba(0,0,0,.7)); }

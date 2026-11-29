@@ -84,3 +84,5 @@ export function playMusic(url) {
   music.play().catch(() => {});
 }
 export function stopMusic() { if (music) music.pause(); music = null; }
+// Signature sonore d'un Mask (2 à 3 s), sur le bus des effets
+export function sig(id) { if (muted) return; ensure(); const a = new Audio(`audio/masks/${id}.mp3`); try { ctx.createMediaElementSource(a).connect(bus.sfx); } catch { a.volume = gain01(settings.sfx); } a.play().catch(() => {}); }

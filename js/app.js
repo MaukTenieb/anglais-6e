@@ -41,7 +41,7 @@ new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) i
 // ---------- Mask ----------
 function mask(id, face = 'idle', cls = '') {
   const m = MASKS[id];
-  const el = h('div', { class: 'mask ' + cls, role: 'img', 'aria-label': m.n, 'data-id': id, style: { '--mc': m.c, backgroundImage: `url(img/masks/${id}.webp)` } });
+  const el = h('div', { class: 'mask ' + cls, role: 'img', 'aria-label': m.n, 'data-id': id, style: { '--mc': m.c, backgroundImage: `url(img/masks/${/\bactor\b/.test(cls) ? 'hi/' : ''}${id}.webp)` } });
   if (VID.has(id) && /\b(md|xl)\b/.test(cls)) {
     const v = h('video', { class: 'mv', muted: true, playsinline: true, loop: true, autoplay: true, preload: 'auto', src: `img/masks/video/${id}-idle.mp4`, 'aria-hidden': 'true' });
     v.muted = true; v.onended = () => { v.loop = true; v.src = `img/masks/video/${id}-idle.mp4`; v.play().catch(() => {}); };
@@ -285,7 +285,7 @@ function Jeu(opt) {
   const n = mode === 'chrono' ? 40 : mode === 'duel' ? 18 : 10;
   const items = pickItems({ ...opt, n });
   const m = MASKS[guideId];
-  const mk = mask(guideId, 'look', 'md');
+  const mk = mask(guideId, 'look', 'md actor'); mk.classList.add('enter'); setTimeout(() => mk.classList.remove('enter'), 900);
   const bossMax = T.hp || 8;
   let errRun = 0, i = 0, okN = 0, combo = 0, best = 0, xp = 0, hp = 3, boss = bossMax, timer = 60, tInt = null, done = false, qTimer = null, sharpen = false, pairHit = 0, started = mode !== 'duel';
   if (T.mute) A.setMute(true);
@@ -497,7 +497,8 @@ function Jeu(opt) {
   // Carte du Mask avant le duel : son caractère, sa règle, sa devise
   if (mode === 'duel') {
     started = false; area.replaceChildren(); foot.replaceChildren(); bubble.textContent = 'Duel !'; setFace(mk, 'angry');
-    area.append(h('article', { class: 'trait', style: { '--mc': m.c } }, mask(guideId, 'angry', 'xl'), h('h2', {}, m.n), MOTTO[guideId] ? h('q', {}, MOTTO[guideId]) : null, h('p', {}, T.t || ''),
+    if (!T.mute) A.sig(guideId);
+    area.append(h('article', { class: 'trait', style: { '--mc': m.c } }, mask(guideId, 'angry', 'xl actor'), h('h2', {}, m.n), MOTTO[guideId] ? h('q', {}, MOTTO[guideId]) : null, h('p', {}, T.t || ''),
       h('div', { class: 'versus' }, h('span', { class: 'pal boss' }, ...Array.from({ length: bossMax }, () => h('i', { class: 'on' }))), h('span', {}, '⚔️'), h('span', { class: 'pal you' }, ...Array.from({ length: 3 }, () => h('i', { class: 'on' })))), h('p', { class: 'hint' }, `${bossMax} allumettes pour ${m.n}, 3 pour toi : chaque bonne réponse en éteint une des siennes.`)));
     foot.append(h('button', { class: 'cta', autofocus: true, onclick: () => { started = true; A.sfx('coin'); if (T.buzz) A.sfx('buzz'); render(); } }, '⚔️ Combattre'));
   }
