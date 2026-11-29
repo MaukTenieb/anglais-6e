@@ -152,7 +152,7 @@ G.g3 = [
   (r, lvl) => {
     const o = owner(r), n = r.pick(o.n || OBJ.map(x => x[0]));
     const q = `${o.d} → ___ ${n}`;
-    const why = { his: 'his : garçon, homme ou animal de compagnie mâle.', her: 'her : fille, femme ou animal de compagnie femelle.', its: 'its : objet ou animal sauvage.', their: 'their : plusieurs possesseurs.' }[o.det];
+    const why = { his: 'his : garçon, homme ou animal de compagnie mâle.', her: 'her : fille, femme ou animal de compagnie femelle.', its: 'its : le possesseur est une chose ou un animal (hors animal de compagnie).', their: 'their : plusieurs possesseurs.' }[o.det];
     if (lvl === 3) return typed('g3.det', 'Écris le possessif qui correspond au possesseur.', q, o.det, { why, say: `${o.det} ${n}` });
     return choice('g3.det', 'Quel possessif correspond au possesseur ?', q, o.det, (lvl === 1 ? r.shuffle(uniq([o.det, ...r.sample(['his', 'her', 'its', 'their'].filter(x => x !== o.det && !(o.pet && x === 'its')), 2)])) : ['my', 'your', 'his', 'her', 'its', 'our', 'their'].filter(x => !(o.pet && x === 'its'))), { why, say: `${o.det} ${n}` });
   },

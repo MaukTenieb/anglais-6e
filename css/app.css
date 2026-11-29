@@ -830,3 +830,9 @@ button, .opt, .tok, .mcard, .tile, .act { touch-action: manipulation; }
 .screen.rev { overflow-y: auto; } .screen.rev > * { flex-shrink: 0; } @media (min-width: 1000px) and (min-height: 640px) { .screen.rev .forecast .bars { height: clamp(96px, 15vh, 176px); } }
 @media (min-width: 1000px) and (min-height: 640px) { .screen.rev .hero .bubble, .screen.defi .hero .bubble { margin-bottom: 0; align-self: center; } }
 @media (min-width: 1000px) and (min-height: 640px) { .screen.rev .forecast .bars { height: clamp(140px, 24vh, 260px); } .screen.rev .forecast { padding-bottom: 14px; } }
+/* Memory : la langue se lit à l'encre (anglais rouge, français noir italique), mots longs réduits */
+.mcard.en .front { color: #8e1f16; font-weight: 700; }
+.mcard.fr .front { color: #1f1812; font-style: italic; }
+.mcard.long .front { font-size: .7em; letter-spacing: -.02em; }
+@media (max-width: 600px) and (orientation: portrait) { .jeu .guide .bubble { white-space: normal !important; overflow: visible !important; -webkit-line-clamp: unset; max-height: none; } .jeu .guide .bubble .tp { white-space: normal; } }
+.mcard.long .tp { white-space: normal; text-align: center; line-height: 1.1; } .mcard.long .tp > span { display: inline; animation: none !important; }

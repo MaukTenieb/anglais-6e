@@ -551,7 +551,7 @@ function Memory(id) {
   const land = innerWidth > innerHeight; const grid = h('section', { class: 'memory', style: { '--cols': land ? 6 : 4, '--rows': land ? 2 : 3 } });
   const info = h('p', { class: 'bubble' }, 'Retourne les cartes deux par deux : trouve chaque mot anglais et sa traduction.');
   cards.forEach(c => {
-    const b = h('button', { class: 'mcard', 'aria-label': 'Carte cachée' }, h('span', { class: 'back' }, '?'), h('span', { class: 'front' }, c.en && IMG[c.k] ? h('img', { src: 'img/voc/' + IMG[c.k].f, alt: '' }) : null, tp(c.t)));
+    const b = h('button', { class: 'mcard ' + (c.en ? 'en' : 'fr') + (c.t.length > 9 ? ' long' : ''), 'aria-label': 'Carte cachée' }, h('span', { class: 'back' }, '?'), h('span', { class: 'front' }, c.en && IMG[c.k] ? h('img', { src: 'img/voc/' + IMG[c.k].f, alt: '' }) : null, tp(c.t)));
     b.onclick = () => {
       if (b.classList.contains('up') || open.length === 2) return;
       A.sfx('flip'); b.classList.add('up'); b.setAttribute('aria-label', c.t); open.push([c, b]); if (c.en) A.say(c.t); fitAll(b);

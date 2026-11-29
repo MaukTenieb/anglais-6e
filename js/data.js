@@ -88,7 +88,7 @@ export const CHAPTERS = [
   ], ex: [['This dress is new.', 'Cette robe est neuve.'], ['These dresses are beautiful.', 'Ces robes sont magnifiques.'], ['That car is fast.', 'Cette voiture est rapide.'], ['Those cars are fast.', 'Ces voitures sont rapides.']] },
   { id: 'g3', kind: 'g', mask: 'c7h5n3o6', t: 'Les déterminants possessifs', en: 'My, your, his…', rules: [
     ['forme', 'I → my, you → your, he → his, she → her, it → its, we → our, you → your, they → their. Ils ne changent jamais de forme.'],
-    ['accord', "On choisit d'après le possesseur : his pour un garçon, un homme ou un animal de compagnie mâle ; her pour une fille, une femme ou un animal de compagnie femelle ; its pour un objet ou un animal sauvage."],
+    ['accord', "On choisit d'après le possesseur : his pour un garçon, un homme ou un animal de compagnie mâle ; her pour une fille, une femme ou un animal de compagnie femelle ; its pour une chose ou un animal (hors animal de compagnie)."],
   ], ex: [['Neil is my dad. His car is red.', 'Neil est mon père. Sa voiture est rouge.'], ['Sue is my aunt. Her car is blue.', 'Sue est ma tante. Sa voiture est bleue.']] },
   { id: 'g4', kind: 'g', mask: 'naphta', t: "Le génitif 's", en: "Tom's dog", rules: [
     ['ordre', "L'ordre s'inverse par rapport au français : le chien de Tom → Tom's dog. Jamais d'article devant le deuxième nom."],
@@ -96,7 +96,7 @@ export const CHAPTERS = [
     ["trois 's", "Sally's photograph : appartenance. Sally's a photographer : is contracté. Sally's got a nice bag : has contracté."],
   ], ex: [["Tom's dog", 'le chien de Tom'], ["Tom's parents", 'les parents de Tom'], ["my friends' books", 'les livres de mes amis']] },
   { id: 'g5', kind: 'g', mask: 'tsui_pen', t: 'Les pronoms personnels', en: 'He, him…', rules: [
-    ['sujet', 'Il remplace un nom sujet : I, you, he, she, it, we, you, they. he pour un garçon ou un animal de compagnie mâle, she pour une fille ou un animal de compagnie femelle, it pour un objet ou un animal sauvage.'],
+    ['sujet', 'Il remplace un nom sujet : I, you, he, she, it, we, you, they. he pour un garçon ou un animal de compagnie mâle, she pour une fille ou un animal de compagnie femelle, it pour une chose ou un animal (hors animal de compagnie).'],
     ['complément', 'Il remplace le complément et se place après le verbe : me, you, him, her, it, us, you, them.'],
   ], ex: [['Romeo loves Juliet. He loves her.', 'Roméo aime Juliette. Il l\'aime.'], ['Liam hugs his mum. Liam hugs her.', 'Liam embrasse sa maman. Liam l\'embrasse.']] },
   { id: 'g6', kind: 'g', mask: 'honey_buzzard', t: 'Le présent simple', en: 'I like, she likes', rules: [
