@@ -204,7 +204,7 @@ L'état mesuré à la date de reprise figure dans QUALITE.md et REQUETES.md : re
    - D'où une réécriture contrôlée au pixel à chaque étape.
 4. **Téléphone réel** : mesurer la chauffe et la cadence sur un téléphone d'entrée de gamme pendant 15 minutes de jeu. En rendu logiciel, les Masks animés prennent 5 ms par image.
 5. **Attendus de fin de 6e** : confronter les exercices au document Eduscol « Attendus de fin d'année, anglais, 6e », compétence par compétence (compréhension de l'oral et de l'écrit, expression, interaction), avec un tableau de correspondance.
-6. **Phonologie** : les trois prononciations du -s final sont traitées (g6.phs). Restent l'accent tonique et l'intonation, demandés par les attendus d'Eduscol (https://eduscol.education.fr/document/56040/download).
+6. **Phonologie** : les trois prononciations du -s final sont traitées (g6.phs). L'accent tonique aussi (v2.stress). Reste l'intonation, demandée par les attendus d'Eduscol (https://eduscol.education.fr/document/56040/download).
 7. **Plaisir de jeu** : aucune mesure en place. Toute mesure proposée doit être reproductible et indépendante de l'IA qui a fait le travail.
 
 ## 14. Les sources

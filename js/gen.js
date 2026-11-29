@@ -494,6 +494,10 @@ const EXTRA = {
       return choice(`vd:v1.${trap}`, `Lis la description. ${q}`, en, a, r.shuffle(uniq(o)), { say: en, why }); },
   ],
   v2: [
+    (r) => { // attendus de 6e, phonologie : l'accent tonique des mots de plusieurs syllabes
+      const T = [[['tea', 'cher'], 0], [['break', 'fast'], 0], [['ba', 'na', 'na'], 1], [['to', 'ma', 'to'], 1], [['com', 'pu', 'ter'], 1], [['ho', 'tel'], 1], [['gui', 'tar'], 1], [['pine', 'ap', 'ple'], 0], [['ap', 'ri', 'cot'], 0], [['cu', 'cum', 'ber'], 0], [['a', 'part', 'ment'], 1], [['af', 'ter', 'noon'], 2]];
+      const t = r.pick(T), w = t[0].join(''), mk = i => t[0].map((s, k) => k === i ? '●' + s.toUpperCase() : s).join('-');
+      return choice('v2.stress', 'Écoute : quelle syllabe est accentuée ?', `🔊 ${w}`, mk(t[1]), t[0].map((_, i) => mk(i)), { say: w, listen: 1, why: `${mk(t[1])} : la syllabe ${t[1] + 1} est plus forte et plus longue. En anglais, chaque mot de plusieurs syllabes a une syllabe accentuée.` }); },
     (r) => { // programme 6e : there is / there are
       const T = [['a sofa in the living room', 0], ['two beds in my bedroom', 1], ['a fridge in the kitchen', 0], ['three chairs in the kitchen', 1], ['an apple on the table', 0], ['some books on the shelf', 1], ['a garden behind the house', 0], ['two bathrooms upstairs', 1]];
       const t = r.pick(T), a = t[1] ? 'There are' : 'There is';
