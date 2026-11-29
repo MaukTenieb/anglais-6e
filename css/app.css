@@ -806,3 +806,27 @@ button, .opt, .tok, .mcard, .tile, .act { touch-action: manipulation; }
 /* Masks vivants (js/live.js) */
 .mask.living { background-image: none !important; }
 .mask.living .live { object-fit: fill; }
+/* game-ui-ux : audit automatique (tests/ui_audit.py) */
+.fiche .rule { background: #f1e6cf; color: #1f1812; border-left-color: var(--mc); }
+.fiche h3 { color: #9e2218; }
+.tile .mn { font-size: 12.5px; }
+.kpi small { font-size: 12px; white-space: normal; line-height: 1.1; }
+.set input[type=range] { height: 44px; }
+.set input[type=checkbox] { width: 30px; height: 30px; margin: 7px; }
+.regl a, .credits a, a.credits { display: inline-block; padding: 12px 6px; margin: -12px -6px; }
+/* game-ui-ux : Révisions et Défi occupent l'écran sur ordinateur, Mask en scène */
+.screen.rev .hero .mask.actor, .screen.defi .hero .mask.actor { width: clamp(84px, 24vw, 130px) !important; background-color: transparent; box-shadow: none; }
+@media (min-width: 1000px) and (min-height: 640px) {
+  .screen.rev .hero, .screen.defi .hero { align-items: flex-end; min-height: 0; }
+  .screen.rev .hero .mask.actor, .screen.defi .hero .mask.actor { width: clamp(170px, 30vh, 300px) !important; }
+  .screen.rev .hero .bubble, .screen.defi .hero .bubble { margin-bottom: 18%; font-size: 17px; }
+  .screen.rev .forecast .bars { height: clamp(150px, 26vh, 260px); }
+}
+.screen.rev .hero .mask.actor, .screen.defi .hero .mask.actor { height: auto !important; aspect-ratio: 697 / 600 !important; flex: none; }
+.screen.rev > .top, .screen.defi > .top { position: relative; z-index: 3; }
+.screen.rev .hero, .screen.defi .hero { position: relative; z-index: 1; margin-top: 0; }
+.screen.rev > .hero, .screen.defi > .hero { flex-shrink: 0; } @media (min-width: 1000px) and (min-height: 640px) { .screen.rev .forecast .bars { height: clamp(110px, 19vh, 176px); } }
+@media (min-width: 1000px) and (min-height: 640px) { .screen.rev .hero .mask.actor, .screen.defi .hero .mask.actor { width: clamp(140px, 22vh, 260px) !important; } }
+.screen.rev { overflow-y: auto; } .screen.rev > * { flex-shrink: 0; } @media (min-width: 1000px) and (min-height: 640px) { .screen.rev .forecast .bars { height: clamp(96px, 15vh, 176px); } }
+@media (min-width: 1000px) and (min-height: 640px) { .screen.rev .hero .bubble, .screen.defi .hero .bubble { margin-bottom: 0; align-self: center; } }
+@media (min-width: 1000px) and (min-height: 640px) { .screen.rev .forecast .bars { height: clamp(140px, 24vh, 260px); } .screen.rev .forecast { padding-bottom: 14px; } }
