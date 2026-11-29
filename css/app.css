@@ -756,3 +756,11 @@ button, .opt, .tok, .mcard, .tile, .act { touch-action: manipulation; }
 .ccard small.fl { font-size: 22px; line-height: 1; white-space: nowrap; }
 @media (orientation: portrait) { .decor-seance .jeu:not(.mode-duel) .guide { align-items: flex-end; } .decor-seance .jeu:not(.mode-duel) .guide .mask.actor { margin-right: 4%; } }
 .kpi div { padding: 10px 6px; }
+/* Jury 21 */
+@media (min-width: 1000px) and (min-height: 640px) {
+  .jeu:not(.mode-duel) .guide .mask.actor { width: clamp(170px, 24vh, 260px) !important; margin-top: 8px !important; }
+  .screen.jeu:not(.mode-duel):has(.sol) .guide .mask.actor { width: clamp(110px, 15vh, 160px) !important; }
+}
+.sol .ans .gloss { font-weight: 400; opacity: .85; margin-left: 4px; }
+@media (orientation: landscape) and (max-height: 560px) { .mode-duel .stage { gap: 24px; } .mode-duel .hud { flex: 0 0 auto; min-width: 140px; } }
+.mcard .front { font-size: clamp(11px, 2.6vmin, 15px); hyphens: auto; overflow-wrap: anywhere; }

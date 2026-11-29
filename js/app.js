@@ -468,7 +468,7 @@ function Jeu(opt) {
     const cont = h('button', { class: 'cta ' + (ok ? 'ok' : 'ko'), autofocus: true, onclick: next }, 'Continuer');
     const panel = h('div', { class: 'sol ' + (ok ? 'ok' : 'ko'), role: 'status' },
       h('b', {}, ok ? pickPraise() : near ? 'Presque ! Une lettre à corriger.' : 'La bonne réponse :'),
-      !ok && sol ? h('p', { class: 'ans' }, sol, say ? h('button', { class: 'ghost', onclick: () => A.say(say) }, '🔊') : null) : null,
+      !ok && sol ? h('p', { class: 'ans' }, sol, (sw => sw && norm(sw.en) !== norm(sw.fr) ? h('span', { class: 'gloss' }, ` = ${sw.en === sol ? sw.fr : sw.en}`) : null)(ALLWORDS.find(w => w.en === sol || w.fr === sol)), say ? h('button', { class: 'ghost', onclick: () => A.say(say) }, '🔊') : null) : null,
       !ok && given && (it.ty === 'type' || it.ty === 'order') && sol ? h('p', { class: 'mine' }, 'Ta réponse : ', ...(() => { const g = (it.letters ? String(given).replace(/ /g, '').replace(/␣/g, ' ') : String(given)); const s2 = sol; return [...g].map((ch, k) => h('span', { class: ch.toLowerCase() === (s2[k] || '').toLowerCase() ? 'okc' : 'koc' }, ch)); })()) : null,
       !ok && given && it.ty === 'choice' ? h('p', { class: 'mine' }, 'Ton choix : ', h('span', { class: 'koc' }, given)) : null,
       !ok && it.why ? h('p', { class: 'why' }, it.why) : null,
