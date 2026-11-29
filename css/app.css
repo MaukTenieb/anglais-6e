@@ -895,3 +895,11 @@ button, .opt, .tok, .mcard, .tile, .act { touch-action: manipulation; }
 /* Fiche de chapitre : la grammaire défile dans son cadre, la page reste fixe */
 @media (orientation: landscape) and (max-height: 560px) { .screen.chap .fiche { max-height: 34vh; overflow-y: auto; } }
 @media (max-width: 600px) and (orientation: portrait) { .screen.chap .fiche { max-height: 30vh; overflow-y: auto; } }
+/* Fiche de chapitre : thèmes à gauche, grammaire à droite sur les formats larges */
+@media (min-width: 700px) {
+  .screen.chap .fiche.duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 18px; align-items: start; max-height: none !important; overflow: visible !important; }
+  .screen.chap .fiche.duo .gr { max-height: min(30vh, 260px); overflow-y: auto; padding-right: 4px; }
+  .screen.chap .fiche.duo .gr .rule { margin: 0 0 6px; }
+}
+@media (min-width: 1000px) and (min-height: 640px) { .screen.chap .fiche.duo .gr { max-height: 21vh; } }
+.screen.chap { overflow-y: auto; } .screen.chap > * { flex-shrink: 0; } @media (orientation: landscape) and (max-height: 560px) { .screen.chap .fiche.duo .gr { max-height: 24vh; } }

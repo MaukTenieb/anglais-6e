@@ -187,7 +187,7 @@ function Chapitre(id) {
       act('⏱️', 'Chrono', () => push(Jeu({ ch: id, mode: 'chrono' }))),
       act('⚔️', p >= 3 ? 'Duel' : 'Duel dès le palier 3', () => push(Jeu({ ch: id, mode: 'duel' })), p < 3),
       isVoc ? act('🃏', 'Memory', () => push(Memory(id))) : null),
-    isVoc && VOCAB[id] ? h('section', { class: 'fiche' }, h('h3', {}, 'Thèmes'), h('ul', {}, Object.values(VOCAB[id].groups).map(g => h('li', {}, g[0]))), c.gram ? [h('h3', {}, 'Grammaire'), ...c.gram.map(g => h('p', { class: 'rule' }, h('b', {}, g[0] + ' : '), g[1]))] : null) : c.rules && c.rules.length ? h('section', { class: 'fiche' }, h('h3', {}, 'La règle'), h('p', { class: 'rule' }, c.rules[0][1])) : null,
+    isVoc && VOCAB[id] ? h('section', { class: 'fiche' + (c.gram ? ' duo' : '') }, h('div', { class: 'th' }, h('h3', {}, 'Thèmes'), h('ul', {}, Object.values(VOCAB[id].groups).map(g => h('li', {}, g[0])))), c.gram ? h('div', { class: 'gr' }, h('h3', {}, 'Grammaire'), ...c.gram.map(g => h('p', { class: 'rule' }, h('b', {}, g[0] + ' : '), g[1]))) : null) : c.rules && c.rules.length ? h('section', { class: 'fiche' }, h('h3', {}, 'La règle'), h('p', { class: 'rule' }, c.rules[0][1])) : null,
     navBar(''));
   return { el, enter() { }, refresh() { replace(Chapitre(id)); } };
 }
