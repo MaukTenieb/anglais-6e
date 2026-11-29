@@ -60,7 +60,7 @@ function setFace(el, face) { const f = typeof face === 'number' ? face : FACE[fa
 // ---------- pile d'écrans ----------
 const stack = [];
 const root = () => $('#app');
-function show(screen) { const mu = screen.music === undefined ? 'musique/sun.mp3' : screen.music; if (mu) A.playMusic(mu); else A.stopMusic(); root().replaceChildren(screen.el); (screen.el.querySelector('[autofocus]') || screen.el.querySelector('.opt, .inp, .cta, input') || screen.el.querySelector('button'))?.focus({ preventScroll: true }); fitAll(screen.el); }
+function show(screen) { const mu = screen.music === undefined ? 'musique/sun.mp3' : screen.music; if (mu) { if (A.ready()) A.playMusic(mu); } else A.stopMusic(); root().replaceChildren(screen.el); requestAnimationFrame(() => (screen.el.querySelector('[autofocus]') || screen.el.querySelector('.opt, .inp, .cta, input') || screen.el.querySelector('button'))?.focus({ preventScroll: true })); fitAll(screen.el); }
 function push(screen) { stack.push(screen); show(screen); }
 function pop() { A.stopVoice(); const s = stack.pop(); s?.leave?.(); const top = stack[stack.length - 1]; if (top) { if (top.refresh) top.refresh(); else show(top); } }
 function replace(screen) { A.stopVoice(); const s = stack.pop(); s?.leave?.(); push(screen); }
@@ -636,9 +636,12 @@ function Reglages() {
 // ---------- démarrage ----------
 async function boot() {
   A.setVolumes(st.settings);
-  await Promise.all([A.loadVoices(), fetch('img/voc/credits.json').then(r => r.json()).then(j => { IMG = j; }).catch(() => {})]);
+  const dl = Promise.all([A.loadVoices(), fetch('img/voc/credits.json').then(r => r.json()).then(j => { IMG = j; }).catch(() => {})]);
   document.addEventListener('pointerdown', () => { A.unlock(); const top = stack[stack.length - 1]; const mu = top && (top.music === undefined ? 'musique/sun.mp3' : top.music); if (mu) A.playMusic(mu); }, { once: true });
-  push(Carte());
+  push(Carte()); await dl;
+  addEventListener('pagehide', () => S.save(st)); document.addEventListener('visibilitychange', () => { if (document.hidden) S.save(st); });
+  if (S.locked) alert('Cette sauvegarde vient d\'une version plus récente de l\'appli : recharge la page pour la mettre à jour.');
+  navigator.serviceWorker?.register('sw.js').catch(() => {});
   // raccourcis clavier : 1-7 pour les options
   document.addEventListener('keydown', e => { if (/^[1-7]$/.test(e.key) && !(e.target instanceof HTMLInputElement)) { const b = document.querySelector(`.area:not([data-locked]) .opt[data-k="${e.key}"]:not(:disabled)`); if (b) b.click(); else window.__buf = { k: e.key, t: performance.now() }; } });
   window.__a6e = { st: () => st, make, GENS };

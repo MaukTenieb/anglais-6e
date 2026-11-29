@@ -42,3 +42,19 @@ Chaque skill de jeu vidéo concerné audite l'appli avec ses propres règles. Un
 | Fichiers morts | Police Barlow jamais déclarée | Supprimée |
 
 Constats reportés : Séance plus sombre que les autres décors, ronds de café sur Carte et Séance. Ils demandent une nouvelle génération d'image.
+
+## save-systems et performance-optimization
+
+Mesures (Playwright, cache désactivé) : premier chargement 2,51 Mo en 44 requêtes, dont 1,05 Mo de musique avant tout geste ; 60 images par seconde sur la Carte, le Chapitre et la Séance, même avec le processeur ralenti 4 fois ; mémoire 5,7 Mo ; aucune tâche longue en séance.
+
+| Règle du skill | Mesure | Correctif implanté |
+|---|---|---|
+| Charger prudemment et valider | Sauvegarde au bon JSON mais au mauvais schéma : appli bloquée sur « Chargement… » | Validation du schéma ; sauvegarde invalide ignorée, reprise sur la copie de secours |
+| Refuser une sauvegarde plus récente | Sauvegarde d'une version future écrasée au premier enregistrement | Sauvegarde verrouillée et message à l'élève |
+| Garder la précédente en secours | Copie de secours identique à la principale, ou corrompue | Copie faite seulement d'une principale valide et différente |
+| Sauvegarder aux moments sûrs | Rien n'est enregistré à la fermeture de l'onglet | Enregistrement à la fermeture et au passage en arrière-plan |
+| Import d'un code | Version 99 acceptée | Code invalide ou d'une version future refusé |
+| Faire moins de travail | Musique chargée avant tout geste | Musique lancée au premier geste |
+| Pire cas | Carte affichée après deux fichiers JSON (4G lente : +0,84 s) | Carte affichée tout de suite, fichiers chargés en parallèle |
+| Cache | Aucun service worker, rien hors ligne | Service worker : images, voix, musique, polices et sons en cache |
+| Tâche longue au démarrage | 129 ms de mise en page forcée par le focus | Focus reporté à l'image suivante |

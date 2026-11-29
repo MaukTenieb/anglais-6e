@@ -16,24 +16,30 @@ function migrate(d) {
   const f = fresh();
   return { ...f, ...d, settings: { ...f.settings, ...(d.settings || {}) }, version: SAVE_VERSION };
 }
+const ok = d => d && Number.isInteger(d.version) && typeof d.xp === 'number' && d.cards && typeof d.cards === 'object' && d.chapters && typeof d.chapters === 'object' && Array.isArray(d.log ?? []);
 function read(k) {
-  try { const t = localStorage.getItem(k); if (!t) return null; const d = JSON.parse(t); return d && typeof d.version === 'number' ? d : null; } catch { return null; }
+  try { const t = localStorage.getItem(k); if (!t) return null; const d = JSON.parse(t); return ok(d) ? d : null; } catch { return null; }
 }
+// Sauvegarde d'une version plus récente : on la protège au lieu de l'écraser
+export let locked = false;
 export function load() {
   const d = read(KEY) || read(BAK);
   if (!d) return fresh();
-  if (d.version > SAVE_VERSION) return fresh();
+  if (d.version > SAVE_VERSION) { locked = true; return fresh(); }
   return migrate(d);
 }
 export function save(st) {
+  if (locked) return false;
   try {
-    const prev = localStorage.getItem(KEY);
-    if (prev) localStorage.setItem(BAK, prev);
-    localStorage.setItem(KEY, JSON.stringify(st));
-  } catch { /* stockage indisponible : la partie continue en mémoire */ }
+    const t = JSON.stringify(st), p = localStorage.getItem(KEY);
+    if (p === t) return true;
+    if (p && read(KEY)) localStorage.setItem(BAK, p);
+    localStorage.setItem(KEY, t);
+    return true;
+  } catch { return false; }
 }
 export function exportCode(st) { return btoa(unescape(encodeURIComponent(JSON.stringify(st)))); }
-export function importCode(code) { const d = JSON.parse(decodeURIComponent(escape(atob(code.trim())))); if (typeof d.version !== 'number') throw new Error('code'); return migrate(d); }
+export function importCode(code) { const d = JSON.parse(decodeURIComponent(escape(atob(code.trim())))); if (!ok(d) || d.version > SAVE_VERSION) throw new Error('code'); return migrate(d); }
 
 // Cartes de révision (FSRS)
 export function review(st, key, ok, hard = false, now = new Date()) {
