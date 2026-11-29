@@ -455,3 +455,15 @@ h3 { margin: 6px 0 0; font: 400 22px/1 'Bebas Neue', sans-serif; letter-spacing:
 .mode-duel .foot { position: static; background: none; }
 .mode-duel .area > .trait { margin: 0; }
 .jeu:has(.trait) .stage { display: none; }
+
+/* Jury 4 */
+.act { min-width: 0; overflow: hidden; }
+.acts { grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); }
+.bars .b { height: 140px; }
+.bars .b > i { flex: none; min-height: 3px; }
+.screen.jeu .area { margin-block: auto; }
+.screen.jeu .foot { margin-top: 0; }
+.jeu:not(.mode-duel) .guide .mask { width: clamp(84px, 24vmin, 210px); }
+.mode-duel .guide .mask, .mode-duel .trait .mask.xl { width: clamp(96px, 28vmin, 220px); }
+.mode-duel .guide .bubble { min-width: min(24ch, 100%); }
+@media (orientation: landscape) and (max-height: 520px) { .mode-duel .guide { flex: 1.4; } .mode-duel .guide .mask { width: clamp(96px, 28vmin, 220px); } }

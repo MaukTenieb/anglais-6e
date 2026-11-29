@@ -159,7 +159,7 @@ function Chapitre(id) {
       act('🎧', 'Écoute', () => push(Ecoute(id))),
       act('▶️', 'Séance', () => push(Jeu({ ch: id, mode: 'seance' }))),
       act('⏱️', 'Chrono', () => push(Jeu({ ch: id, mode: 'chrono' }))),
-      act('⚔️', p >= 3 ? tp(`Duel contre ${m.n}`) : 'Duel : palier 3', () => push(Jeu({ ch: id, mode: 'duel' })), p < 3),
+      act('⚔️', p >= 3 ? 'Duel' : 'Duel : palier 3', () => push(Jeu({ ch: id, mode: 'duel' })), p < 3),
       isVoc ? act('🃏', 'Memory', () => push(Memory(id))) : null),
     navBar(''));
   return { el, enter() { }, refresh() { replace(Chapitre(id)); } };
@@ -587,7 +587,7 @@ function Progres() {
   const last7 = Array.from({ length: 7 }, (_, k) => { const d = new Date(Date.now() - (6 - k) * 864e5).toISOString().slice(0, 10); return [d, days[d]]; });
   const maxN = Math.max(10, ...last7.map(([, v]) => v ? v.n : 0));
   const el = h('main', { class: 'screen prog' }, topBar(false, 'Progrès'),
-    h('section', { class: 'kpi' }, [['⭐', st.xp, 'XP'], ['🔥', st.streak.n, 'jours de suite'], S.known(st) ? ['🧠', S.known(st), 'cartes acquises'] : ['👀', Object.keys(st.cards).length, 'mots et règles vus'], ['🃏', Object.keys(st.masks).length, 'Masks gagnés']].map(([i, v, t]) => h('div', {}, h('span', { class: 'ic' }, i), h('b', {}, v), h('small', {}, t)))),
+    h('section', { class: 'kpi' }, [['⭐', st.xp, 'XP'], ['🔥', st.streak.n, 'jours de suite'], S.known(st) ? ['🧠', S.known(st), 'cartes acquises'] : ['👀', Object.keys(st.cards).length, Object.keys(st.cards).length >= 2 ? 'mots et règles vus' : 'mot ou règle vu'], ['🃏', Object.keys(st.masks).length, 'Masks gagnés']].map(([i, v, t]) => h('div', {}, h('span', { class: 'ic' }, i), h('b', {}, v), h('small', {}, t)))),
     h('h3', {}, '7 derniers jours'),
     h('div', { class: 'bars' }, last7.map(([d, v]) => h('div', { class: 'b', title: v ? `${v.ok} / ${v.n}` : '0' }, h('i', { style: { height: (v ? v.n / maxN * 100 : 0) + '%' } }, h('i', { style: { height: (v ? v.ok / Math.max(1, v.n) * 100 : 0) + '%' } })), h('small', {}, v ? `${v.ok}/${v.n}` : '\u00a0'), h('small', {}, ['D', 'L', 'M', 'M', 'J', 'V', 'S'][new Date(d).getDay()])))),
     h('h3', {}, 'Paliers'),
