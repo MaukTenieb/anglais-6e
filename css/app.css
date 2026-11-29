@@ -865,3 +865,14 @@ button, .opt, .tok, .mcard, .tile, .act { touch-action: manipulation; }
 /* Jury 25 : le Mask garde sa taille quand il réagit à la correction */
 @media (max-width: 600px) and (orientation: portrait) { .screen.jeu:not(.mode-duel):has(.sol) .guide .mask.actor { width: clamp(150px, 44vmin, 220px) !important; } }
 @media (min-width: 1000px) and (min-height: 640px) { .screen.jeu:not(.mode-duel):has(.sol) .guide .mask.actor { width: clamp(150px, 24vh, 240px) !important; } }
+/* Jury 26 : paires compactes en paysage, Continuer toujours visible sur téléphone */
+@media (orientation: landscape) and (max-height: 560px) {
+  .pairs { gap: 6px; } .pairs .col { gap: 5px; }
+  .pairs .opt { min-height: 0 !important; padding-block: 6px !important; font-size: 14px; }
+  .jeu .area:has(.pairs) { overflow-y: auto; }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .screen.jeu:not(.mode-duel):has(.sol) .goal { display: none; }
+  .screen.jeu:not(.mode-duel) .foot:has(.sol) .cta { position: sticky; bottom: max(8px, env(safe-area-inset-bottom)); z-index: 5; }
+  .mcard .front { font-size: 1.25em; }
+}

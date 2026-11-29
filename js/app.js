@@ -152,7 +152,7 @@ function Carte() {
       return h('button', { class: 'tile' + (p >= PALIERS ? ' gold' : '') + (st.masks[c.mask] ? ' won' : ''), 'aria-label': st.masks[c.mask] ? `${c.t}, Mask gagné` : c.t, style: { '--mc': MASKS[c.mask].c, '--rot': `${((i * 37) % 7 - 3) * 0.45}deg` }, onclick: () => { A.unlock(); A.sfx('tap'); push(Chapitre(c.id)); } },
         h('span', { class: 'no' }, String(i + 1).padStart(2, '0')), st.masks[c.mask] ? h('span', { class: 'seal', 'aria-hidden': 'true' }) : null,
         mask(c.mask, p >= PALIERS ? 'win' : 'idle', 'sm'),
-        h('span', { class: 'tt' }, tp(c.t)), h('small', { class: 'mn' }, MASKS[c.mask].n),
+        h('span', { class: 'tt' }, tp(c.t)), h('small', { class: 'mn' }, tp(MASKS[c.mask].n)),
         h('span', { class: 'pal' }, Array.from({ length: PALIERS }, (_, k) => h('i', { class: k < p ? 'on' : '' }))));
     });
     const ready = CHAPTERS.filter(c => palier(c.id) >= 3).length, gc = MASKS.grand_colonel;
@@ -513,9 +513,10 @@ function Jeu(opt) {
     const unlocked = ch && palier(ch) >= PALIERS && gainP;
     const label = null;
     const seenTxt = items.slice(0, Math.max(i, 1)).map(x => [x.q, ...(x.ans || []), ...(x.opts || [])].join(' ').toLowerCase()).join(' | ');
-    const missed = []; items.forEach(x => { if (x.retry && x.ans && !missed.some(m => m.q === x.q)) missed.push({ q: String(x.q || '').replace(/___/g, '…'), a: String(x.ans[0]) }); });
+    const fill = (q, a) => { let s = String(q || '').includes('___') ? String(q).replace(/___/g, a) : ''; s = s.replace(/(^|\s)Ø\s+/g, '$1').replace(/\s+([.,!?])/g, '$1').trim(); return s ? s[0].toUpperCase() + s.slice(1) : ''; };
+    const missed = []; items.forEach(x => { if (x.retry && x.ans && !missed.some(m => m.q === x.q)) missed.push({ q: x.q, full: fill(x.q, String(x.ans[0])), a: String(x.ans[0]) }); });
     const learnt = ALLWORDS.filter(w => (!ch || w.ch === ch) && w.pos !== 'x' && new RegExp('\\b' + w.en.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(seenTxt)).slice(0, 6).map(w => ({ en: w.en, fr: w.fr }));
-    const done4 = items.slice(0, Math.max(i, 1)).filter(x => x.q && x.q.includes('___') && x.ans).slice(0, 4).map(x => ({ en: x.q.replace(/___/g, x.ans[0]), fr: '' }));
+    const done4 = items.slice(0, Math.max(i, 1)).filter(x => x.q && x.q.includes('___') && x.ans).slice(0, 4).map(x => ({ en: fill(x.q, String(x.ans[0])), fr: '' })).filter(x => x.en);
     if (!learnt.length) learnt.push(...done4);
     A.setMute(false);
     replace(Resultat({ mode, ch, okN, total, xp, best, won, gainP, unlocked, guideId, boss: opt.boss, label, missed: missed.slice(0, 5), learnt }));
@@ -543,7 +544,7 @@ function Resultat(r) {
       r.gainP ? h('li', { class: 'big' }, '🏅 palier ', palier(r.ch), ' / ', PALIERS) : null,
       r.unlocked ? h('li', { class: 'big' }, '🃏 carte gagnée : ', MASKS[CH[r.ch].mask].n) : null,
       !r.won && r.mode !== 'chrono' && r.mode !== 'revisions' ? h('li', {}, 'Il faut 80 % de bonnes réponses pour passer le palier.') : null),
-    r.missed && r.missed.length ? h('section', { class: 'learn' }, h('h3', {}, '✎ À retenir'), h('ul', {}, r.missed.map(m => h('li', {}, h('span', { class: 'lq' }, m.q), h('b', {}, m.a), /[a-z]/i.test(m.a) ? h('button', { class: 'ghost', 'aria-label': 'Écouter', onclick: () => A.say(m.a) }, '🔈') : null))))
+    r.missed && r.missed.length ? h('section', { class: 'learn' }, h('h3', {}, '✎ À retenir'), h('ul', {}, r.missed.map(m => h('li', {}, m.full ? h('span', { class: 'lq' }, ...m.full.split(m.a === 'Ø' ? '\u0000' : m.a).flatMap((p, k) => k ? [h('b', {}, m.a), p] : [p])) : [h('span', { class: 'lq' }, String(m.q).replace(/___/g, '…')), h('b', {}, m.a)], h('button', { class: 'ghost', 'aria-label': 'Écouter', onclick: () => A.say(m.full || m.a) }, '🔈')))))
       : r.learnt && r.learnt.length ? h('section', { class: 'learn' }, h('h3', {}, r.learnt[0].fr ? '✔ Mots de la séance' : '✔ Phrases de la séance'), h('ul', {}, r.learnt.map(w => h('li', {}, h('b', { class: w.fr ? '' : 'lq' }, w.en), w.fr ? h('span', { class: 'lq' }, w.fr) : null, h('button', { class: 'ghost', 'aria-label': 'Écouter', onclick: () => A.say(w.en) }, '🔈'))))) : null,
     h('div', { class: 'acts' },
       h('button', { class: 'cta', autofocus: true, onclick: () => replace(Jeu(r.boss ? { mode: 'duel', boss: 1 } : { ch: r.ch, mode: r.mode === 'duel' && r.won ? 'seance' : r.mode })) }, '↻ Rejouer'),

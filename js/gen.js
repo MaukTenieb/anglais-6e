@@ -421,7 +421,10 @@ function vocabGens(ch) {
     },
     (r, lvl) => { // paires
       const g = r.pick(Object.keys(VOCAB[ch].groups));
-      const ws = []; for (const x of r.shuffle(W.filter(x => x.g === g))) if (ws.length < 5 && !ws.some(y => head1(y.fr) === head1(x.fr) || y.en === x.en)) ws.push(x);
+      const sim = w => { const e = w.en.toLowerCase().replace(/[^a-z]/g, ''), f = w.fr.toLowerCase().split(/[ ,(]/)[0].normalize('NFD').replace(/[^a-z]/g, ''); return e.length > 3 && (e.startsWith(f) || f.startsWith(e)); };
+      const ws = []; for (const x of r.shuffle(W.filter(x => x.g === g))) if (ws.length < 5 && !cog(x) && !sim(x) && !ws.some(y => head1(y.fr) === head1(x.fr) || y.en === x.en || near(y.en, x.en))) ws.push(x);
+      const same = w => w.en.toLowerCase().replace(/[^a-z]/g, '') === w.fr.toLowerCase().split(/[ ,(]/)[0].normalize('NFD').replace(/[^a-z]/g, '');
+      for (const x of r.shuffle(W.filter(x => x.g === g))) if (ws.length < 4 && !same(x) && !ws.includes(x) && !ws.some(y => head1(y.fr) === head1(x.fr) || y.en === x.en || near(y.en, x.en))) ws.push(x);
       return { key: `vp:${ch}.${g}`, ty: 'pairs', ins: 'Associe chaque mot à sa traduction.', pairs: ws.map(w => [w.en, w.fr]), keys: ws.map(w => `v:${w.en}`) };
     },
     (r, lvl) => { // intrus
