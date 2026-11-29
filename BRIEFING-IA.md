@@ -127,9 +127,10 @@ Site statique en modules ES, servi par GitHub Pages : https://mauktenieb.github.
 **Voix.**
 1. `node tools/collect-say.mjs > /tmp/say_all.json` rassemble les mots et les phrases fréquentes de chaque chapitre, avec la voix du Mask guide.
 2. Filtre les entrées absentes de `voix/index.json`.
-3. `KOKORO=<dossier du modèle> python3 tools/tts.py liste.json voix` les enregistre avec Kokoro 82M (int8, sherpa-onnx), à −18 LUFS.
-4. Le modèle `kokoro-int8-multi-lang-v1_0` se télécharge depuis les versions de sherpa-onnx sur GitHub : https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models. Compte environ 2 secondes par phrase.
-5. Chaque ajout de mots ou de générateurs demande ce passage, sinon l'appli se rabat sur la voix du navigateur.
+3. `python3 tools/oov.py /tmp/say_all.json <dossier du modèle>/lexicon-extra2.txt` complète le lexique (possessifs, pluriels, prénoms) : sans lui, le moteur saute les mots inconnus, comme « Liam's ». Garde les entrées existantes du fichier.
+4. `KOKORO=<dossier du modèle> python3 tools/tts.py liste.json voix` les enregistre avec Kokoro 82M (int8, sherpa-onnx), à −18 LUFS.
+5. Le modèle `kokoro-int8-multi-lang-v1_0` se télécharge depuis les versions de sherpa-onnx sur GitHub : https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models. Compte environ 2 secondes par phrase.
+6. Chaque ajout de mots ou de générateurs demande ce passage, et `tools/tts.py` signale les mots sautés (« OOV word skipped ») : réenregistre les phrases concernées, sinon l'appli se rabat sur la voix du navigateur.
 
 **Images.**
 - Les décors viennent de Gemini, et leur provenance est notée dans CREDITS.md.
@@ -187,7 +188,7 @@ L'état mesuré à la date de reprise figure dans QUALITE.md et REQUETES.md : re
 
 ## 13. Le travail qui reste
 
-1. **Voix** : vérifier que chaque entrée de `node tools/collect-say.mjs` figure dans `voix/index.json`.
+1. **Voix** : fait le 29 nov. 2026 (2198 phrases et 332 mots enregistrés). `node tests/requetes.mjs` vérifie les mots ; repasse la chaîne de la section 9 après chaque ajout.
 2. **Ton des Masks** : poser au commanditaire la question de la section 6, puis appliquer sa réponse aux traits de duel, aux bulles et aux consignes.
 3. **Feuille de style** : la réécrire format par format (ordinateur, téléphone en portrait, paysage), avec une règle par format et zéro bloc « Jury ».
    - Les 110 `!important` soutiennent la mise en page : en retirer un quart change 11 à 13 écrans.

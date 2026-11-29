@@ -11,6 +11,7 @@ def w(n):
     if n<100: return T[n//10]+('-'+U[n%10] if n%10 else '')
     return str(n)
 def spell(t):
+    t = re.sub(r'\bSt\b', 'Saint', t); t = re.sub(r'\bUSA\b', 'U S A', t)
     t = re.sub(r'\b(\d{1,2}):(\d{2})\b', lambda m: w(m.group(1)) + (" o'clock" if m.group(2) == '00' else ' ' + (('oh ' + w(m.group(2))) if int(m.group(2)) < 10 else w(m.group(2)))), t)
     return re.sub(r'\b\d{1,2}\b', lambda m: w(m.group(0)), t)
 def mk(lang, lex):

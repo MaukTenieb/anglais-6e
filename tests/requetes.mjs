@@ -10,6 +10,7 @@ const checks = [
   ["Aucune image d'étiquette chargée", !/fetch\('img\/voc\/credits\.json'\)/.test(app)],
   ["Notes d'IA requalifiées", /Avis d'une IA, non indépendant/.test(q)],
   ['Lexique A1 mesuré', fs.existsSync(new URL('./couverture.mjs', import.meta.url))],
+  ['Chaque mot de l\'appli a sa voix enregistrée', (() => { const idx = JSON.parse(R('voix/index.json')); return R('js/data.js').match(/\["[^"]+", "[^"]+", "[nvax]"|\['[^']+', '[^']+', '[nvax]'/g).map(s => s.slice(2).split(/["'], ["']/)[0]).every(w => idx[w]); })()],
 ];
 const imp = (css.match(/!important/g) || []).length;
 let bad = 0;

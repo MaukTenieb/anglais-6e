@@ -6,7 +6,7 @@ for f in ['lexicon-us-en.txt', 'lexicon-gb-en.txt']:
     for l in open(D + f, encoding='utf-8'):
         w, *p = l.split(); lex[w.lower()] = p
 tok = set(l.split()[0] for l in open(D + 'tokens.txt', encoding='utf-8') if l.split())
-NAMES = {'amelia': 'ə m ˈ i l i ə', 'ava': 'ˈ A v ə', 'dina': 'd ˈ i n ə', 'karim': 'k ə ɹ ˈ i m', 'kareem': 'k ə ɹ ˈ i m', 'mia': 'm ˈ i ə', 'myriam': 'm ˈ ɪ ɹ i ə m', 'neil': 'n ˈ i l', 'pamela': 'p ˈ æ m ə l ə', 'susie': 's ˈ u z i', 'matthias': 'm ə θ ˈ I ə s', 'sharjeel': 'ʃ ɑ ɹ ʤ ˈ i l', 'tyrone': 't aɪ ɹ ˈ oʊ n', 'idris': 'ˈ ɪ d ɹ ɪ s', 'tv': 't ˌ i v ˈ i', 'shh': 'ʃ', 'juan': 'w ˈ ɑ n', 'sofia': 's oʊ f ˈ i ə', 'jasmine': 'ʤ ˈ æ z m ɪ n', 'elsa': 'ˈ ɛ l s ə', 'dylan': 'd ˈ ɪ l ə n', 'hannah': 'h ˈ æ n ə', 'matilda': 'm ə t ˈ ɪ l d ə', 'liam': 'l ˈ i ə m', 'leo': 'l ˈ i oʊ', 'nils': 'n ˈ ɪ l z'}
+NAMES = {'patrick': 'p ˈ æ t ɹ ɪ k', 'amelia': 'ə m ˈ i l i ə', 'ava': 'ˈ A v ə', 'dina': 'd ˈ i n ə', 'karim': 'k ə ɹ ˈ i m', 'kareem': 'k ə ɹ ˈ i m', 'mia': 'm ˈ i ə', 'myriam': 'm ˈ ɪ ɹ i ə m', 'neil': 'n ˈ i l', 'pamela': 'p ˈ æ m ə l ə', 'susie': 's ˈ u z i', 'matthias': 'm ə θ ˈ I ə s', 'sharjeel': 'ʃ ɑ ɹ ʤ ˈ i l', 'tyrone': 't aɪ ɹ ˈ oʊ n', 'idris': 'ˈ ɪ d ɹ ɪ s', 'tv': 't ˌ i v ˈ i', 'shh': 'ʃ', 'juan': 'w ˈ ɑ n', 'sofia': 's oʊ f ˈ i ə', 'jasmine': 'ʤ ˈ æ z m ɪ n', 'elsa': 'ˈ ɛ l s ə', 'dylan': 'd ˈ ɪ l ə n', 'hannah': 'h ˈ æ n ə', 'matilda': 'm ə t ˈ ɪ l d ə', 'liam': 'l ˈ i ə m', 'leo': 'l ˈ i oʊ', 'nils': 'n ˈ ɪ l z'}
 REAL = set(lex)
 for k, v in NAMES.items(): lex.setdefault(k, v.split())
 SIB = set('s z ʃ ʒ ʧ ʤ'.split()); VOICELESS = set('p t k f θ'.split())
