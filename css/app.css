@@ -410,3 +410,48 @@ h3 { margin: 6px 0 0; font: 400 22px/1 'Bebas Neue', sans-serif; letter-spacing:
 .grid { grid-template-columns: repeat(var(--gc, 3), minmax(0, 1fr)); }
 .act .tp { flex: 1; min-width: 0; }
 .hp.you, .hp.boss { gap: 14px; } .hp .pal { padding-top: 10px; }
+
+/* ===== Troisième passage du jury ===== */
+/* le moniteur garde son contenu derrière le verre */
+@media (min-width: 1000px) and (min-height: 640px) {
+  html, body { height: 100%; overflow: hidden; }
+  .screen { height: calc(100dvh - 44px); min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #3a2e22 transparent; }
+}
+.mode-duel .trait .mask.xl { width: clamp(90px, 24vh, 230px); }
+@media (max-height: 820px) { .trait .hint { display: none; } }
+.jeu:has(.trait) .guide .mask { visibility: hidden; }
+/* jauges sur une ligne, l'allumette s'éteint avec un geste */
+.hp .pal { flex-wrap: nowrap; gap: clamp(4px, 1.1vw, 9px); }
+.hp .pal i { flex: 0 1 8px; min-width: 5px; }
+.pal i.snuff { animation: snuff .7s ease-out; }
+@keyframes snuff { 0% { transform: none; } 30% { transform: translateY(-4px) rotate(-8deg); filter: brightness(2); } 100% { transform: rotate(4deg); filter: none; } }
+/* survol réservé à la souris */
+@media (hover: none), (pointer: coarse) {
+  .opt:hover:not(:disabled) { box-shadow: inset 0 0 0 2px var(--inkp), 0 3px 0 #000; }
+  .act:hover:not(:disabled) { border-color: transparent; }
+  .tile:hover { transform: rotate(var(--rot, 0deg)); }
+}
+/* dernières pilules en papier */
+.act { border-radius: 3px; background: var(--paper2); color: var(--inkp); border: 0; box-shadow: inset 0 0 0 2px var(--inkp), 0 3px 0 #000; }
+.act:disabled { background: #3a332b; color: #8a7d6b; box-shadow: inset 0 0 0 2px #2a241d; }
+.chip, .chip.on { filter: none; }
+.chip { border-radius: 3px; background: var(--paper2); color: var(--inkp); border: 0; box-shadow: inset 0 0 0 2px var(--inkp); }
+.chip.on { box-shadow: inset 0 0 0 2px var(--inkp), inset 0 0 0 5px var(--mc, var(--gold)); background: var(--paper); }
+.chip .mask { box-shadow: 0 0 0 2px var(--inkp); }
+.list li { border-radius: 3px; background: color-mix(in srgb, var(--paper) 9%, var(--panel)); box-shadow: inset 0 -1px 0 #000; }
+.kpi div { border-radius: 3px; background: var(--paper2); color: var(--inkp); box-shadow: inset 0 0 0 2px var(--inkp); }
+.kpi b { color: var(--red); }
+.kpi small { color: #5a4a3a; }
+/* collection : seul le portrait se grise ; Silent Pact lisible */
+.ccard.locked { filter: none; background-color: #c9c0ad; }
+.ccard.locked .mask { filter: grayscale(1) brightness(.28) contrast(1.3); }
+.ccard.locked .mask[data-id="silent_pact"] { filter: grayscale(1) brightness(.55); }
+.mask[data-id="silent_pact"] { background-color: #b9c3c8; }
+.ccard .nm { display: block; width: 100%; text-align: center; }
+/* écoute : mêmes proportions */
+@media (min-width: 600px) { .ecoute .ex { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.hp.boss .pal, .hp.you .pal { flex-wrap: nowrap; }
+.mode-duel .foot { position: static; background: none; }
+.mode-duel .area > .trait { margin: 0; }
+.jeu:has(.trait) .stage { display: none; }

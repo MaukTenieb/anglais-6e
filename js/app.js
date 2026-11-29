@@ -15,6 +15,7 @@ const h = (tag, attrs = {}, ...kids) => {
   for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c));
   return e;
 };
+const pl = (n, sg, pp = sg + 's') => `${n} ${n >= 2 ? pp : sg}`;
 let st = S.load();
 let IMG = {};
 const rnd = rngFrom(Date.now() & 0xffffffff);
@@ -38,7 +39,7 @@ new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) i
 // ---------- Mask ----------
 function mask(id, face = 'idle', cls = '') {
   const m = MASKS[id];
-  const el = h('div', { class: 'mask ' + cls, role: 'img', 'aria-label': m.n, style: { '--mc': m.c, backgroundImage: `url(img/masks/${id}.webp)` } });
+  const el = h('div', { class: 'mask ' + cls, role: 'img', 'aria-label': m.n, 'data-id': id, style: { '--mc': m.c, backgroundImage: `url(img/masks/${id}.webp)` } });
   setFace(el, face); return el;
 }
 function setFace(el, face) { const f = typeof face === 'number' ? face : FACE[face] ?? 0; el.style.backgroundPosition = `${f * 100 / 7}% 0`; el.dataset.face = f; }
@@ -287,8 +288,10 @@ function Jeu(opt) {
     h('section', { class: 'stage' }, h('div', { class: 'guide' }, mk, bubble), hud), area, foot);
   if (!items.length) { area.append(h('p', { class: 'empty' }, mode === 'revisions' ? 'Rien à réviser pour l\'instant. Joue une séance, et les cartes reviendront ici au bon moment.' : 'Aucun exercice de ce type pour ce chapitre.')); return { el }; }
 
+  let prevHp = 3, prevBoss = null;
   const drawHud = () => {
-    if (mode === 'duel') hud.replaceChildren(h('div', { class: 'hp you', 'aria-label': `${hp} vies sur 3` }, h('b', {}, 'TOI'), h('span', { class: 'pal' }, Array.from({ length: 3 }, (_, k) => h('i', { class: k < hp ? 'on' : 'burnt' })))), h('div', { class: 'hp boss', 'aria-label': `${m.n} : ${boss} sur ${bossMax}` }, h('b', {}, m.n), h('span', { class: 'pal' }, Array.from({ length: bossMax }, (_, k) => h('i', { class: k < boss ? 'on' : 'burnt' }))), h('small', {}, `${boss} / ${bossMax}`)));
+    if (mode === 'duel') hud.replaceChildren(h('div', { class: 'hp you', 'aria-label': `${hp} vies sur 3` }, h('b', {}, 'TOI'), h('span', { class: 'pal' }, Array.from({ length: 3 }, (_, k) => h('i', { class: k < hp ? 'on' : 'burnt' + (k >= hp && k < prevHp ? ' snuff' : '') })))), h('div', { class: 'hp boss', 'aria-label': `${m.n} : ${boss} sur ${bossMax}` }, h('b', {}, m.n), h('span', { class: 'pal' }, Array.from({ length: bossMax }, (_, k) => h('i', { class: k < boss ? 'on' : 'burnt' + (prevBoss !== null && k >= boss && k < prevBoss ? ' snuff' : '') }))), h('small', {}, `${boss} / ${bossMax}`)));
+    if (mode === 'duel') { prevHp = hp; prevBoss = boss; }
     else if (mode === 'chrono') hud.replaceChildren(h('div', { class: 'clock' + (timer <= 10 ? ' hot' : '') }, '⏱ ', timer, ' s'), h('div', { class: 'score' }, '✔ ', okN));
     else hud.replaceChildren();
   };
@@ -491,7 +494,7 @@ function Jeu(opt) {
 function Resultat(r) {
   const m = MASKS[r.guideId];
   const mk = mask(r.guideId, r.won ? 'win' : 'fail', 'xl');
-  const title = r.mode === 'duel' ? (r.won ? 'Duel gagné !' : 'Duel perdu') : r.mode === 'chrono' ? `${r.okN} bonnes réponses en 60 s` : `${r.okN} / ${r.total}`;
+  const title = r.mode === 'duel' ? (r.won ? 'Duel gagné !' : 'Duel perdu') : r.mode === 'chrono' ? `${pl(r.okN, 'bonne réponse', 'bonnes réponses')} en 60 s` : `${r.okN} / ${r.total}`;
   const el = h('main', { class: 'screen resultat', style: { '--mc': m.c } },
     h('section', { class: 'hero' }, mk, h('h2', {}, title)),
     h('ul', { class: 'gains' }, h('li', {}, '⭐ +', r.xp, ' XP'), h('li', {}, '🔥 série : ', st.streak.n), r.best >= 3 ? h('li', {}, '⚡ combo max ×', r.best) : null,
@@ -539,9 +542,9 @@ function Revisions() {
   const m = MASKS[MODES.review.mask];
   const byCh = {}; due.forEach(k => { const c = keyChapter(k); if (c) byCh[c] = (byCh[c] || 0) + 1; });
   const el = h('main', { class: 'screen rev', style: { '--mc': m.c } }, topBar(false, 'Révisions'),
-    h('section', { class: 'hero row' }, mask(MODES.review.mask, due.length ? 'look' : 'win', 'md'), h('p', { class: 'bubble' }, due.length ? `${due.length} cartes à revoir aujourd'hui. Chacune revient juste avant l'oubli.` : 'Tout est à jour. Reviens demain, ou joue une séance.')),
+    h('section', { class: 'hero row' }, mask(MODES.review.mask, due.length ? 'look' : 'win', 'md'), h('p', { class: 'bubble' }, due.length ? `${pl(due.length, 'carte')} à revoir aujourd'hui. Chacune revient juste avant l'oubli.` : S.dueKeys(st, new Date(Date.now() + 864e5)).length ? 'Tout est à jour. Reviens demain, ou joue une séance.' : 'Tout est à jour. Joue une séance : ses cartes reviendront ici.')),
     h('ul', { class: 'list' }, Object.entries(byCh).map(([c, n]) => h('li', {}, mask(CH[c].mask, 'idle', 'xs'), tp(CH[c].t), h('b', {}, n)))),
-    due.length ? h('button', { class: 'cta', onclick: () => push(Jeu({ mode: 'revisions' })) }, `▶️ Réviser ${Math.min(10, due.length)} cartes`) : null,
+    due.length ? h('button', { class: 'cta', onclick: () => push(Jeu({ mode: 'revisions' })) }, `▶️ Réviser ${pl(Math.min(10, due.length), 'carte')}`) : null,
     !due.length ? h('p', { class: 'hint' }, (n => `🔁 ${n} carte${n > 1 ? 's' : ''} demain`)(S.dueKeys(st, new Date(Date.now() + 864e5)).length)) : null,
     !due.length ? h('button', { class: 'cta', onclick: () => { const c = (st.log.at(-1) || {}).ch || CHAPTERS[0].id; push(Jeu({ ch: c, mode: 'seance' })); } }, `▶️ Séance : ${CH[(st.log.at(-1) || {}).ch || CHAPTERS[0].id].t}`) : null,
     navBar('revisions'));
@@ -573,7 +576,7 @@ function Collection() {
   const el = h('main', { class: 'screen coll' }, topBar(false, 'Collection'),
     h('section', { class: 'cards' }, ids.map(id => { const o = owned(id), m = MASKS[id];
       return h(o ? 'a' : 'div', { class: 'ccard' + (o ? '' : ' locked'), style: { '--mc': m.c }, href: o ? `https://mauktenieb.github.io/insertkoin/fauna-${id}.html` : null, target: '_blank', rel: 'noopener' },
-        h('span', { class: 'no' }, 'N° ' + String(m.no).padStart(2, '0')), mask(id, o ? 'win' : 'idle', 'md'), h('b', {}, tp(m.n)), o ? h('small', {}, 'Fiche du Mask ↗') : lockInfo(id)); })),
+        h('span', { class: 'no' }, 'N° ' + String(m.no).padStart(2, '0')), mask(id, o ? 'win' : 'idle', 'md'), h('b', { class: 'nm' }, tp(m.n)), o ? h('small', {}, 'Fiche du Mask ↗') : lockInfo(id)); })),
     navBar('collection'));
   return { el };
 }

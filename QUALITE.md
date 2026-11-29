@@ -2,6 +2,21 @@
 
 Indicateurs mesurés, du plus récent au plus ancien. Chaque lot ajoute sa section.
 
+## Lot 2 — 29 nov. 2026 : jeu, ergonomie, DA
+
+Jury externe de trois experts (game design, UX, direction artistique), 36 captures sur trois formats à chaque passage.
+
+| Critère | Passage 1 | Passage 2 | Passage 3 |
+|---|---|---|---|
+| Plaisir et sensation de jeu | 5,5 | 6,5 | 7 |
+| Pédagogie | 6,5 | 7 | 7,5 |
+| Ergonomie et lisibilité (11 ans) | 5 | 6,5 | 7 |
+| Beauté et cohérence de la DA | 6 | 6,5 | 7,5 |
+| Présence et caractère des Masks | 6 | 7 | 7 |
+| Responsive | 4,5 | 6,5 | 6,5 |
+
+Défauts bloquants : 6 au passage 1, 2 au passage 2, 1 au passage 3 (accords), tous corrigés. Les améliorations du passage 3 sont appliquées et passent au jury suivant.
+
 ## Lot 1 — 29 nov. 2026
 
 Résultat de clôture : audit final à froid, 210 exercices tirés au hasard, 203 sans défaut, soit 96,7 % (Wilson 95 % : 93.3 à 98.4 %). Son bloquant (explication de travelled) et ses mineurs sont corrigés, puis vérifiés par un dernier garde-barrière.
