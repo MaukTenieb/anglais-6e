@@ -862,3 +862,6 @@ button, .opt, .tok, .mcard, .tile, .act { touch-action: manipulation; }
 @media (min-width: 1000px) and (min-height: 600px) { .screen.resultat > .learn { grid-column: 2; grid-row: 2; } }
 
 .resultat .learn li b.lq { color: #1f1812; font-weight: 600; font-size: 15px; }
+/* Jury 25 : le Mask garde sa taille quand il réagit à la correction */
+@media (max-width: 600px) and (orientation: portrait) { .screen.jeu:not(.mode-duel):has(.sol) .guide .mask.actor { width: clamp(150px, 44vmin, 220px) !important; } }
+@media (min-width: 1000px) and (min-height: 640px) { .screen.jeu:not(.mode-duel):has(.sol) .guide .mask.actor { width: clamp(150px, 24vh, 240px) !important; } }
