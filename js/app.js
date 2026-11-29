@@ -21,6 +21,20 @@ const rnd = rngFrom(Date.now() & 0xffffffff);
 const CH = Object.fromEntries(CHAPTERS.map(c => [c.id, c]));
 const PALIERS = 5;
 
+// ---------- Typographie française (skill Boileau) ----------
+// Espace insécable avant : ; ! ? et à l'intérieur des guillemets, dans les textes français de l'interface.
+const FRSEL = '.bubble, .why, .hint, .rule, .trait p, .sol b, .tag, .empty, .gains, .act, .set span, .credits, .kpi small, .lock, .ccard small, .heard';
+function typo(root) {
+  root.querySelectorAll(FRSEL).forEach(n => {
+    const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT);
+    for (let t; (t = w.nextNode());) {
+      const v = t.nodeValue.replace(/ ([:;!?»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) %/g, '$1\u00a0%');
+      if (v !== t.nodeValue) t.nodeValue = v;
+    }
+  });
+}
+new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) typo(n.parentElement || n); else if (n.nodeType === 3 && n.parentElement) typo(n.parentElement.parentElement || n.parentElement); }).observe(document.documentElement, { childList: true, subtree: true, characterData: false });
+
 // ---------- Mask ----------
 function mask(id, face = 'idle', cls = '') {
   const m = MASKS[id];
@@ -180,7 +194,7 @@ const TRAITS = {
   unkle_maukie: { t: 'Frappe sur le temps d\'un tambour qui accélère : réponds avant le battement.', timer: i => Math.max(6, 14 - i * 0.6), drum: 1 },
   dogxim: { t: 'Réagit au tout dernier moment. Une attaque sur quatre part en jet : elle compte double, pour lui comme pour toi.', dbl: i => i % 4 === 3 },
   c7h5n3o6: { t: 'Ne quitte jamais sa ligne, derrière une armure énorme : il encaisse 11 coups.', hp: 11 },
-  naphta: { t: 'Bouge à peine. Une attaque sur quatre s\'embrase : une erreur y coûte deux cœurs.', fire: i => i % 4 === 1 },
+  naphta: { t: 'Bouge à peine. Une attaque sur quatre s\'embrase : une erreur y brûle deux de tes allumettes.', fire: i => i % 4 === 1 },
   tsui_pen: { t: 'Un voile de papillons cache les réponses : il se lève au bout de deux secondes.', veil: 2000 },
   honey_buzzard: { t: 'Alterne coups morts et smashs : un tour sur trois se joue en six secondes.', timer: i => i % 3 === 2 ? 6 : null },
   hatra_loves: { t: 'Joue par la bande : les réponses changent de place après une seconde.', bounce: 1000 },
@@ -190,7 +204,7 @@ const TRAITS = {
   maiden_call: { t: 'Décroche le téléphone en plein échange : une question sur trois se joue à l\'oreille.', listen: i => i % 3 === 1 },
   plague_of_justinian: { t: 'Chaque échange accélère le jeu : ton temps de réponse raccourcit à chaque tour.', timer: i => Math.max(5, 16 - i) },
   poisoned_well: { t: 'Alterne appâts mous et coups secs : une question facile, puis une question dure.', alt: 1 },
-  cadaver_synod: { t: 'Frappe d\'autant plus fort que tu mènes : quand tu as l\'avantage, une erreur coûte deux cœurs.', lead: 1 },
+  cadaver_synod: { t: 'Frappe d\'autant plus fort que tu mènes : quand tu as l\'avantage, une erreur brûle deux de tes allumettes.', lead: 1 },
   truce: { t: 'Deux raquettes en miroir, l\'une grise, l\'autre jaune : deux bonnes réponses de suite pour le toucher.', pair: 1 },
   grand_colonel: { t: 'Smashs en diagonale, d\'un chapitre à l\'autre : toutes tes leçons se mélangent.', hp: 12, mix: 1 },
   malika: { t: 'S\'affûte dès qu\'elle est menée : après une erreur, ta bonne réponse suivante rapporte 3 secondes.' },
@@ -308,7 +322,7 @@ function Jeu(opt) {
     if (mode === 'duel') {
       const tags = [];
       if (T.dbl && T.dbl(i)) tags.push('💥 Jet : coup double');
-      if (T.fire && T.fire(i)) tags.push('🔥 Embrasé : une erreur coûte deux cœurs');
+      if (T.fire && T.fire(i)) tags.push('🔥 Embrasé : une erreur brûle deux allumettes');
       if (tags.length) area.prepend(h('p', { class: 'tag' }, tags.join(' · ')));
       const tt = T.timer && T.timer(i);
       if (tt) { const tb = h('div', { class: 'qtimer' }, h('i')); el.querySelector('.stage').append(tb); const t0 = Date.now(); tb.firstChild.style.animationDuration = tt + 's';
