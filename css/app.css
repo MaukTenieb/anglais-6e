@@ -517,8 +517,9 @@ h3 { margin: 6px 0 0; font: 400 22px/1 'Bebas Neue', sans-serif; letter-spacing:
 @media (max-width: 600px) and (orientation: portrait) {
   .mode-duel .area > .trait { margin-block: auto; }
   .mode-duel .area > .trait .mask.xl { width: min(52vw, 240px); }
-  .mode-duel .hp .pal { flex-wrap: wrap !important; gap: 12px 10px; max-width: calc(4 * 18px); }
-  .mode-duel .hp .pal i { flex: 0 0 8px; height: 26px; }
+  .mode-duel .hp .pal { flex-wrap: nowrap !important; gap: 7px; max-width: none; }
+  .mode-duel .hp .pal i { flex: 0 0 5px; height: 24px; }
+  .mode-duel .hp .pal i::after { width: 11px; height: 11px; left: -3px; top: -7px; }
   .mode-duel .hp.boss small { font-size: 14px; }
 }
 .bars { height: 176px; padding-top: 18px; }
@@ -543,3 +544,12 @@ h3 { margin: 6px 0 0; font: 400 22px/1 'Bebas Neue', sans-serif; letter-spacing:
 @keyframes breathe { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-2px) scale(1.015); } }
 .guide .mask:not(.hit):not(.bounce), .trait .mask.xl, .hero .mask { animation: breathe 3.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .guide .mask, .trait .mask.xl, .hero .mask { animation: none; } }
+
+/* Jury 9 */
+@media (max-width: 600px) and (orientation: portrait) {
+  .screen.jeu:not(.mode-duel) .foot:has(.sol) { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 18px 14px max(14px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 18px); animation: sheet .22s cubic-bezier(.2, .9, .3, 1); }
+}
+@keyframes sheet { from { transform: translateY(40%); opacity: 0; } }
+.mode-duel .progress { visibility: hidden; }
+@media (orientation: landscape) and (max-height: 560px) { .mode-duel .guide .bubble { min-width: 40%; } }
+.screen.mem .mcard .back { font-size: 0; }
