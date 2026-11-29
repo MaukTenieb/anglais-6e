@@ -553,3 +553,12 @@ h3 { margin: 6px 0 0; font: 400 22px/1 'Bebas Neue', sans-serif; letter-spacing:
 .mode-duel .progress { visibility: hidden; }
 @media (orientation: landscape) and (max-height: 560px) { .mode-duel .guide .bubble { min-width: 40%; } }
 .screen.mem .mcard .back { font-size: 0; }
+/* Fiche du chapitre, Masks gagnés sur la Carte */
+.fiche { padding: 14px 16px; border-radius: 3px; background: var(--paper2); color: var(--inkp); box-shadow: inset 0 0 0 2px var(--inkp), 0 3px 0 #000; }
+.fiche h3 { margin: 0 0 6px; color: var(--red); }
+.fiche p { margin: 0; line-height: 1.45; }
+.fiche ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.fiche li { padding: 4px 10px; border-radius: 2px; box-shadow: inset 0 0 0 1.5px var(--inkp); font-weight: 600; }
+.tile .seal { z-index: 2; content: ''; position: absolute; top: 10px; right: 12px; width: 26px; height: 26px; border-radius: 50%; background: var(--red) center / 62% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23efe3c8' d='M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z'/%3E%3C/svg%3E"); box-shadow: 0 0 0 2px var(--paper), 0 2px 0 2px #000; rotate: -8deg; }
+
+.chap .hero .mask.xl { border-radius: 50% / 46%; box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--mc); width: clamp(110px, 26vh, 240px); }

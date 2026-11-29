@@ -125,8 +125,8 @@ function Carte() {
   const draw = () => {
     const tiles = CHAPTERS.map((c, i) => {
       const p = palier(c.id);
-      return h('button', { class: 'tile' + (p >= PALIERS ? ' gold' : ''), style: { '--mc': MASKS[c.mask].c, '--rot': `${((i * 37) % 7 - 3) * 0.45}deg` }, onclick: () => { A.unlock(); A.sfx('tap'); push(Chapitre(c.id)); } },
-        h('span', { class: 'no' }, String(i + 1).padStart(2, '0')),
+      return h('button', { class: 'tile' + (p >= PALIERS ? ' gold' : '') + (st.masks[c.mask] ? ' won' : ''), 'aria-label': st.masks[c.mask] ? `${c.t}, Mask gagné` : c.t, style: { '--mc': MASKS[c.mask].c, '--rot': `${((i * 37) % 7 - 3) * 0.45}deg` }, onclick: () => { A.unlock(); A.sfx('tap'); push(Chapitre(c.id)); } },
+        h('span', { class: 'no' }, String(i + 1).padStart(2, '0')), st.masks[c.mask] ? h('span', { class: 'seal', 'aria-hidden': 'true' }) : null,
         mask(c.mask, p >= PALIERS ? 'win' : 'idle', 'sm'),
         h('span', { class: 'tt' }, tp(c.t)), h('small', { class: 'mn' }, MASKS[c.mask].n),
         h('span', { class: 'pal' }, Array.from({ length: PALIERS }, (_, k) => h('i', { class: k < p ? 'on' : '' }))));
@@ -163,6 +163,7 @@ function Chapitre(id) {
       act('⏱️', 'Chrono', () => push(Jeu({ ch: id, mode: 'chrono' }))),
       act('⚔️', p >= 3 ? 'Duel' : 'Duel : palier 3', () => push(Jeu({ ch: id, mode: 'duel' })), p < 3),
       isVoc ? act('🃏', 'Memory', () => push(Memory(id))) : null),
+    isVoc && VOCAB[id] ? h('section', { class: 'fiche' }, h('h3', {}, 'Thèmes'), h('ul', {}, Object.values(VOCAB[id].groups).map(g => h('li', {}, g[0])))) : c.rules && c.rules.length ? h('section', { class: 'fiche' }, h('h3', {}, 'La règle'), h('p', { class: 'rule' }, c.rules[0][1])) : null,
     navBar(''));
   return { el, enter() { }, refresh() { replace(Chapitre(id)); } };
 }
