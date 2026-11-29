@@ -574,3 +574,22 @@ h3 { margin: 6px 0 0; font: 400 22px/1 'Bebas Neue', sans-serif; letter-spacing:
 .progress > i { background: var(--mc, var(--gold)) !important; }
 @media (max-width: 600px) { .chap .acts > .act:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 @media (orientation: landscape) and (max-height: 560px) { .chap .hero { flex-wrap: wrap; } .chap .hero .pal.big { order: 3; } .chap .hero .who { display: flex; flex-direction: column; align-items: flex-start; } }
+
+/* Décors Midjourney : actifs quand img/decor/index.json les liste */
+.decor-carte .screen.carte { background: linear-gradient(rgba(14,11,9,.62), rgba(14,11,9,.78)), url(../img/decor/carte-l.webp) center / cover; }
+@media (orientation: portrait) { .decor-carte .screen.carte { background-image: linear-gradient(rgba(14,11,9,.62), rgba(14,11,9,.78)), url(../img/decor/carte-p.webp); } }
+.decor-seance .screen.jeu:not(.mode-duel) { background: linear-gradient(rgba(14,11,9,.62), rgba(14,11,9,.78)), url(../img/decor/seance-l.webp) center / cover; }
+@media (orientation: portrait) { .decor-seance .screen.jeu:not(.mode-duel) { background-image: linear-gradient(rgba(14,11,9,.62), rgba(14,11,9,.78)), url(../img/decor/seance-p.webp); } }
+.decor-duel .screen.jeu.mode-duel { background: linear-gradient(rgba(14,11,9,.62), rgba(14,11,9,.78)), url(../img/decor/duel-l.webp) center / cover; }
+@media (orientation: portrait) { .decor-duel .screen.jeu.mode-duel { background-image: linear-gradient(rgba(14,11,9,.62), rgba(14,11,9,.78)), url(../img/decor/duel-p.webp); } }
+.decor-revisions .screen.rev { background: linear-gradient(rgba(14,11,9,.62), rgba(14,11,9,.78)), url(../img/decor/revisions-l.webp) center / cover; }
+@media (orientation: portrait) { .decor-revisions .screen.rev { background-image: linear-gradient(rgba(14,11,9,.62), rgba(14,11,9,.78)), url(../img/decor/revisions-p.webp); } }
+.decor-defi .screen.defi { background: linear-gradient(rgba(14,11,9,.62), rgba(14,11,9,.78)), url(../img/decor/defi-l.webp) center / cover; }
+@media (orientation: portrait) { .decor-defi .screen.defi { background-image: linear-gradient(rgba(14,11,9,.62), rgba(14,11,9,.78)), url(../img/decor/defi-p.webp); } }
+.decor-progres .screen.prog { background: linear-gradient(rgba(14,11,9,.62), rgba(14,11,9,.78)), url(../img/decor/progres-l.webp) center / cover; }
+@media (orientation: portrait) { .decor-progres .screen.prog { background-image: linear-gradient(rgba(14,11,9,.62), rgba(14,11,9,.78)), url(../img/decor/progres-p.webp); } }
+.decor-collection .screen.coll { background: linear-gradient(rgba(14,11,9,.62), rgba(14,11,9,.78)), url(../img/decor/collection-l.webp) center / cover; }
+@media (orientation: portrait) { .decor-collection .screen.coll { background-image: linear-gradient(rgba(14,11,9,.62), rgba(14,11,9,.78)), url(../img/decor/collection-p.webp); } }
+.decor-ecoute .screen.ecoute { background: linear-gradient(rgba(14,11,9,.62), rgba(14,11,9,.78)), url(../img/decor/ecoute-l.webp) center / cover; }
+@media (orientation: portrait) { .decor-ecoute .screen.ecoute { background-image: linear-gradient(rgba(14,11,9,.62), rgba(14,11,9,.78)), url(../img/decor/ecoute-p.webp); } }
+.mask.vid { position: relative; overflow: hidden; } .mask .mv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; border-radius: inherit; }

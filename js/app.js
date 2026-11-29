@@ -42,9 +42,18 @@ new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) i
 function mask(id, face = 'idle', cls = '') {
   const m = MASKS[id];
   const el = h('div', { class: 'mask ' + cls, role: 'img', 'aria-label': m.n, 'data-id': id, style: { '--mc': m.c, backgroundImage: `url(img/masks/${id}.webp)` } });
+  if (VID.has(id) && /\b(md|xl)\b/.test(cls)) {
+    const v = h('video', { class: 'mv', muted: true, playsinline: true, loop: true, autoplay: true, preload: 'auto', src: `img/masks/video/${id}-idle.mp4`, 'aria-hidden': 'true' });
+    v.muted = true; v.onended = () => { v.loop = true; v.src = `img/masks/video/${id}-idle.mp4`; v.play().catch(() => {}); };
+    el.append(v); el._v = v; el.classList.add('vid');
+  }
   setFace(el, face); return el;
 }
-function setFace(el, face) { const f = typeof face === 'number' ? face : FACE[face] ?? 0; el.style.backgroundPosition = `${f * 100 / 7}% 0`; el.dataset.face = f; }
+// Décors et Masks animés : chargés seulement s'ils figurent dans les index (aucune requête perdue)
+const VID = new Set();
+fetch('img/masks/video/index.json').then(r => r.ok ? r.json() : []).then(l => l.forEach(x => VID.add(x))).catch(() => {});
+fetch('img/decor/index.json').then(r => r.ok ? r.json() : []).then(l => l.forEach(x => document.documentElement.classList.add('decor-' + x))).catch(() => {});
+function setFace(el, face) { const f = typeof face === 'number' ? face : FACE[face] ?? 0; if (el._v && f !== +el.dataset.face && (f === 4 || f === 6 || f === 7) && st.settings.motion) { const v = el._v, id = el.dataset.id; v.loop = false; v.src = `img/masks/video/${id}-${f === 4 ? 'win' : 'fail'}.mp4`; v.play().catch(() => {}); } el.style.backgroundPosition = `${f * 100 / 7}% 0`; el.dataset.face = f; }
 
 // ---------- pile d'écrans ----------
 const stack = [];
