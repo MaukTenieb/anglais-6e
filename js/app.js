@@ -147,7 +147,7 @@ function Carte() {
       h('span', { class: 'no' }, '★'), mask('grand_colonel', ready >= 5 ? 'angry' : 'idle', 'sm'), h('span', { class: 'tt' }, tp(ready >= 5 ? gc.n : `${gc.n} : ${ready} / 5 chapitres au palier 3`)),
       h('span', { class: 'pal' }, Array.from({ length: 5 }, (_, k) => h('i', { class: k < Math.min(5, ready) ? 'on' : '' })))));
     const first = !st.seen ? h('section', { class: 'hero row welcome' }, mask('unkle_maukie', 'win', 'md'),
-      h('p', { class: 'bubble' }, 'Chaque étiquette est une leçon gardée par un Mask. Pour gagner ses allumettes : écoute, séance, puis duel.'),
+      h('p', { class: 'bubble' }, 'Pour gagner les allumettes d\'une étiquette : écoute, séance, puis duel.'),
       h('button', { class: 'ghost', 'aria-label': 'Fermer', onclick: () => { st.seen = 1; S.save(st); draw(); } }, '✕')) : null;
     const cols = innerWidth < innerHeight ? 3 : 6;
     el.replaceChildren(...[topBar(false), first, h('section', { class: 'grid', style: { '--gc': cols } }, tiles), navBar('carte')].filter(Boolean));
@@ -206,24 +206,24 @@ function Ecoute(id) {
 
 // ---------- Caractères des Masks en duel (transposés de leurs fiches Korong!) ----------
 const TRAITS = {
-  unkle_maukie: { t: 'Un tambour bat de plus en plus vite : réponds avant le coup suivant.', timer: i => Math.max(6, 14 - i * 0.6), drum: 1 },
+  unkle_maukie: { t: 'Temps de réponse limité, de plus en plus court.', timer: i => Math.max(6, 14 - i * 0.6), drum: 1 },
   dogxim: { t: 'Une question sur quatre compte double, pour lui comme pour toi.', dbl: i => i % 4 === 3 },
-  c7h5n3o6: { t: 'Une armure énorme : il encaisse 11 coups au lieu de 8.', hp: 11 },
-  naphta: { t: 'Une question sur quatre prend feu : une erreur sur elle te coûte deux allumettes.', fire: i => i % 4 === 1 },
-  tsui_pen: { t: 'Un voile de papillons cache les réponses pendant deux secondes.', veil: 2000 },
+  c7h5n3o6: { t: 'Il lui faut 11 bonnes réponses au lieu de 8.', hp: 11 },
+  naphta: { t: 'Une question sur quatre : une erreur te coûte deux allumettes.', fire: i => i % 4 === 1 },
+  tsui_pen: { t: 'Les réponses apparaissent au bout de deux secondes.', veil: 2000 },
   honey_buzzard: { t: 'Un tour sur trois se joue en six secondes.', timer: i => i % 3 === 2 ? 6 : null },
   hatra_loves: { t: 'Les réponses changent de place au bout d\'une seconde.', bounce: 1000 },
-  croisiere_noire: { t: 'Un essaim l\'entoure : quatre réponses par question et des questions plus dures.', lvl: 3, buzz: 1 },
+  croisiere_noire: { t: 'Quatre réponses par question, et des questions plus difficiles.', lvl: 3, buzz: 1 },
   aube: { t: 'Chacune de tes erreurs lui rend une allumette.', heal: 1 },
-  silent_pact: { t: 'Duel en silence : ni voix ni bruitages.', mute: 1 },
-  maiden_call: { t: 'Le téléphone sonne : une question sur trois passe uniquement par l\'oreille.', listen: i => i % 3 === 1 },
+  silent_pact: { t: 'Duel sans voix ni bruitages.', mute: 1 },
+  maiden_call: { t: 'Une question sur trois se fait à l\'écoute seule.', listen: i => i % 3 === 1 },
   plague_of_justinian: { t: 'Ton temps de réponse raccourcit à chaque tour.', timer: i => Math.max(5, 16 - i) },
   poisoned_well: { t: 'Une question facile, puis une difficile, à tour de rôle.', alt: 1 },
   cadaver_synod: { t: 'Quand tu mènes, une erreur brûle deux de tes allumettes.', lead: 1 },
-  truce: { t: 'Ils sont deux : il faut deux bonnes réponses de suite pour les toucher.', pair: 1 },
-  grand_colonel: { t: 'Toutes tes leçons se mélangent et il encaisse 12 coups.', hp: 12, mix: 1 },
+  truce: { t: 'Deux bonnes réponses de suite pour leur retirer une allumette.', pair: 1 },
+  grand_colonel: { t: 'Questions de toutes les leçons, et 12 bonnes réponses nécessaires.', hp: 12, mix: 1 },
   malika: { t: 'Après une erreur, ta prochaine bonne réponse rapporte 3 secondes.' },
-  auvergne: { t: 'Il fredonne un indice : note grave, la réponse est à gauche ; note aiguë, à droite.' },
+  auvergne: { t: 'Indice sonore : note grave, réponse à gauche ; note aiguë, réponse à droite.' },
 };
 // Devises reprises des fiches, pour les Masks dont la devise convient à des enfants de 11 ans
 const MOTTO = { unkle_maukie: 'Decide from the dance floor of things.', aube: 'Light dawns anew.', auvergne: 'Men become equal by covenant and right.', cadaver_synod: 'Judgement is stronger than death!', croisiere_noire: 'Shelter brings expansion.', hatra_loves: 'Surviving is striking from behind.', honey_buzzard: 'Even nothing is something that is nothing.', maiden_call: 'I\'ll come if you come.', malika: 'I am the debt of the fire.', naphta: 'Presence is the essence of power.', plague_of_justinian: 'In contagion strength.', truce: 'Do we have an agreement?', tsui_pen: 'Infinity breathes wisdom.' };
@@ -329,7 +329,7 @@ function Jeu(opt) {
     }
     const it = items[i]; setBar(); setFace(mk, errRun >= 2 ? 'think' : mode === 'duel' ? 'side' : 'look');
     clearInterval(qTimer); el.querySelector('.qtimer')?.remove();
-    if (errRun >= 2) bubble.textContent = 'Respire. Cette question est plus facile.';
+    if (errRun >= 2) bubble.textContent = 'Question plus facile.';
     if (errRun < 2) bubble.textContent = it.retry ? 'Encore une fois : ' + it.ins.charAt(0).toLowerCase() + it.ins.slice(1) : it.ins; else setTimeout(() => { bubble.textContent = it.ins; }, 1600);
     area.replaceChildren(); foot.replaceChildren();
     let word = it.word || (it.key && it.key.startsWith('v:') && ALLWORDS.find(w => w.en === it.key.slice(2)));
@@ -341,7 +341,7 @@ function Jeu(opt) {
     if (mode === 'duel') {
       const tags = [];
       if (T.dbl && T.dbl(i)) tags.push('💥 Coup double');
-      if (T.fire && T.fire(i)) tags.push('🔥 En feu : une erreur brûle deux allumettes');
+      if (T.fire && T.fire(i)) tags.push('🔥 Erreur : deux allumettes');
       if (tags.length) area.prepend(h('p', { class: 'tag' }, tags.join(' · ')));
       const tt = T.timer && T.timer(i);
       if (tt) { const tb = h('div', { class: 'qtimer' }, h('i')); el.querySelector('.stage').append(tb); const t0 = Date.now(); tb.firstChild.style.animationDuration = tt + 's';
@@ -591,7 +591,7 @@ function Defi() {
   let chSel = CHAPTERS[0].id, tySel = 'choice';
   const chs = h('div', { class: 'chips' }), tys = h('div', { class: 'chips' }), hero = h('section', { class: 'hero row defi-hero' });
   const draw = () => {
-    const mc = CH[chSel].mask; hero.style.setProperty('--mc', MASKS[mc].c); hero.replaceChildren(mask(mc, 'look', 'md'), h('p', { class: 'bubble' }, `${MASKS[mc].n} t'attend : ${CH[chSel].t}.`));
+    const mc = CH[chSel].mask; hero.style.setProperty('--mc', MASKS[mc].c); hero.replaceChildren(mask(mc, 'look', 'md'), h('p', { class: 'bubble' }, `${MASKS[mc].n} : ${CH[chSel].t}`));
     chs.replaceChildren(...CHAPTERS.map(c => h('button', { class: 'chip' + (c.id === chSel ? ' on' : ''), style: { '--mc': MASKS[c.mask].c }, onclick: () => { chSel = c.id; A.sfx('tap'); draw(); } }, mask(c.mask, 'idle', 'xs'), tp(c.t))));
     tys.replaceChildren(...Object.entries(TYPES).map(([k, t]) => h('button', { class: 'chip' + (k === tySel ? ' on' : ''), onclick: () => { tySel = k; A.sfx('tap'); draw(); } }, { choice: '☑️ ', type: '⌨️ ', order: '🧩 ', pairs: '🔗 ', listen: '🎧 ' }[k], t)));
     fitAll(el);
