@@ -494,6 +494,10 @@ const EXTRA = {
       return choice(`vd:v1.${trap}`, `Lis la description. ${q}`, en, a, r.shuffle(uniq(o)), { say: en, why }); },
   ],
   v2: [
+    (r) => { // attendus de 6e, phonologie : l'intonation distingue la question de l'affirmation
+      const S = ["You're tired", 'She likes pizza', "It's raining", 'You have a dog', "He's at school", "They're French", "You're ready", 'Tom plays the guitar'];
+      const s = r.pick(S), q = r() < .5, A = '↗ question', B = '↘ affirmation';
+      return choice('v2.into', 'Écoute la voix : question ou affirmation ?', `🔊 ${s}…`, q ? A : B, [A, B], { say: s + (q ? '?' : '.'), listen: 1, why: q ? 'La voix monte à la fin : c\'est une question, même sans do ni does.' : 'La voix descend à la fin : c\'est une affirmation.' }); },
     (r) => { // attendus de 6e, phonologie : l'accent tonique des mots de plusieurs syllabes
       const T = [[['tea', 'cher'], 0], [['break', 'fast'], 0], [['ba', 'na', 'na'], 1], [['to', 'ma', 'to'], 1], [['com', 'pu', 'ter'], 1], [['ho', 'tel'], 1], [['gui', 'tar'], 1], [['pine', 'ap', 'ple'], 0], [['ap', 'ri', 'cot'], 0], [['cu', 'cum', 'ber'], 0], [['a', 'part', 'ment'], 1], [['af', 'ter', 'noon'], 2]];
       const t = r.pick(T), w = t[0].join(''), mk = i => t[0].map((s, k) => k === i ? '●' + s.toUpperCase() : s).join('-');

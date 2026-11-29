@@ -152,4 +152,4 @@ Nouveaux groupes :
 - Le programme de 6e demande la prononciation du -s (3e personne, génitif, pluriel), et les attendus d'Eduscol demandent de s'appuyer sur la phonologie pour accéder au sens.
 - Nouvel exercice d'écoute (Le présent simple, g6.phs) : 16 mots enregistrés avec Kokoro, choix entre [s], [z] et [ɪz], avec la règle dans la correction.
 - Accent tonique : exercice d'écoute (Daily life, v2.stress), 12 mots enseignés dans l'appli et enregistrés ; l'élève choisit la syllabe accentuée (to-●MA-to).
-- Intonation des questions : à faire.
+- Intonation : exercice d'écoute (Daily life, v2.into), 8 phrases en question et en affirmation. Kokoro rend les questions en descente (rapport fin / corps de 0,53 à 0,58 mesuré) ; tools/intonation.py corrige la courbe avec Praat. `python3 tests/intonation.py` : 8 paires sur 8 séparées, questions au-dessus de 0,92, affirmations sous 0,86.

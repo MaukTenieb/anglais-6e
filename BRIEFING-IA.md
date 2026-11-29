@@ -154,6 +154,7 @@ Lance d'abord un serveur local depuis la racine : `python3 -m http.server 8765`.
 | `node tests/validate.mjs` | générateurs : ambiguïtés, synonymes, genres, cognats |
 | `node tests/couverture.mjs` | lexique A1 du programme officiel (`tests/programme6e.json`) |
 | `node tests/requetes.mjs` | preuves de REQUETES.md vérifiables par le code |
+| `python3 tests/intonation.py` | les questions de l'exercice d'intonation montent, les affirmations descendent (mesure de hauteur) |
 | `node tests/simulate.mjs 60` | 60 élèves modélisés sur 30 jours : réussite, paliers, séries d'erreurs |
 | `OUT=/tmp python3 tests/screens.py` | chargement sans erreur sur ordinateur, téléphone en portrait et en paysage |
 | `python3 tests/ui_audit.py` | 9 écrans × 3 formats : focus, texte sous 12 px, contraste sous 4,5:1, débordements, cibles sous 40 px |
@@ -204,7 +205,7 @@ L'état mesuré à la date de reprise figure dans QUALITE.md et REQUETES.md : re
    - D'où une réécriture contrôlée au pixel à chaque étape.
 4. **Téléphone réel** : mesurer la chauffe et la cadence sur un téléphone d'entrée de gamme pendant 15 minutes de jeu. En rendu logiciel, les Masks animés prennent 5 ms par image.
 5. **Attendus de fin de 6e** : confronter les exercices au document Eduscol « Attendus de fin d'année, anglais, 6e », compétence par compétence (compréhension de l'oral et de l'écrit, expression, interaction), avec un tableau de correspondance.
-6. **Phonologie** : les trois prononciations du -s final sont traitées (g6.phs). L'accent tonique aussi (v2.stress). Reste l'intonation, demandée par les attendus d'Eduscol (https://eduscol.education.fr/document/56040/download).
+6. **Phonologie** : les trois prononciations du -s final sont traitées (g6.phs). L'accent tonique (v2.stress) et l'intonation (v2.into) aussi. Kokoro fait descendre les questions : `tools/intonation.py` corrige leur courbe avec Praat, et `python3 tests/intonation.py` le vérifie. Toute nouvelle phrase d'intonation passe par ces deux outils.
 7. **Plaisir de jeu** : aucune mesure en place. Toute mesure proposée doit être reproductible et indépendante de l'IA qui a fait le travail.
 
 ## 14. Les sources
