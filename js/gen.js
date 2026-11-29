@@ -267,6 +267,11 @@ const who = (s, p) => (s.toLowerCase() === p.toLowerCase() ? `${s}` : `${s} = ${
 const fixSubjObj = (c, p) => c.replace('their', { I: 'my', you: 'your', he: 'his', she: 'her', we: 'our', they: 'their' }[p] || 'their');
 
 G.g6 = [
+  (r) => { // programme 6e, phonologie : les trois prononciations du -s final (3e personne, pluriel, génitif)
+    const T = [['cats', 's'], ['books', 's'], ['likes', 's'], ['walks', 's'], ['Mike\'s', 's'], ['dogs', 'z'], ['plays', 'z'], ['goes', 'z'], ['reads', 'z'], ['Tom\'s', 'z'], ['buses', 'iz'], ['watches', 'iz'], ['washes', 'iz'], ['boxes', 'iz'], ['George\'s', 'iz'], ['dances', 'iz']];
+    const t = r.pick(T), L = { s: '[s] comme dans cats', z: '[z] comme dans dogs', iz: '[ɪz] comme dans buses' };
+    const why = { s: 'Son sourd avant le -s (p, t, k, f) : le -s se prononce [s].', z: 'Voyelle ou son sonore avant le -s : le -s se prononce [z].', iz: 'Son sifflant avant le -s (s, z, ch, sh, x, ge) : le -s se prononce [ɪz].' }[t[1]];
+    return choice('g6.phs', 'Écoute : comment se prononce le -s final ?', `🔊 ${t[0]}`, L[t[1]], [L.s, L.z, L.iz], { say: t[0], listen: 1, why: `${t[0]} → ${L[t[1]].split(' ')[0]}. ${why}` }); },
   (r) => { // programme 6e : pronoms interrogatifs
     const T = [['___ do you live? — In London.', 'Where', 'le lieu'], ['___ is your birthday? — In May.', 'When', 'le moment'], ['___ is your name? — Lily.', 'What', 'la chose, le nom'], ['___ are you sad? — Because my cat is ill.', 'Why', 'la raison (réponse avec because)'], ['___ are you? — I\'m fine, thank you.', 'How', 'la manière, l\'état'], ['___ do you go to school? — By bus.', 'How', 'la manière'], ['___ do you play football? — On Saturdays.', 'When', 'le moment'], ['___ is your favourite colour? — Blue.', 'What', 'la chose']];
     const t = r.pick(T);

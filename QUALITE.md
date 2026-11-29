@@ -147,3 +147,8 @@ Nouveaux groupes :
 - Description : les nationalités, les métiers ;
 - Daily life : la journée, le jeu, les lieux de loisirs ;
 - On stage : les fêtes.
+
+### Phonologie (29 nov. 2026)
+- Le programme de 6e demande la prononciation du -s (3e personne, génitif, pluriel), et les attendus d'Eduscol demandent de s'appuyer sur la phonologie pour accéder au sens.
+- Nouvel exercice d'écoute (Le présent simple, g6.phs) : 16 mots enregistrés avec Kokoro, choix entre [s], [z] et [ɪz], avec la règle dans la correction.
+- Accent tonique et intonation : à faire.
