@@ -430,7 +430,7 @@ function Jeu(opt) {
     S.record(st, it.ch || ch, ok); errRun = ok ? 0 : errRun + 1;
     if (ok) {
       combo++; best = Math.max(best, combo); if (!pairs) okN++;
-      const gain = 10 + Math.min(combo, 10) * (mode === 'chrono' ? 2 : 1); xp += gain;
+      const gain = 10 + Math.min(combo, 10) * (mode === 'chrono' ? 2 : 1); xp += gain; if (mode !== 'duel') { pop1(bar, `+${gain} XP`, 'xp'); bar.classList.remove('lit'); void bar.offsetWidth; bar.classList.add('lit'); }
       setFace(mk, 'win'); if (st.settings.motion) { mk.classList.remove('bounce'); void mk.offsetWidth; mk.classList.add('bounce'); }
       const tier = combo > 0 && combo % 5 === 0 ? 'medium' : 'small';
       feedback(tier, btn || area, m.c); pop1(btn || area, '+' + gain);

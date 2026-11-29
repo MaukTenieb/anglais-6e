@@ -551,7 +551,7 @@ h3 { margin: 6px 0 0; font: 400 22px/1 'Bebas Neue', sans-serif; letter-spacing:
 }
 @keyframes sheet { from { transform: translateY(40%); opacity: 0; } }
 .mode-duel .progress { visibility: hidden; }
-@media (orientation: landscape) and (max-height: 560px) { .mode-duel .guide .bubble { min-width: 40%; } }
+
 .screen.mem .mcard .back { font-size: 0; }
 /* Fiche du chapitre, Masks gagnés sur la Carte */
 .fiche { padding: 14px 16px; border-radius: 3px; background: var(--paper2); color: var(--inkp); box-shadow: inset 0 0 0 2px var(--inkp), 0 3px 0 #000; }
@@ -697,4 +697,13 @@ button, .opt, .tok, .mcard, .tile, .act { touch-action: manipulation; }
   .mode-duel .guide .mask.actor { width: clamp(260px, 40vh, 420px) !important; }
 }
 .ex li small, .ecoute .tr { color: #cbbfa6; }
-@media (min-width: 1000px) and (min-height: 640px) { .screen.jeu:not(.mode-duel):has(.sol) .guide { gap: 4px; } .screen.jeu:not(.mode-duel):has(.sol) .guide .bubble { display: none; } }
+@media (min-width: 1000px) and (min-height: 640px) { .screen.jeu:not(.mode-duel):has(.sol) .guide { gap: 4px; }  }
+
+/* Jury 18 */
+.mode-duel .guide .bubble { min-width: 0 !important; max-width: 100%; position: relative; z-index: 3; }
+@media (max-width: 600px) and (orientation: portrait) { .jeu:has(.sol) .guide .mask.actor { width: clamp(150px, max(38vmin, 30vh), 360px) !important; } }
+.guide .mask.actor { transition: width .25s ease; }
+@media (min-width: 1000px) and (min-height: 640px) { .jeu:not(.mode-duel) .guide .mask.actor { margin-top: 40px; } }
+.progress.lit { animation: lit .6s ease-out; } @keyframes lit { 0% { box-shadow: 0 0 0 0 rgba(255,160,60,.0); } 30% { box-shadow: 0 0 14px 3px rgba(255,160,60,.75); } 100% { box-shadow: 0 0 0 0 rgba(255,160,60,0); } }
+.popnum.xp { font-size: 22px; color: var(--gold); }
+.calm .progress.lit { animation: none; }
