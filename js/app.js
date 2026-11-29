@@ -531,7 +531,7 @@ function Resultat(r) {
       r.gainP ? h('li', { class: 'big' }, '🏅 palier ', palier(r.ch), ' / ', PALIERS) : null,
       r.unlocked ? h('li', { class: 'big' }, '🃏 carte gagnée : ', MASKS[CH[r.ch].mask].n) : null,
       !r.won && r.mode !== 'chrono' && r.mode !== 'revisions' ? h('li', {}, 'Il faut 80 % de bonnes réponses pour passer le palier.') : null),
-    r.label && IMG && IMG[r.label] ? h('figure', { class: 'prize' }, h('div', { class: 'flip' }, h('span', { class: 'b' }), h('img', { src: 'img/voc/' + IMG[r.label].f, alt: r.label })), h('figcaption', {}, 'Étiquette gagnée : ', h('b', {}, r.label), ` (${Object.keys(st.labels || {}).length} / ${Object.keys(IMG).length})`)) : null,
+    r.label && IMG && IMG[r.label] ? h('figure', { class: 'prize' }, h('div', { class: 'flip' }, h('span', { class: 'b' }), h('img', { src: 'img/voc/' + IMG[r.label].f, alt: r.label })), h('figcaption', {}, 'Étiquette gagnée : ', h('b', {}, (IMG[r.label].title || r.label).replace(/\s*-\s*Vintage Matchbox Label.*$/i, '')), ` (${Object.keys(st.labels || {}).length} / ${Object.keys(IMG).length})`)) : null,
     h('div', { class: 'acts' },
       h('button', { class: 'cta', autofocus: true, onclick: () => replace(Jeu(r.boss ? { mode: 'duel', boss: 1 } : { ch: r.ch, mode: r.mode === 'duel' && r.won ? 'seance' : r.mode })) }, '↻ Rejouer'),
       h('button', { class: 'cta ghost2', onclick: () => home() }, '🗺️ Carte')));
@@ -610,7 +610,7 @@ function Collection() {
       return h(o ? 'a' : 'div', { class: 'ccard' + (o ? '' : ' locked'), style: { '--mc': m.c }, href: o ? `https://mauktenieb.github.io/insertkoin/fauna-${id}.html` : null, target: '_blank', rel: 'noopener' },
         h('span', { class: 'no' }, 'N° ' + String(m.no).padStart(2, '0')), (o ? mask(id, 'win', 'md') : h('div', { class: 'disc' }, mask(id, 'idle', 'md'))), h('b', { class: 'nm' }, tp(m.n)), o ? h('small', {}, 'Fiche du Mask ↗') : lockInfo(id)); })),
     IMG ? h('h3', {}, `Étiquettes : ${Object.keys(st.labels || {}).length} / ${Object.keys(IMG).length}`) : null,
-    IMG ? h('section', { class: 'labels' }, Object.keys(IMG).sort().map(k => (st.labels || {})[k] ? h('figure', { class: 'lab', title: k }, h('img', { src: 'img/voc/' + IMG[k].f, alt: k, loading: 'lazy' }), h('figcaption', {}, k)) : h('figure', { class: 'lab off', 'aria-label': 'Étiquette à gagner' }, h('span', {}, '?')))) : null,
+    IMG ? h('section', { class: 'labels' }, Object.keys(IMG).sort().map(k => (st.labels || {})[k] ? h('figure', { class: 'lab', title: k }, h('img', { src: 'img/voc/' + IMG[k].f, alt: k, loading: 'lazy' }), h('figcaption', {}, (IMG[k].title || k).replace(/\s*-\s*Vintage Matchbox Label.*$/i, ''))) : h('figure', { class: 'lab off', 'aria-label': 'Étiquette à gagner' }, h('span', {}, '?')))) : null,
     navBar('collection'));
   return { el };
 }

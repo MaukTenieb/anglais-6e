@@ -731,3 +731,13 @@ button, .opt, .tok, .mcard, .tile, .act { touch-action: manipulation; }
 .decor-seance .screen.resultat { background: linear-gradient(rgba(14,11,9,.66), rgba(14,11,9,.82)), url(../img/decor/seance-l.webp) center / cover; }
 @media (orientation: portrait) { .decor-seance .screen.resultat { background-image: linear-gradient(rgba(14,11,9,.66), rgba(14,11,9,.82)), url(../img/decor/seance-p.webp); } }
 .resultat .hero .mask.actor { width: clamp(150px, 30vh, 300px); aspect-ratio: var(--ar, 1.23); }
+/* Jury 19 */
+.decor-seance .screen.jeu:not(.mode-duel), .decor-seance .screen.resultat { background-position: 78% top !important; }
+.resultat .hero .mask.actor { margin-top: 12vh; }
+.resultat .hero h2 { color: var(--paper); font-size: clamp(40px, 9vmin, 64px); text-shadow: 0 2px 0 #000; }
+@media (orientation: landscape) and (max-height: 560px) { .mode-duel .guide { max-width: 34%; min-width: 0; } .mode-duel .guide .bubble { font-size: .85em; } }
+.goal { display: flex; justify-content: center; width: 100%; }
+.goal .pal { gap: 10px; } .goal .pal i { flex: 0 0 9px; height: 34px; } .goal .pal i::after { width: 17px; height: 17px; left: -4px; top: -10px; }
+.coll h3 { margin-top: 18px; }
+.lab.off span { background: repeating-linear-gradient(45deg, #3a2f25 0 6px, #241c15 6px 12px); color: #8a7a66; }
+.lab figcaption { font-size: 11px; line-height: 1.2; }
