@@ -79,7 +79,7 @@ Chaque passage relève les défauts créés par la correction précédente (exem
 `python3 tests/screens.py` : ordinateur 1366×800, téléphone 390×844 en portrait et en paysage. 0 erreur JavaScript.
 
 ### Écarts connus
-- Séries d'erreurs : après 2 erreurs, l'élève reçoit un choix à 2 réponses au niveau 1. Après 3 erreurs, la question porte de préférence sur une notion déjà solide. Simulation : 3 erreurs d'affilée au plus, cible atteinte.
+- Séries d'erreurs : après 2 erreurs, l'élève reçoit un choix à 2 réponses au niveau 1. Après 3 erreurs, la question vise de préférence une notion déjà solide. Simulation : 3 erreurs d'affilée au plus, cible atteinte.
 - Voix pré-enregistrées : 1 300 phrases sur 1 300 retenues (mots, exemples, phrases fixes), Kokoro, lexique complété pour les prénoms, possessifs et nombres ; contrôle de volume sur 25 fichiers tirés au hasard, 0 silencieux. Les phrases construites au tirage passent par la voix du navigateur.
 
 ### Interface et performance (29 nov. 2026)
@@ -115,7 +115,7 @@ Chaque passage relève les défauts créés par la correction précédente (exem
   - « camp → camped ».
 - Sur iPhone, la musique baisse aussi sous la voix, quand le navigateur passe par la lecture de secours.
 
-### Couverture du programme officiel de sixième (29 nov. 2026)
+### Programme officiel de sixième : points traités (29 nov. 2026)
 Source : programme de langues vivantes, classe de sixième, annexe 3 (https://www.education.gouv.fr/sites/default/files/ensel621_annexe3.pdf), faits de langue A1 et A1+.
 
 | Fait de langue du programme | Avant | Maintenant |

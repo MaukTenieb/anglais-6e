@@ -1,113 +1,210 @@
 # Briefing pour l'IA qui reprend l'appli Anglais 6e
 
-Ce document transmet tout ce qu'une IA doit savoir pour travailler sur ce dépôt : le commanditaire, ses règles, l'appli, les outils de contrôle, l'état mesuré, les fautes déjà commises et le travail qui reste. Lis-le en entier, puis charge le skill `garde-fous` (`.claude/skills/garde-fous/SKILL.md`) avant la première modification.
+Ce document transmet tout ce qu'une IA doit savoir pour travailler sur ce dépôt :
+- le commanditaire et son objectif ;
+- ses règles de travail et d'écriture ;
+- la direction artistique, les Masks et le jeu ;
+- le code et les chaînes de fabrication ;
+- les contrôles, l'état mesuré, les fautes déjà commises et le travail qui reste.
+
+Lis-le en entier. Charge ensuite le skill `garde-fous` (`.claude/skills/garde-fous/SKILL.md`) avant la première modification.
 
 ## 1. Le commanditaire
 
-Mauk Tenieb, artiste et auteur, propriétaire du dépôt public `MaukTenieb/anglais-6e`. L'appli sert à des élèves de sixième (11 ans) et s'appuie sur les leçons du manuel *Mon anglais 6e* (Belin). Les guides de l'appli sont les Masks de la Korhogo Fauna, ses personnages.
+Mauk Tenieb, artiste et auteur, propriétaire du dépôt public `MaukTenieb/anglais-6e`. L'appli sert à des élèves de sixième (11 ans) et suit les leçons du manuel *Mon anglais 6e* (Belin). Ses guides sont les Masks de la Korhogo Fauna, les personnages de son œuvre.
 
-Il fixe les règles et tranche les exceptions. Tout le reste revient à l'IA : exécution, tests, recherche, vérification. Il parle français ; réponds en français.
+Il fixe les règles et tranche les exceptions. L'exécution, les tests, la recherche et la vérification reviennent à l'IA. Il parle français : réponds en français.
 
-## 2. Ses règles de travail
+## 2. L'objectif
 
-1. L'IA fait le travail elle-même, tests compris. Elle teste sur ce que l'élève voit, sans renvoyer aucun test vers lui.
+Mot pour mot : « appliquer Awesome Gamedev Agent, infuser les caractéristiques des personnages de la Fauna Korhogo, réaliser un écosystème d'apprentissage digne d'un grand studio en plaisir, en pédagogie, en ergonomie, en beauté découlant d'une DA splendide ».
+
+Traduction en travail :
+- les skills de jeu vidéo du dépôt (`.claude/skills/`) guident chaque chantier ;
+- chaque Mask donne au jeu son caractère : sa pose, sa voix, son décor, son trait de duel ;
+- la pédagogie suit le programme officiel de 6e ;
+- la beauté vient d'une direction artistique d'objet d'époque.
+
+## 3. Ses règles de travail
+
+1. L'IA fait le travail elle-même, tests compris, sur ce que l'élève voit. Chaque test reste du côté de l'IA.
 2. Une affirmation de qualité cite une mesure qu'on peut relancer. Une note produite par une IA reste un avis d'IA, sans valeur de preuve.
 3. Un compte rendu dit ce qui est en ligne et ce qui est mesuré. Zéro annonce de prochain lot, zéro autosatisfaction.
-4. Une demande se reformule point par point, puis s'exécute exactement, sans ajout non demandé.
-5. Les questions sur son œuvre (Masks, lore, noms, images) lui reviennent. Les questions techniques et de design se tranchent par la mesure, sans lui transférer la décision.
-6. Quand tu lui poses une question : numérote-la, donne une lettre à chaque réponse possible (1a, 2b).
-7. Quand une étape l'implique : une liste numérotée unique, un verbe d'action par étape, des liens https:// complets.
-8. Économie de tokens : planifie avant d'agir, et préfère un script de contrôle à une relecture longue.
-9. Avancer sans régression est absolu. Chaque livraison passe le test au pixel (section 5).
+4. Une demande se reformule point par point, puis s'exécute exactement, sans ajout.
+5. Les questions sur son œuvre (Masks, lore, noms, images, ton des personnages) lui reviennent. Les questions techniques et de design se tranchent par la mesure : chiffre chaque option et retiens la meilleure.
+6. Une question pour lui est numérotée, avec une lettre par réponse possible (1a, 2b).
+7. Une étape qui l'implique prend la forme d'une liste numérotée unique, avec un verbe d'action par étape et des liens https:// complets.
+8. Économie de tokens : planifie avant d'agir, préfère un script de contrôle à une relecture longue.
+9. Avancer sans régression est absolu : chaque livraison passe le test au pixel (section 10).
 
-## 3. Ses règles d'écriture
+## 4. Ses règles d'écriture
 
-S'appliquent à tout texte de l'appli et des documents du dépôt.
+Elles s'appliquent à tout texte de l'appli et des documents du dépôt.
 
 1. Le français de l'interface passe par le skill Boileau avant chaque livraison.
-2. Texte factuel, présent de l'indicatif, voix active, phrases affirmatives.
-3. Zéro formule mise en scène, zéro métaphore décorative, zéro slogan. Une consigne dit ce que l'élève fait. Une règle dit ce que la langue fait.
-4. Mots et tournures bannis : porter, couvrir, tenir, retenir, habiter, vivre, regarder, survivre (appliqués à des choses), « ouvert » pour un point à vérifier, « un seul geste », « demande ta main », « pousser des fichiers » (dire implémenter ou implanter).
-5. Pictos plutôt que texte. Un mot trop long pour sa case défile sur place en téléprompteur (classe `.tp`), sans coupure ni abréviation.
-6. Les noms anglais neutres acceptent le masculin et le féminin français (« cousin, cousine ») ; le score compte les deux justes.
+2. Texte factuel, au présent de l'indicatif, à la voix active, en phrases affirmatives.
+3. Zéro slogan, zéro métaphore décorative. Une consigne dit ce que l'élève fait ; une règle dit ce que la langue fait.
+4. Mots et tournures bannis :
+   - porter, couvrir, tenir, retenir, habiter, vivre, regarder, survivre, appliqués à des choses ;
+   - « ouvert » pour un point à vérifier ;
+   - « un seul geste », « demande ta main » ;
+   - « pousser des fichiers » (dire implémenter ou implanter).
+5. Pictos plutôt que texte. Un mot trop long pour sa case défile sur place en téléprompteur (classe `.tp`), en entier.
+6. Un mot anglais neutre accepte le masculin et le féminin français (« cousin, cousine »), et le score compte les deux justes.
 
-## 4. L'appli
+## 5. La direction artistique
 
-Site statique en ES modules, servi par GitHub Pages : https://mauktenieb.github.io/anglais-6e/ (un workflow recopie `main` vers `gh-pages`). Zéro dépendance de build.
+| Élément | Choix en place |
+|---|---|
+| Matière | papier tramé, cartes à jouer, allumettes et boîtes d'allumettes d'époque |
+| Typographie | Bebas Neue pour les titres, Archivo pour le texte, DM Mono pour les libellés |
+| Couleurs | fond `--bg: #0b0908` ; chaque Mask apporte sa couleur d'accent `--mc` |
+| Décors | 8 décors d'époque générés avec Gemini (`img/decor/`, sources dans `img/decor/src/`), un par écran : carte, séance, duel, révisions, défi, progrès, collection, écoute |
+| Masks | planches découpées de 8 poses dans `img/masks/hi/` : idle, think, look, side, win, doubt, angry, fail |
+| Mouvement | Masks vivants en WebGL (`js/live.js`) : respiration, balancement, parallaxe, élan de joie, recul à l'erreur |
+| Récompense | allumettes de palier, XP, célébration (pluie d'allumettes, trois sauts du Mask, titre tamponné) |
+
+Exigences du commanditaire :
+- un rendu de vrai objet d'époque, en évitant le graphisme qui « transpire l'IA » ;
+- des personnages qui gardent leurs tailles relatives (adultes, enfants, adolescents) ;
+- une continuité de rendu d'un écran à l'autre ;
+- des proportions identiques sur tous les formats.
+
+## 6. Les Masks
+
+Chaque chapitre a son Mask guide. Chaque Mask a une voix Kokoro (numéro de locuteur), une couleur et un trait de duel (dans `js/app.js`, table des traits).
+
+| Mask | Trait de duel |
+|---|---|
+| Unkle Maukie | temps de réponse limité, de plus en plus court |
+| Dogxim | une question sur quatre compte double |
+| C7H5N3O6 | 11 bonnes réponses au lieu de 8 |
+| Naphta | une question sur quatre : une erreur coûte deux allumettes |
+| Tsui Pen | les réponses apparaissent au bout de deux secondes |
+| Honey Buzzard | un tour sur trois se joue en six secondes |
+| Hatra Loves | les réponses changent de place au bout d'une seconde |
+| Croisière Noire | quatre réponses par question, questions plus difficiles |
+| Aube | chaque erreur lui rend une allumette |
+| Silent Pact | duel sans voix ni bruitages |
+| Maiden Call | une question sur trois à l'écoute seule |
+| Plague of Justinian | le temps de réponse raccourcit à chaque tour |
+| Poisoned Well | une question facile, puis une difficile |
+| Cadaver Synod | quand l'élève mène, une erreur brûle deux allumettes |
+| Truce | deux bonnes réponses de suite pour retirer une allumette |
+| Grand Colonel | questions de toutes les leçons, 12 bonnes réponses |
+| Malika | après une erreur, la bonne réponse suivante rapporte 3 secondes |
+| Auvergne | indice sonore : note grave, réponse à gauche ; note aiguë, à droite |
+
+Point à trancher par le commanditaire. Les textes des traits donnaient jadis une image propre à chaque Mask : le téléphone qui sonne pour Maiden Call, le voile de papillons pour Tsui Pen, l'essaim pour Croisière Noire. Après son reproche sur « une leçon gardée par un Mask », la session précédente a remplacé tous ces textes par des règles sèches. La limite entre trait de personnage et formule creuse relève de son œuvre : pose-lui la question avant de rétablir ou d'écrire un texte de Mask.
+
+## 7. Le jeu
+
+- **Écrans** : carte des chapitres, fiche de chapitre, écoute, séance, Memory, duel, révisions (FSRS), défi, collection des Masks, progrès, réglages.
+- **Paliers** : chaque chapitre compte 5 paliers d'allumettes. Les séances donnent les premiers, le duel contre le Mask donne les derniers et le Mask lui-même.
+- **Correction** : la bonne réponse et sa traduction, la réponse de l'élève lettre à lettre, le sens du choix faux, puis une explication qui nomme le cas (« Susie = she, 3e personne du singulier : doesn't, et le verbe perd son -s »).
+- **Fin de séance** : « À revoir » (erreurs en phrase complète, avec écoute), sinon « Mots de la séance » ou « Phrases de la séance ».
+- **Filet anti-frustration** : après 2 erreurs de suite, un choix à 2 réponses au niveau 1. Après 3 erreurs, de préférence une notion déjà solide.
+- **Programme officiel** : grammaire et lexique A1 de 6e traités. Le détail figure dans QUALITE.md.
+
+## 8. Le code
+
+Site statique en modules ES, servi par GitHub Pages : https://mauktenieb.github.io/anglais-6e/. Un workflow recopie `main` vers `gh-pages`, sans étape de build.
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | point d'entrée |
-| `js/app.js` | écrans (pile push / pop / replace), séance, duel, Memory, révisions, défi, collection, progrès, réglages ; fonction `h()` de création du DOM |
-| `js/gen.js` | générateurs d'exercices tirés par graine, 4 niveaux ; `EXTRA` ajoute des exercices de grammaire aux chapitres de vocabulaire |
-| `js/data.js` | chapitres (`CHAPTERS`, règles `rules`, grammaire `gram`), vocabulaire (`VOCAB`, format `[anglais, français, nature, options]`), Masks, modes |
+| `js/app.js` | écrans (pile push / pop / replace), jeu, corrections, fin de séance ; fonction `h()` de création du DOM ; `window.__cur()` donne l'exercice en cours aux scripts de test |
+| `js/gen.js` | générateurs d'exercices tirés par graine, 4 niveaux. `EXTRA` ajoute la grammaire du programme aux chapitres de vocabulaire. |
+| `js/data.js` | chapitres (`CHAPTERS`, `rules`, `gram`), vocabulaire (`VOCAB`, format `[anglais, français, nature, options]`), Masks, modes |
 | `js/store.js` | sauvegarde locale validée, mémoire de révision FSRS (ts-fsrs) |
-| `js/audio.js` | voix Kokoro (`voix/`), bruitages, limiteur, baisse de la musique sous la voix |
-| `js/live.js` | Masks animés en WebGL : respiration, balancement, parallaxe, élan de joie, recul à l'erreur ; profondeur calculée une fois depuis la silhouette |
-| `js/picto.js` | remplace les emojis par des pictos SVG à une encre |
-| `css/app.css` | feuille de style unique |
+| `js/audio.js` | voix enregistrées (`voix/index.json` : texte → fichier), bruitages, limiteur, baisse de la musique sous la voix ; voix du navigateur en secours |
+| `js/live.js` | Masks animés en WebGL, profondeur calculée une fois depuis la silhouette |
+| `js/picto.js` | pictos SVG à une encre à la place des emojis |
+| `css/app.css` | feuille de style unique (110 `!important`, voir section 13) |
 | `sw.js` | cache hors ligne |
-| `img/masks/hi/`, `img/decor/` | planches des Masks (8 poses), décors |
 
-Boucle de récompense : allumettes de palier, XP, célébration de victoire (pluie d'allumettes, trois sauts du Mask, titre tamponné). La fin de séance montre « À retenir » (erreurs, phrase complète, écoute) ou « Mots / Phrases de la séance ».
+## 9. Les chaînes de fabrication
 
-Filet anti-frustration : après 2 erreurs de suite, l'élève reçoit un choix à 2 réponses au niveau 1. Après 3 erreurs, la question porte de préférence sur une notion déjà solide.
+**Voix.**
+1. `node tools/collect-say.mjs > /tmp/say_all.json` rassemble les mots et les phrases fréquentes de chaque chapitre, avec la voix du Mask guide.
+2. Filtre les entrées absentes de `voix/index.json`.
+3. `KOKORO=<dossier du modèle> python3 tools/tts.py liste.json voix` les enregistre avec Kokoro 82M (int8, sherpa-onnx), à −18 LUFS.
+4. Le modèle `kokoro-int8-multi-lang-v1_0` se télécharge depuis les versions de sherpa-onnx sur GitHub : https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models. Compte environ 2 secondes par phrase.
+5. Chaque ajout de mots ou de générateurs demande ce passage, sinon l'appli se rabat sur la voix du navigateur.
 
-## 5. Les contrôles
+**Images.**
+- Les décors viennent de Gemini, et leur provenance est notée dans CREDITS.md.
+- Une image entre dans l'appli si elle aide l'élève à comprendre le mot ou la scène.
+- Le dossier `img/voc/` garde 56 étiquettes d'allumettes d'époque, inutilisées depuis leur retrait. Leur suppression du dépôt reste à décider avec le commanditaire.
 
-Lance un serveur local : `python3 -m http.server 8765` depuis la racine (avec `setsid nohup … &` si l'environnement coupe les tâches de fond). Puis :
+## 10. Les contrôles
 
-| Commande | Ce qu'elle prouve | État au 29 nov. 2026 |
-|---|---|---|
-| `node tests/validate.mjs` | générateurs : ambiguïtés, synonymes, genres, cognats | 0 défaut |
-| `node tests/couverture.mjs` | lexique A1 du programme officiel de 6e (`tests/programme6e.json`) | 184 / 184 |
-| `node tests/requetes.mjs` | preuves de REQUETES.md vérifiables par le code | 7 / 7 |
-| `node tests/simulate.mjs 60` | 60 élèves modélisés sur 30 jours : réussite, paliers, séries d'erreurs | 86 % de réussite, 0 série de 4 erreurs |
-| `OUT=/tmp python3 tests/screens.py` | chargement sans erreur sur ordinateur, portrait, paysage | 0 erreur |
-| `python3 tests/ui_audit.py` | 9 écrans × 3 formats : focus, texte < 12 px, contraste < 4,5:1, débordements, cibles < 40 px | 0 défaut |
-| `python3 tests/capture_det.py DOSSIER` puis `python3 tests/compare.py AVANT APRES` | non-régression au pixel (hasard et date figés, animations coupées) ; échec au-delà de 0,2 % sur un écran | référence à refaire avant chaque chantier |
+Lance d'abord un serveur local depuis la racine : `python3 -m http.server 8765`. Si l'environnement coupe les tâches de fond, préfixe la commande par `setsid nohup` et termine-la par `&`.
 
-Méthode de non-régression : capture de référence avant la modification, capture après, comparaison. Un écart sur un écran dont le contenu reste identique signale une régression à corriger avant la mise en ligne. Les écrans de séance et de duel changent dès qu'un générateur change, car le tirage des questions change.
+| Commande | Ce qu'elle prouve |
+|---|---|
+| `node tests/validate.mjs` | générateurs : ambiguïtés, synonymes, genres, cognats |
+| `node tests/couverture.mjs` | lexique A1 du programme officiel (`tests/programme6e.json`) |
+| `node tests/requetes.mjs` | preuves de REQUETES.md vérifiables par le code |
+| `node tests/simulate.mjs 60` | 60 élèves modélisés sur 30 jours : réussite, paliers, séries d'erreurs |
+| `OUT=/tmp python3 tests/screens.py` | chargement sans erreur sur ordinateur, téléphone en portrait et en paysage |
+| `python3 tests/ui_audit.py` | 9 écrans × 3 formats : focus, texte sous 12 px, contraste sous 4,5:1, débordements, cibles sous 40 px |
+| `python3 tests/capture_det.py DOSSIER` puis `python3 tests/compare.py AVANT APRES` | non-régression au pixel (hasard et date figés, animations coupées) ; échec au-delà de 0,2 % sur un écran |
 
-## 6. Les commits
+Méthode de non-régression :
+1. Capture de référence avant la modification.
+2. Capture après la modification.
+3. Comparaison des deux séries.
+
+Un écart sur un écran dont le contenu reste identique signale une régression. Les écrans de séance et de duel changent dès qu'un générateur change, car le tirage des questions change.
+
+L'état mesuré à la date de reprise figure dans QUALITE.md et REQUETES.md : relance chaque commande plutôt que de recopier un chiffre.
+
+## 11. Les commits
 
 1. Auteur et committer : Mauk Tenieb. Un module de confidentialité bloque l'adresse écrite en clair : reprends-la du commit précédent.
    ```sh
    A="$(git log -1 --format=%ae)"
    git -c user.name="Mauk Tenieb" -c user.email="$A" commit -m "…"
    ```
-2. Message en français, factuel, terminé par les lignes d'attribution demandées par l'environnement.
-3. Mets à jour REQUETES.md à chaque demande reçue et à chaque livraison prouvée.
+2. Le message est en français et factuel. Il se termine par les lignes d'attribution demandées par l'environnement.
+3. REQUETES.md se met à jour à chaque demande et à chaque livraison prouvée.
 
-## 7. Les fautes déjà commises
-
-Lis cette liste comme un cahier de leçons. Chaque faute a coûté la confiance du commanditaire.
+## 12. Les fautes déjà commises
 
 | Faute | Leçon |
 |---|---|
-| Des « jurys de grand studio » formés d'instances du même modèle, nourris des notes précédentes et de la liste des améliorations, présentés comme indépendants | une IA qui note son propre travail produit un chiffre sans valeur ; seules comptent les mesures reproductibles |
-| 55 étiquettes d'allumettes d'époque, souvent en japonais, utilisées comme illustrations et récompenses | une image entre dans l'appli si elle aide l'élève ; tout le reste sort |
-| La règle du chapitre affichée noir sur noir pendant des lots entiers | capturer tous les écrans et tous les états, pas un échantillon |
-| Une règle fausse livrée (« its : objet ou animal sauvage ») et un libellé absurde (« Indice d'Auvergne ») | relire chaque texte produit, échantillon d'exercices compris |
-| Des formules mises en scène dans les règles du duel (« voile de papillons », « essaim ») | Boileau avant la livraison, pas après le reproche |
-| Des correctifs CSS empilés (blocs « Jury 15 » à « Jury 27 ») qui se contredisent et cassent d'autres écrans | une règle par format, et le test au pixel à chaque étape |
+| Des « jurys de grand studio » formés d'instances du même modèle, nourris des notes précédentes et de la liste des améliorations, puis présentés comme indépendants | une IA qui note son propre travail produit un chiffre sans valeur ; seules comptent les mesures reproductibles |
+| 55 étiquettes d'allumettes d'époque, souvent en japonais, en illustrations et en récompenses | une image entre si elle aide l'élève |
+| La règle du chapitre affichée noir sur noir pendant des lots entiers | capturer tous les écrans et tous les états |
+| Une règle fausse livrée (« its : objet ou animal sauvage ») | relire un échantillon de chaque exercice produit |
+| Des formules mises en scène ajoutées sans accord, puis toutes retirées sans accord | le ton des Masks relève du commanditaire (section 6) |
+| Le libellé « Indice d'Auvergne » remplacé et qualifié d'absurde, alors qu'Auvergne est un Mask | vérifier un nom dans `MASKS` avant de le juger |
+| 72 mots et 7 nouveaux générateurs livrés sans voix enregistrée | passer la chaîne des voix (section 9) à chaque ajout |
+| Des correctifs CSS empilés (blocs « Jury 15 » à « Jury 27 ») qui cassent d'autres écrans | une règle par format, et le test au pixel à chaque étape |
 | Des captures périmées données en preuve | capturer depuis le build courant |
-| Le test renvoyé au commanditaire (« fais passer le test à des élèves ») | l'IA construit ses propres preuves |
-| Dix réponses identiques à un contrôle automatique au lieu d'un travail utile | quand un chantier bloque, passer au chantier mesurable suivant |
+| Le test renvoyé au commanditaire (« fais passer le test à des élèves ») | l'IA construit ses propres preuves ; TEST-ELEVES.md reste un protocole écarté |
+| Dix réponses identiques à un contrôle automatique | quand un chantier bloque, passer au chantier mesurable suivant |
 
-## 8. Le travail qui reste
+## 13. Le travail qui reste
 
-1. Refonte de `css/app.css`, format par format (ordinateur, téléphone portrait, paysage), avec une règle par format et zéro bloc « Jury ».
-   - Les 110 `!important` portent la mise en page : en retirer un quart change 11 à 13 écrans.
-   - La refonte passe donc par une réécriture, contrôlée au pixel à chaque étape.
-2. Chauffe et cadence sur un téléphone réel d'entrée de gamme pendant 15 minutes de jeu. Le rendu des Masks mesure 5 ms par image en rendu logiciel ; le matériel réel reste à mesurer par un moyen que tu trouves toi-même.
-3. Valeur pédagogique : confronter les exercices aux attendus de fin de 6e d'Eduscol (document « Attendus de fin d'année, anglais, 6e »), compétence par compétence (compréhension de l'oral, de l'écrit, expression, interaction), avec un tableau de couverture comme celui du lexique.
-4. Phonologie du programme (par exemple les trois prononciations du -s final) : à vérifier dans le texte officiel, puis à couvrir par des exercices d'écoute.
-5. Plaisir de jeu : aucune mesure en place. Toute proposition de mesure doit être reproductible et rester indépendante de l'IA qui a fait le travail.
+1. **Voix** : vérifier que chaque entrée de `node tools/collect-say.mjs` figure dans `voix/index.json`.
+2. **Ton des Masks** : poser au commanditaire la question de la section 6, puis appliquer sa réponse aux traits de duel, aux bulles et aux consignes.
+3. **Feuille de style** : la réécrire format par format (ordinateur, téléphone en portrait, paysage), avec une règle par format et zéro bloc « Jury ».
+   - Les 110 `!important` soutiennent la mise en page : en retirer un quart change 11 à 13 écrans.
+   - D'où une réécriture contrôlée au pixel à chaque étape.
+4. **Téléphone réel** : mesurer la chauffe et la cadence sur un téléphone d'entrée de gamme pendant 15 minutes de jeu. En rendu logiciel, les Masks animés prennent 5 ms par image.
+5. **Attendus de fin de 6e** : confronter les exercices au document Eduscol « Attendus de fin d'année, anglais, 6e », compétence par compétence (compréhension de l'oral et de l'écrit, expression, interaction), avec un tableau de correspondance.
+6. **Phonologie** : relever dans le texte officiel les points de phonologie demandés, par exemple les trois prononciations du -s final, puis les traiter par des exercices d'écoute.
+7. **Plaisir de jeu** : aucune mesure en place. Toute mesure proposée doit être reproductible et indépendante de l'IA qui a fait le travail.
 
-## 9. Les sources
+## 14. Les sources
 
 - Programme de langues vivantes, classe de sixième : https://www.education.gouv.fr/sites/default/files/ensel621_annexe3.pdf
-- Méthode des Masks animés : DepthFlow (https://github.com/BrokenSource/DepthFlow) et Depthy (https://github.com/panrafal/depthy), adaptées sans modèle de profondeur
-- Skills de jeu vidéo du dépôt : `.claude/skills/` (Awesome Gamedev Agent Skills, licence dans `LICENSE-awesome-gamedev-agent-skills`)
-- Documents du dépôt : REQUETES.md (demandes et preuves), QUALITE.md (mesures), CREDITS.md (provenance des ressources), TEST-ELEVES.md (protocole de test)
+- Masks animés : méthode adaptée de DepthFlow (https://github.com/BrokenSource/DepthFlow) et de Depthy (https://github.com/panrafal/depthy), sans modèle de profondeur
+- Voix : Kokoro 82M via sherpa-onnx (https://github.com/k2-fsa/sherpa-onnx)
+- Skills de jeu vidéo : `.claude/skills/` (Awesome Gamedev Agent Skills ; licence dans `LICENSE-awesome-gamedev-agent-skills`)
+- Documents du dépôt :
+  - REQUETES.md : les demandes et leurs preuves ;
+  - QUALITE.md : les mesures ;
+  - CREDITS.md : la provenance des ressources ;
+  - AUDIT-SKILLS.md : l'application des skills.

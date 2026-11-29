@@ -13,7 +13,7 @@ Liste vivante des demandes de Mauk Tenieb sur l'appli, avec la preuve de leur é
 | Masks animés, méthode trouvée sur GitHub et dans les forums | fait | js/live.js, CREDITS.md (DepthFlow, Depthy) |
 | Zéro étiquette d'allumettes hors sujet | fait | aucune image tirée de img/voc dans l'appli |
 | Zéro jury d'IA présenté comme indépendant | fait | QUALITE.md requalifié |
-| Couverture du programme officiel de 6e, grammaire | fait | tableau de QUALITE.md |
-| Couverture du lexique A1 de 6e | fait | `node tests/couverture.mjs`, 184 sur 184 |
+| Programme officiel de 6e, grammaire traitée | fait | tableau de QUALITE.md |
+| Lexique A1 de 6e traité | fait | `node tests/couverture.mjs`, 184 sur 184 |
 | Claude teste lui-même, sans renvoyer de test à Mauk Tenieb | fait | tests/ (validate, couverture, ui_audit, screens, capture_det, compare, simulate) |
-| Refonte de la feuille de style, une règle par format | en cours | étape 1 : règles mortes des étiquettes retirées, `tests/compare.py` 0 écran changé ; les 110 `!important` portent la mise en page (retrait des lots 0-28 et 28-55 : 11 et 13 écrans changés), la suite demande une réécriture format par format |
+| Refonte de la feuille de style, une règle par format | en cours | étape 1 : règles mortes des étiquettes retirées, `tests/compare.py` 0 écran changé ; les 110 `!important` soutiennent la mise en page (retrait des lots 0-28 et 28-55 : 11 et 13 écrans changés), la suite demande une réécriture format par format |
