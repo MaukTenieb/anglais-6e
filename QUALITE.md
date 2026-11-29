@@ -4,7 +4,7 @@ Indicateurs mesurés, du plus récent au plus ancien. Chaque lot ajoute sa secti
 
 ## Lot 2 — 29 nov. 2026 : jeu, ergonomie, DA
 
-Jury externe de trois experts (game design, UX, direction artistique), 36 captures sur trois formats à chaque passage.
+Avis d'une IA, non indépendant : chaque « passage » est une instance de Claude, le même modèle que celui qui a fait le travail. Elle a lu des captures d'écran et reçu les notes précédentes et la liste des changements. Ces notes donnent une tendance, rien de plus. Elles ne remplacent pas un test avec des élèves (voir TEST-ELEVES.md).
 
 | Critère | Passage 1 | Passage 2 | Passage 3 | Passage 4 | Passage 5 | Passage 6 | Passage 7 | Passage 8 | Passage 9 | Passage 10 | Passage 11 | Passage 12 | P13 | P14 | P15 | P16 | P17 | P18 | P19 | P20 | P21 | Passage 22 | Passage 23 | Passage 24 | Passage 25 | Passage 26 | Passage 27 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
