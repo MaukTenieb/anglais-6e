@@ -121,7 +121,8 @@ function Carte() {
     const first = !st.seen ? h('section', { class: 'hero row welcome' }, mask('unkle_maukie', 'win', 'md'),
       h('p', { class: 'bubble' }, 'Chaque étiquette est une leçon, gardée par un Mask. Gagne ses allumettes : écoute, séance, puis duel.'),
       h('button', { class: 'ghost', 'aria-label': 'Fermer', onclick: () => { st.seen = 1; S.save(st); draw(); } }, '✕')) : null;
-    el.replaceChildren(...[topBar(false), first, h('section', { class: 'grid' }, tiles), navBar('carte')].filter(Boolean));
+    const cols = innerWidth < innerHeight ? 3 : 6;
+    el.replaceChildren(...[topBar(false), first, h('section', { class: 'grid', style: { '--gc': cols } }, tiles), navBar('carte')].filter(Boolean));
     fitAll(el);
   };
   draw();
@@ -143,7 +144,7 @@ function Chapitre(id) {
       act('🎧', 'Écoute', () => push(Ecoute(id))),
       act('▶️', 'Séance', () => push(Jeu({ ch: id, mode: 'seance' }))),
       act('⏱️', 'Chrono', () => push(Jeu({ ch: id, mode: 'chrono' }))),
-      act('⚔️', p >= 3 ? `Duel contre ${m.n}` : 'Duel : palier 3', () => push(Jeu({ ch: id, mode: 'duel' })), p < 3),
+      act('⚔️', p >= 3 ? tp(`Duel contre ${m.n}`) : 'Duel : palier 3', () => push(Jeu({ ch: id, mode: 'duel' })), p < 3),
       isVoc ? act('🃏', 'Memory', () => push(Memory(id))) : null),
     navBar(''));
   return { el, enter() { }, refresh() { replace(Chapitre(id)); } };
@@ -273,7 +274,7 @@ function Jeu(opt) {
   if (!items.length) { area.append(h('p', { class: 'empty' }, mode === 'revisions' ? 'Rien à réviser pour l\'instant. Joue une séance, et les cartes reviendront ici au bon moment.' : 'Aucun exercice de ce type pour ce chapitre.')); return { el }; }
 
   const drawHud = () => {
-    if (mode === 'duel') hud.replaceChildren(h('div', { class: 'hp you', 'aria-label': `${hp} cœurs` }, '❤️'.repeat(hp) + '🖤'.repeat(3 - hp)), h('div', { class: 'hp boss', 'aria-label': `${m.n} : ${boss} sur ${bossMax}` }, h('b', {}, m.n), h('span', { class: 'pal' }, Array.from({ length: bossMax }, (_, k) => h('i', { class: k < boss ? 'on' : 'burnt' }))), h('small', {}, `${boss} / ${bossMax}`)));
+    if (mode === 'duel') hud.replaceChildren(h('div', { class: 'hp you', 'aria-label': `${hp} vies sur 3` }, h('b', {}, 'TOI'), h('span', { class: 'pal' }, Array.from({ length: 3 }, (_, k) => h('i', { class: k < hp ? 'on' : 'burnt' })))), h('div', { class: 'hp boss', 'aria-label': `${m.n} : ${boss} sur ${bossMax}` }, h('b', {}, m.n), h('span', { class: 'pal' }, Array.from({ length: bossMax }, (_, k) => h('i', { class: k < boss ? 'on' : 'burnt' }))), h('small', {}, `${boss} / ${bossMax}`)));
     else if (mode === 'chrono') hud.replaceChildren(h('div', { class: 'clock' + (timer <= 10 ? ' hot' : '') }, '⏱ ', timer, ' s'), h('div', { class: 'score' }, '✔ ', okN));
     else hud.replaceChildren();
   };
@@ -291,6 +292,7 @@ function Jeu(opt) {
       if (T.alt) { const e = make(items[i].ch || ch, rngFrom(rnd() * 4294967296), i % 2 ? 3 : 1); if (e && e.ty !== 'pairs') items[i] = e; }
       if (T.listen && T.listen(i) && CH[ch].kind === 'v') { const e = make(ch, rngFrom(rnd() * 4294967296), 2, 2); if (e) items[i] = e; }
       if (T.lvl) { const e = make(items[i].ch || ch, rngFrom(rnd() * 4294967296), T.lvl); if (e && e.ty === 'choice') items[i] = e; }
+      if (T.mute && items[i].listen) for (let t = 0; t < 12; t++) { const e = make(items[i].ch || ch, rngFrom(rnd() * 4294967296), items[i].lvl || 2); if (e && !e.listen && e.ty !== 'pairs') { items[i] = e; break; } }
     }
     const it = items[i]; setBar(); setFace(mk, errRun >= 2 ? 'think' : mode === 'duel' ? 'side' : 'look');
     clearInterval(qTimer); el.querySelector('.qtimer')?.remove();
@@ -465,7 +467,7 @@ function Jeu(opt) {
   if (mode === 'duel') {
     started = false; area.replaceChildren(); foot.replaceChildren(); bubble.textContent = 'Duel !'; setFace(mk, 'angry');
     area.append(h('article', { class: 'trait', style: { '--mc': m.c } }, mask(guideId, 'angry', 'xl'), h('h2', {}, m.n), MOTTO[guideId] ? h('q', {}, MOTTO[guideId]) : null, h('p', {}, T.t || ''),
-      h('p', { class: 'hint' }, `${bossMax} coups pour le battre, 3 cœurs pour toi.`)));
+      h('div', { class: 'versus' }, h('span', {}, '🔥 ', bossMax), h('span', {}, '⚔️'), h('span', {}, '🔥 3')), h('p', { class: 'hint' }, `${bossMax} allumettes pour ${m.n}, 3 pour toi : chaque bonne réponse en éteint une des siennes.`)));
     foot.append(h('button', { class: 'cta', autofocus: true, onclick: () => { started = true; A.sfx('coin'); if (T.buzz) A.sfx('buzz'); render(); } }, '⚔️ Combattre'));
   }
   return { el, music: mode === 'chrono' || mode === 'duel' ? 'musique/mlr.mp3' : null, leave() { clearInterval(tInt); clearInterval(qTimer); A.setMute(false); done = true; S.save(st); } };
@@ -526,7 +528,7 @@ function Revisions() {
     h('section', { class: 'hero row' }, mask(MODES.review.mask, due.length ? 'look' : 'win', 'md'), h('p', { class: 'bubble' }, due.length ? `${due.length} cartes à revoir aujourd'hui. Chacune revient juste avant l'oubli.` : 'Tout est à jour. Reviens demain, ou joue une séance.')),
     h('ul', { class: 'list' }, Object.entries(byCh).map(([c, n]) => h('li', {}, mask(CH[c].mask, 'idle', 'xs'), tp(CH[c].t), h('b', {}, n)))),
     due.length ? h('button', { class: 'cta', onclick: () => push(Jeu({ mode: 'revisions' })) }, `▶️ Réviser ${Math.min(10, due.length)} cartes`) : null,
-    !due.length ? h('p', { class: 'hint' }, `Demain : ${S.dueKeys(st, new Date(Date.now() + 864e5)).length} cartes.`) : null,
+    !due.length ? h('p', { class: 'hint' }, (n => `🔁 ${n} carte${n > 1 ? 's' : ''} demain`)(S.dueKeys(st, new Date(Date.now() + 864e5)).length)) : null,
     !due.length ? h('button', { class: 'cta', onclick: () => { const c = (st.log.at(-1) || {}).ch || CHAPTERS[0].id; push(Jeu({ ch: c, mode: 'seance' })); } }, `▶️ Séance : ${CH[(st.log.at(-1) || {}).ch || CHAPTERS[0].id].t}`) : null,
     navBar('revisions'));
   return { el, refresh() { replace(Revisions()); } };
@@ -553,10 +555,11 @@ function Collection() {
   const ids = Object.keys(MASKS).sort((a, b) => MASKS[a].no - MASKS[b].no);
   const owned = id => !!st.masks[id] || (id === MODES.review.mask && S.known(st) >= 50) || (id === MODES.chrono.mask && Object.values(st.chapters).some(c => (c.chrono || 0) >= 20)) || (id === MODES.duel.mask && Object.values(st.chapters).some(c => c.p >= PALIERS));
   const how = id => { const c = CHAPTERS.find(x => x.mask === id); if (c) return `Palier 5 de « ${c.t} »`; if (id === MODES.review.mask) return '50 mots acquis'; if (id === MODES.chrono.mask) return '20 bonnes réponses en un chrono'; return 'Un chapitre au palier 5'; };
+  const lockInfo = id => { const c = CHAPTERS.find(x => x.mask === id); if (!c) return h('small', { title: how(id) }, how(id)); return h('span', { class: 'lock', title: how(id), 'aria-label': how(id) }, h('span', { class: 'chn' }, String(CHAPTERS.indexOf(c) + 1).padStart(2, '0')), h('span', { class: 'pal' }, Array.from({ length: PALIERS }, (_, k) => h('i', { class: k < palier(c.id) ? 'on' : '' })))); };
   const el = h('main', { class: 'screen coll' }, topBar(false, 'Collection'),
     h('section', { class: 'cards' }, ids.map(id => { const o = owned(id), m = MASKS[id];
       return h(o ? 'a' : 'div', { class: 'ccard' + (o ? '' : ' locked'), style: { '--mc': m.c }, href: o ? `https://mauktenieb.github.io/insertkoin/fauna-${id}.html` : null, target: '_blank', rel: 'noopener' },
-        h('span', { class: 'no' }, 'N° ' + String(m.no).padStart(2, '0')), mask(id, o ? 'win' : 'idle', 'md'), h('b', {}, tp(m.n)), h('small', {}, o ? 'Fiche du Mask ↗' : how(id))); })),
+        h('span', { class: 'no' }, 'N° ' + String(m.no).padStart(2, '0')), mask(id, o ? 'win' : 'idle', 'md'), h('b', {}, tp(m.n)), o ? h('small', {}, 'Fiche du Mask ↗') : lockInfo(id)); })),
     navBar('collection'));
   return { el };
 }
@@ -569,7 +572,7 @@ function Progres() {
   const el = h('main', { class: 'screen prog' }, topBar(false, 'Progrès'),
     h('section', { class: 'kpi' }, [['⭐', st.xp, 'XP'], ['🔥', st.streak.n, 'jours de suite'], S.known(st) ? ['🧠', S.known(st), 'cartes acquises'] : ['👀', Object.keys(st.cards).length, 'mots et règles vus'], ['🃏', Object.keys(st.masks).length, 'Masks gagnés']].map(([i, v, t]) => h('div', {}, h('span', { class: 'ic' }, i), h('b', {}, v), h('small', {}, t)))),
     h('h3', {}, '7 derniers jours'),
-    h('div', { class: 'bars' }, last7.map(([d, v]) => h('div', { class: 'b', title: v ? `${v.ok} / ${v.n}` : '0' }, h('i', { style: { height: (v ? v.n / maxN * 100 : 0) + '%' } }, h('i', { style: { height: (v ? v.ok / Math.max(1, v.n) * 100 : 0) + '%' } })), h('small', {}, v ? `${v.ok}/${v.n}` : '·'), h('small', {}, ['D', 'L', 'M', 'M', 'J', 'V', 'S'][new Date(d).getDay()])))),
+    h('div', { class: 'bars' }, last7.map(([d, v]) => h('div', { class: 'b', title: v ? `${v.ok} / ${v.n}` : '0' }, h('i', { style: { height: (v ? v.n / maxN * 100 : 0) + '%' } }, h('i', { style: { height: (v ? v.ok / Math.max(1, v.n) * 100 : 0) + '%' } })), h('small', {}, v ? `${v.ok}/${v.n}` : '\u00a0'), h('small', {}, ['D', 'L', 'M', 'M', 'J', 'V', 'S'][new Date(d).getDay()])))),
     h('h3', {}, 'Paliers'),
     h('ul', { class: 'list' }, CHAPTERS.map(c => h('li', {}, mask(c.mask, 'idle', 'xs'), tp(c.t), h('span', { class: 'pal' }, Array.from({ length: PALIERS }, (_, k) => h('i', { class: k < palier(c.id) ? 'on' : '' })))))),
     navBar('progres'));

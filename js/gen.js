@@ -388,7 +388,8 @@ function vocabGens(ch) {
   const hd = f => f;
   const HYPER = new Set(['body part', 'instruments', 'clothing style', 'subject', 'place', 'meal']);
   const same = w => W.filter(x => x.en === w.en || hd(x.fr) === hd(w.fr));
-  const notSame = (w, arr) => arr.filter(x => !HYPER.has(x.en) && !same(w).some(y => y.en === x.en || hd(y.fr) === hd(x.fr)));
+  const head1 = f => f.split(/[ ,(]/)[0];
+  const notSame = (w, arr) => arr.filter(x => !HYPER.has(x.en) && head1(x.fr) !== head1(w.fr) && !same(w).some(y => y.en === x.en || hd(y.fr) === hd(x.fr)));
   return [
     (r, lvl) => { // anglais -> français
       const w = pw(r, pool), o = opts(r, w.fr, uniq(notSame(w, W.filter(x => x.g === w.g || r() < .3)).map(x => x.fr)), lvl === 1 ? 3 : 4);

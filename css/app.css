@@ -365,3 +365,48 @@ h3 { margin: 6px 0 0; font: 400 22px/1 'Bebas Neue', sans-serif; letter-spacing:
 .hp.boss .pal i { position: relative; inset: auto; width: auto; transition: none; background: var(--wood); }
 .hp.boss .pal i.burnt { background: #4a3b2c; }
 @media (orientation: landscape) and (max-height: 560px) { .mem .hero { display: none; } .mem .mcard { height: clamp(56px, calc((100dvh - 150px) / 2), 140px); } }
+
+/* ===== Second passage du jury ===== */
+/* la borne : balayage, vignettage, cadre du moniteur sur grand écran */
+#app::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 20; background: repeating-linear-gradient(0deg, rgba(0,0,0,.14) 0 1px, transparent 1px 3px), radial-gradient(ellipse 85% 75% at 50% 50%, transparent 62%, rgba(0,0,0,.55) 100%); }
+@media (min-width: 1000px) and (min-height: 640px) {
+  .screen { max-width: 980px; margin-block: 22px; min-height: calc(100dvh - 44px); border-radius: 22px / 28px; background: radial-gradient(120% 90% at 50% 0%, #1a1511, #0e0b09 70%); box-shadow: 0 0 0 14px #17120d, 0 0 0 16px #000, 0 0 0 18px #2a2119, 0 0 70px 24px rgba(0,0,0,.85), inset 0 0 90px rgba(0,0,0,.7); }
+  .nav { left: 50%; transform: translateX(-50%); width: 980px; bottom: 22px; border-radius: 0 0 22px 22px; }
+}
+/* jauges en allumettes, des deux côtés */
+.hp.you { display: flex; flex-direction: column; gap: 4px; }
+.hp.you b { font: 400 22px/1 'Bebas Neue', sans-serif; letter-spacing: .05em; color: var(--paper); }
+.hp .pal i { height: clamp(24px, 4.2vmin, 36px); flex-basis: 8px; }
+.hp .pal i::after { width: 14px; height: 14px; left: -3px; top: -8px; }
+.hp .pal { gap: 9px; padding-top: 8px; }
+.versus { display: flex; gap: 18px; font: 400 30px/1 'Bebas Neue', sans-serif; color: var(--inkp); }
+/* téléphone en portrait : le Mask occupe le centre */
+@media (orientation: portrait) and (max-width: 600px) {
+  .jeu:not(.mode-duel) .stage { flex-direction: column; }
+  .jeu:not(.mode-duel) .guide { flex-direction: column; text-align: center; }
+  .jeu .guide .mask.md { width: clamp(86px, 24vh, 190px); }
+  .mode-duel .guide .mask { width: clamp(110px, 30vh, 240px); }
+  .jeu .area { min-height: 0; }
+}
+/* QCM : pas d'orpheline, pas de faux présélection */
+.choices > .opt:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.choices.many > .opt:last-child:nth-child(odd) { grid-column: auto; }
+.opt:focus:not(:focus-visible) { box-shadow: inset 0 0 0 2px var(--inkp), 0 3px 0 #000; outline: 0; }
+/* boutons imprimés */
+.cta { border-radius: 3px; background: var(--paper); color: var(--inkp); box-shadow: inset 0 0 0 2px var(--inkp), inset 0 0 0 5px var(--mc, var(--gold)), 0 4px 0 #000; font: 400 1.4em/1 'Bebas Neue', Impact, sans-serif; letter-spacing: .06em; }
+.cta:active:not(:disabled) { box-shadow: inset 0 0 0 2px var(--inkp), inset 0 0 0 5px var(--mc, var(--gold)), 0 1px 0 #000; }
+.cta.ok { background: #cfe8b9; color: var(--inkp); box-shadow: inset 0 0 0 2px var(--inkp), inset 0 0 0 5px #3e6e33, 0 4px 0 #000; }
+.cta.ko { background: #f2c2b8; color: var(--inkp); box-shadow: inset 0 0 0 2px var(--inkp), inset 0 0 0 5px #9c2a22, 0 4px 0 #000; }
+.cta.ghost2 { background: var(--paper2); color: var(--inkp); border: 0; box-shadow: inset 0 0 0 2px var(--inkp), 0 4px 0 #000; }
+.cta:disabled { background: #3a332b; color: #8a7d6b; box-shadow: inset 0 0 0 2px #2a241d; }
+.mcard .back { border-radius: 3px; border: 0; background: repeating-linear-gradient(45deg, var(--mc) 0 6px, #1a140f 6px 12px); box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 5px var(--inkp); color: var(--paper); text-shadow: 0 2px 0 #000; }
+.mcard .front { border-radius: 3px; box-shadow: inset 0 0 0 2px var(--inkp); }
+.bubble { background: var(--paper2); color: var(--inkp); box-shadow: inset 0 0 0 2px var(--inkp); }
+/* collection : verrous en allumettes */
+.lock { display: flex; align-items: center; gap: 8px; }
+.lock .chn { font: 400 15px/1 'Bebas Neue', sans-serif; background: var(--inkp); color: var(--paper); padding: 3px 5px 1px; border-radius: 2px; }
+.lock .pal i { height: 16px; }
+/* carte : mêmes proportions */
+.grid { grid-template-columns: repeat(var(--gc, 3), minmax(0, 1fr)); }
+.act .tp { flex: 1; min-width: 0; }
+.hp.you, .hp.boss { gap: 14px; } .hp .pal { padding-top: 10px; }
