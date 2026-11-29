@@ -484,7 +484,7 @@ function Jeu(opt) {
   if (mode === 'duel') {
     started = false; area.replaceChildren(); foot.replaceChildren(); bubble.textContent = 'Duel !'; setFace(mk, 'angry');
     area.append(h('article', { class: 'trait', style: { '--mc': m.c } }, mask(guideId, 'angry', 'xl'), h('h2', {}, m.n), MOTTO[guideId] ? h('q', {}, MOTTO[guideId]) : null, h('p', {}, T.t || ''),
-      h('div', { class: 'versus' }, h('span', {}, '🔥 ', bossMax), h('span', {}, '⚔️'), h('span', {}, '🔥 3')), h('p', { class: 'hint' }, `${bossMax} allumettes pour ${m.n}, 3 pour toi : chaque bonne réponse en éteint une des siennes.`)));
+      h('div', { class: 'versus' }, h('span', { class: 'pal boss' }, ...Array.from({ length: bossMax }, () => h('i', { class: 'on' }))), h('span', {}, '⚔️'), h('span', { class: 'pal you' }, ...Array.from({ length: 3 }, () => h('i', { class: 'on' })))), h('p', { class: 'hint' }, `${bossMax} allumettes pour ${m.n}, 3 pour toi : chaque bonne réponse en éteint une des siennes.`)));
     foot.append(h('button', { class: 'cta', autofocus: true, onclick: () => { started = true; A.sfx('coin'); if (T.buzz) A.sfx('buzz'); render(); } }, '⚔️ Combattre'));
   }
   return { el, music: mode === 'chrono' || mode === 'duel' ? 'musique/mlr.mp3' : null, leave() { clearInterval(tInt); clearInterval(qTimer); A.setMute(false); done = true; S.save(st); } };
@@ -542,7 +542,7 @@ function Revisions() {
   const m = MASKS[MODES.review.mask];
   const byCh = {}; due.forEach(k => { const c = keyChapter(k); if (c) byCh[c] = (byCh[c] || 0) + 1; });
   const el = h('main', { class: 'screen rev', style: { '--mc': m.c } }, topBar(false, 'Révisions'),
-    h('section', { class: 'hero row' }, mask(MODES.review.mask, due.length ? 'look' : 'win', 'md'), h('p', { class: 'bubble' }, due.length ? `${pl(due.length, 'carte')} à revoir aujourd'hui. Chacune revient juste avant que tu l'oublies.` : S.dueKeys(st, new Date(Date.now() + 864e5)).length ? 'Tout est à jour. Reviens demain, ou joue une séance.' : 'Tout est à jour. Joue une séance : ses cartes reviendront ici.')),
+    h('section', { class: 'hero row' }, mask(MODES.review.mask, due.length ? 'look' : 'win', 'md'), h('p', { class: 'bubble' }, due.length ? `${pl(due.length, 'carte')} à revoir aujourd'hui.` : S.dueKeys(st, new Date(Date.now() + 864e5)).length ? 'Tout est à jour. Reviens demain, ou joue une séance.' : 'Tout est à jour. Joue une séance : ses cartes reviendront ici.')),
     h('ul', { class: 'list' }, Object.entries(byCh).map(([c, n]) => h('li', {}, mask(CH[c].mask, 'idle', 'xs'), tp(CH[c].t), h('b', {}, n)))),
     due.length ? h('button', { class: 'cta', onclick: () => push(Jeu({ mode: 'revisions' })) }, `▶️ Réviser ${pl(Math.min(10, due.length), 'carte')}`) : null,
     !due.length ? h('p', { class: 'hint' }, (n => `🔁 ${n} carte${n > 1 ? 's' : ''} demain`)(S.dueKeys(st, new Date(Date.now() + 864e5)).length)) : null,
@@ -587,10 +587,10 @@ function Progres() {
   const last7 = Array.from({ length: 7 }, (_, k) => { const d = new Date(Date.now() - (6 - k) * 864e5).toISOString().slice(0, 10); return [d, days[d]]; });
   const maxN = Math.max(10, ...last7.map(([, v]) => v ? v.n : 0));
   const el = h('main', { class: 'screen prog' }, topBar(false, 'Progrès'),
-    h('section', { class: 'kpi' }, [['⭐', st.xp, 'XP'], ['🔥', st.streak.n, 'jours de suite'], S.known(st) ? ['🧠', S.known(st), 'cartes acquises'] : ['👀', Object.keys(st.cards).length, Object.keys(st.cards).length >= 2 ? 'mots et règles vus' : 'mot ou règle vu'], ['🃏', Object.keys(st.masks).length, 'Masks gagnés']].map(([i, v, t]) => h('div', {}, h('span', { class: 'ic' }, i), h('b', {}, v), h('small', {}, t)))),
+    h('section', { class: 'kpi' }, [['⭐', st.xp, 'XP'], ['🔥', st.streak.n, 'jours de suite'], S.known(st) ? ['🧠', S.known(st), 'mots appris'] : ['👀', Object.keys(st.cards).length, Object.keys(st.cards).length >= 2 ? 'mots et règles vus' : 'mot ou règle vu'], ['🃏', Object.keys(st.masks).length, 'Masks gagnés']].map(([i, v, t]) => h('div', {}, h('span', { class: 'ic' }, i), h('b', {}, v), h('small', {}, t)))),
     h('h3', {}, '7 derniers jours'),
     h('div', { class: 'bars' }, last7.map(([d, v]) => h('div', { class: 'b', title: v ? `${v.ok} / ${v.n}` : '0' }, h('i', { style: { height: (v ? v.n / maxN * 100 : 0) + '%' } }, h('i', { style: { height: (v ? v.ok / Math.max(1, v.n) * 100 : 0) + '%' } })), h('small', {}, v ? `${v.ok}/${v.n}` : '\u00a0'), h('small', {}, ['D', 'L', 'M', 'M', 'J', 'V', 'S'][new Date(d).getDay()])))),
-    h('h3', {}, 'Paliers'),
+    h('h3', {}, 'Chapitres'),
     h('ul', { class: 'list' }, CHAPTERS.map(c => h('li', {}, mask(c.mask, 'idle', 'xs'), tp(c.t), h('span', { class: 'pal' }, Array.from({ length: PALIERS }, (_, k) => h('i', { class: k < palier(c.id) ? 'on' : '' })))))),
     navBar('progres'));
   return { el };
