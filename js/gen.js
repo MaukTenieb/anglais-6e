@@ -416,7 +416,7 @@ function vocabGens(ch) {
     },
     (r, lvl) => { // paires
       const g = r.pick(Object.keys(VOCAB[ch].groups));
-      const ws = r.sample(W.filter(x => x.g === g), Math.min(5, W.filter(x => x.g === g).length));
+      const ws = []; for (const x of r.shuffle(W.filter(x => x.g === g))) if (ws.length < 5 && !ws.some(y => head1(y.fr) === head1(x.fr) || y.en === x.en)) ws.push(x);
       return { key: `vp:${ch}.${g}`, ty: 'pairs', ins: 'Associe chaque mot à sa traduction.', pairs: ws.map(w => [w.en, w.fr]), keys: ws.map(w => `v:${w.en}`) };
     },
     (r, lvl) => { // intrus

@@ -512,3 +512,15 @@ h3 { margin: 6px 0 0; font: 400 22px/1 'Bebas Neue', sans-serif; letter-spacing:
 .nav .ic { color: #8a7a66; } .nav button.on .ic { color: var(--gold); }
 .cta .pi { color: currentColor; }
 @media (orientation: landscape) and (max-height: 560px) { .defi > .cta { position: static; } .defi .hero { gap: 10px; } .defi .hero .mask { width: 64px; } }
+/* Jury 7 */
+.mode-duel .area:has(> .trait) { justify-content: center; }
+@media (max-width: 600px) and (orientation: portrait) {
+  .mode-duel .area > .trait { margin-block: auto; }
+  .mode-duel .area > .trait .mask.xl { width: min(52vw, 240px); }
+  .mode-duel .hp .pal { flex-wrap: wrap !important; gap: 12px 10px; max-width: calc(4 * 18px); }
+  .mode-duel .hp .pal i { flex: 0 0 8px; height: 26px; }
+  .mode-duel .hp.boss small { font-size: 14px; }
+}
+.bars { height: 176px; padding-top: 18px; }
+.bars .b { height: 158px; }
+.bars .b > i { max-height: calc(100% - 48px); }
