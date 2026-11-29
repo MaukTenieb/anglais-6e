@@ -34,7 +34,7 @@ async def screens(pg):
   for k, n in enumerate(['revisions', 'defi', 'collection', 'progres', 'reglages']):
     await pg.goto(URL); await pg.wait_for_timeout(700); await pg.click(f'.nav button >> nth={k+1}'); await pg.wait_for_timeout(600); yield n
 async def main():
-  seed = open('/tmp/seed.json').read() if os.path.exists('/tmp/seed.json') else None
+  seed = open(os.path.join(os.path.dirname(__file__), 'seed.json')).read()
   rep = {}; tot = 0
   async with async_playwright() as p:
     b = await p.chromium.launch()
