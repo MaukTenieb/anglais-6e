@@ -285,7 +285,7 @@ function Jeu(opt) {
   const guideId = mode === 'duel' ? (opt.boss ? MODES.duel.mask : CH[ch].mask) : mode === 'chrono' ? MODES.chrono.mask : mode === 'revisions' ? MODES.review.mask : CH[ch].mask;
   const T = mode === 'duel' || mode === 'chrono' || mode === 'revisions' ? (TRAITS[guideId] || {}) : {};
   const n = mode === 'chrono' ? 40 : mode === 'duel' ? 18 : 10;
-  const items = pickItems({ ...opt, n });
+  const items = pickItems({ ...opt, n }); window.__cur = () => items[i];
   const m = MASKS[guideId];
   const mk = mask(guideId, 'look', 'md actor'); mk.classList.add('enter'); setTimeout(() => mk.classList.remove('enter'), 900);
   const bossMax = T.hp || 8;
@@ -303,11 +303,12 @@ function Jeu(opt) {
   if (!items.length) { area.append(h('p', { class: 'empty' }, mode === 'revisions' ? 'Rien à réviser pour l\'instant. Joue une séance : ses cartes reviendront ici le jour où il faudra les revoir.' : 'Aucun exercice de ce type pour ce chapitre.')); return { el }; }
 
   let prevHp = 3, prevBoss = null;
+  let lastLit = false;
   const drawHud = () => {
     if (mode === 'duel') hud.replaceChildren(h('div', { class: 'hp you', 'aria-label': `${hp} vies sur 3` }, h('b', {}, 'TOI'), h('span', { class: 'pal' }, Array.from({ length: 3 }, (_, k) => h('i', { class: k < hp ? 'on' : 'burnt' + (k >= hp && k < prevHp ? ' snuff' : '') })))), h('div', { class: 'hp boss', 'aria-label': `${m.n} : ${boss} sur ${bossMax}` }, h('b', {}, m.n), h('span', { class: 'pal' }, Array.from({ length: bossMax }, (_, k) => h('i', { class: k < boss ? 'on' : 'burnt' + (prevBoss !== null && k >= boss && k < prevBoss ? ' snuff' : '') }))), h('small', {}, `${boss} / ${bossMax}`)));
     if (mode === 'duel') { prevHp = hp; prevBoss = boss; }
     else if (mode === 'chrono') hud.replaceChildren(h('div', { class: 'clock' + (timer <= 10 ? ' hot' : '') }, '⏱ ', timer, ' s'), h('div', { class: 'score' }, '✔ ', okN));
-    else hud.replaceChildren();
+    else { const n = Math.max(items.length, 1); hud.replaceChildren(h('div', { class: 'goal', 'aria-label': `${okN} bonnes réponses sur ${n}` }, h('span', { class: 'pal' }, Array.from({ length: Math.min(n, 14) }, (_, k) => h('i', { class: k < okN ? 'on' + (k === okN - 1 && lastLit ? ' lit' : '') : '' }))))); lastLit = false; }
   };
   const setBar = () => { bar.firstChild.style.width = (mode === 'chrono' ? (60 - timer) / 60 * 100 : i / items.length * 100) + '%'; };
   const setCombo = () => { comboEl.textContent = combo >= 2 ? `×${combo}` : ''; comboEl.classList.toggle('hot', combo >= 5); };
@@ -430,7 +431,7 @@ function Jeu(opt) {
     S.record(st, it.ch || ch, ok); errRun = ok ? 0 : errRun + 1;
     if (ok) {
       combo++; best = Math.max(best, combo); if (!pairs) okN++;
-      const gain = 10 + Math.min(combo, 10) * (mode === 'chrono' ? 2 : 1); xp += gain; if (mode !== 'duel') { pop1(bar, `+${gain} XP`, 'xp'); bar.classList.remove('lit'); void bar.offsetWidth; bar.classList.add('lit'); }
+      lastLit = true; const gain = 10 + Math.min(combo, 10) * (mode === 'chrono' ? 2 : 1); xp += gain; if (mode !== 'duel') { pop1(bar, `+${gain} XP`, 'xp'); bar.classList.remove('lit'); void bar.offsetWidth; bar.classList.add('lit'); }
       setFace(mk, 'win'); if (st.settings.motion) { mk.classList.remove('bounce'); void mk.offsetWidth; mk.classList.add('bounce'); }
       const tier = combo > 0 && combo % 5 === 0 ? 'medium' : 'small';
       feedback(tier, btn || area, m.c); pop1(btn || area, '+' + gain);
@@ -496,8 +497,16 @@ function Jeu(opt) {
     st.xp += xp; S.touchStreak(st); st.log.push({ d: new Date().toISOString().slice(0, 10), ch, mode, ok: okN, n: total }); if (st.log.length > 400) st.log.shift();
     S.save(st);
     const unlocked = ch && palier(ch) >= PALIERS && gainP;
+    let label = null;
+    if (won && ['seance', 'defi', 'revisions'].includes(mode) && IMG) {
+      st.labels = st.labels || {};
+      const mine = ALLWORDS.filter(w => w.ch === ch && IMG[w.en] && !st.labels[w.en]).map(w => w.en);
+      const any = Object.keys(IMG).filter(k => !st.labels[k]);
+      label = rnd.pick(mine.length ? mine : any.length ? any : [null]);
+      if (label) { st.labels[label] = new Date().toISOString(); S.save(st); }
+    }
     A.setMute(false);
-    replace(Resultat({ mode, ch, okN, total, xp, best, won, gainP, unlocked, guideId, boss: opt.boss }));
+    replace(Resultat({ mode, ch, okN, total, xp, best, won, gainP, unlocked, guideId, boss: opt.boss, label }));
   }
   drawHud(); if (mode !== 'duel') render();
   // Carte du Mask avant le duel : son caractère, sa règle, sa devise
@@ -514,7 +523,7 @@ function Jeu(opt) {
 // ---------- RÉSULTAT ----------
 function Resultat(r) {
   const m = MASKS[r.guideId];
-  const mk = mask(r.guideId, r.won ? 'win' : 'fail', 'xl');
+  const mk = mask(r.guideId, r.won ? 'win' : 'fail', 'xl actor'); if (r.won) mk.classList.add('bounce');
   const title = r.mode === 'duel' ? (r.won ? 'Duel gagné !' : 'Duel perdu') : r.mode === 'chrono' ? `${pl(r.okN, 'bonne réponse', 'bonnes réponses')} en 60 s` : `${r.okN} / ${r.total}`;
   const el = h('main', { class: 'screen resultat', style: { '--mc': m.c } },
     h('section', { class: 'hero' }, mk, h('h2', {}, title)),
@@ -522,6 +531,7 @@ function Resultat(r) {
       r.gainP ? h('li', { class: 'big' }, '🏅 palier ', palier(r.ch), ' / ', PALIERS) : null,
       r.unlocked ? h('li', { class: 'big' }, '🃏 carte gagnée : ', MASKS[CH[r.ch].mask].n) : null,
       !r.won && r.mode !== 'chrono' && r.mode !== 'revisions' ? h('li', {}, 'Il faut 80 % de bonnes réponses pour passer le palier.') : null),
+    r.label && IMG && IMG[r.label] ? h('figure', { class: 'prize' }, h('div', { class: 'flip' }, h('span', { class: 'b' }), h('img', { src: 'img/voc/' + IMG[r.label].f, alt: r.label })), h('figcaption', {}, 'Étiquette gagnée : ', h('b', {}, r.label), ` (${Object.keys(st.labels || {}).length} / ${Object.keys(IMG).length})`)) : null,
     h('div', { class: 'acts' },
       h('button', { class: 'cta', autofocus: true, onclick: () => replace(Jeu(r.boss ? { mode: 'duel', boss: 1 } : { ch: r.ch, mode: r.mode === 'duel' && r.won ? 'seance' : r.mode })) }, '↻ Rejouer'),
       h('button', { class: 'cta ghost2', onclick: () => home() }, '🗺️ Carte')));
@@ -599,6 +609,8 @@ function Collection() {
     h('section', { class: 'cards' }, ids.map(id => { const o = owned(id), m = MASKS[id];
       return h(o ? 'a' : 'div', { class: 'ccard' + (o ? '' : ' locked'), style: { '--mc': m.c }, href: o ? `https://mauktenieb.github.io/insertkoin/fauna-${id}.html` : null, target: '_blank', rel: 'noopener' },
         h('span', { class: 'no' }, 'N° ' + String(m.no).padStart(2, '0')), (o ? mask(id, 'win', 'md') : h('div', { class: 'disc' }, mask(id, 'idle', 'md'))), h('b', { class: 'nm' }, tp(m.n)), o ? h('small', {}, 'Fiche du Mask ↗') : lockInfo(id)); })),
+    IMG ? h('h3', {}, `Étiquettes : ${Object.keys(st.labels || {}).length} / ${Object.keys(IMG).length}`) : null,
+    IMG ? h('section', { class: 'labels' }, Object.keys(IMG).sort().map(k => (st.labels || {})[k] ? h('figure', { class: 'lab', title: k }, h('img', { src: 'img/voc/' + IMG[k].f, alt: k, loading: 'lazy' }), h('figcaption', {}, k)) : h('figure', { class: 'lab off', 'aria-label': 'Étiquette à gagner' }, h('span', {}, '?')))) : null,
     navBar('collection'));
   return { el };
 }

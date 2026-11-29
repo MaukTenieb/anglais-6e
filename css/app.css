@@ -707,3 +707,27 @@ button, .opt, .tok, .mcard, .tile, .act { touch-action: manipulation; }
 .progress.lit { animation: lit .6s ease-out; } @keyframes lit { 0% { box-shadow: 0 0 0 0 rgba(255,160,60,.0); } 30% { box-shadow: 0 0 14px 3px rgba(255,160,60,.75); } 100% { box-shadow: 0 0 0 0 rgba(255,160,60,0); } }
 .popnum.xp { font-size: 22px; color: var(--gold); }
 .calm .progress.lit { animation: none; }
+/* Boucle de récompense : allumettes de séance, étiquette gagnée, collection d'étiquettes */
+.goal .pal { display: flex; gap: 6px; height: auto; padding-top: 10px; flex-wrap: nowrap; }
+.goal .pal i { flex: 0 0 6px; height: 26px; background: var(--wood); }
+.goal .pal i::after { background: #3b2b22; }
+.goal .pal i.on::after { background: var(--red); }
+.goal .pal i.lit::after { animation: flame .7s ease-out; }
+@keyframes flame { 0% { box-shadow: 0 0 0 0 rgba(255,170,60,0); transform: scale(1); } 30% { box-shadow: 0 -6px 14px 6px rgba(255,170,60,.85); transform: scale(1.6); } 100% { box-shadow: 0 0 0 0 rgba(255,170,60,0); transform: scale(1); } }
+.calm .goal .pal i.lit::after { animation: none; }
+.prize { margin: 6px auto 0; text-align: center; }
+.prize .flip { position: relative; width: clamp(120px, 34vmin, 200px); aspect-ratio: 1; margin: 0 auto; perspective: 700px; }
+.prize .flip img, .prize .flip .b { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 5px solid #f3ead6; border-radius: 3px; box-shadow: 0 10px 24px -8px #000; backface-visibility: hidden; animation: flipIn .9s .4s cubic-bezier(.3,1.4,.5,1) both; }
+.prize .flip .b { background: repeating-linear-gradient(45deg, var(--mc) 0 6px, #1a140f 6px 12px); animation-name: flipOut; }
+@keyframes flipIn { from { transform: rotateY(180deg); } to { transform: rotateY(0); } }
+@keyframes flipOut { from { transform: rotateY(0); } to { transform: rotateY(-180deg); } }
+.calm .prize .flip img, .calm .prize .flip .b { animation: none; } .calm .prize .flip .b { display: none; }
+.prize figcaption { margin-top: 8px; font-weight: 600; }
+.labels { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(64px, 14vw, 96px), 1fr)); gap: 8px; }
+.lab { margin: 0; text-align: center; }
+.lab img, .lab span { display: grid; place-items: center; width: 100%; aspect-ratio: 1; object-fit: cover; border: 3px solid #f3ead6; border-radius: 2px; }
+.lab figcaption { font-size: 12px; margin-top: 2px; }
+.lab.off span { background: #2a221b; border-color: #3a2f25; color: #6b5d4c; font: 400 28px/1 'Bebas Neue', sans-serif; }
+.decor-seance .screen.resultat { background: linear-gradient(rgba(14,11,9,.66), rgba(14,11,9,.82)), url(../img/decor/seance-l.webp) center / cover; }
+@media (orientation: portrait) { .decor-seance .screen.resultat { background-image: linear-gradient(rgba(14,11,9,.66), rgba(14,11,9,.82)), url(../img/decor/seance-p.webp); } }
+.resultat .hero .mask.actor { width: clamp(150px, 30vh, 300px); aspect-ratio: var(--ar, 1.23); }
