@@ -766,3 +766,29 @@ button, .opt, .tok, .mcard, .tile, .act { touch-action: manipulation; }
 .mcard .front { font-size: clamp(11px, 2.6vmin, 15px); hyphens: auto; overflow-wrap: anywhere; }
 .forecast { margin-top: 8px; } .rev .bars, .forecast .bars { background: rgba(14,11,9,.88); border-radius: 3px; padding: 18px 10px 8px; }
 @media (min-width: 1000px) and (min-height: 640px) { .screen.jeu:not(.mode-duel):has(.sol) .goal { display: none; } }
+/* Jury 23 : correction lisible partout, une seule source par format */
+.screen.jeu:not(.mode-duel):has(.sol) .opt:not(.good):not(.wrong) { display: none !important; }
+@media (min-width: 1000px) and (min-height: 640px) {
+  .screen.jeu:not(.mode-duel) .foot:has(.sol) { position: sticky !important; bottom: 0; z-index: 20; background: linear-gradient(transparent, var(--bg) 14px); padding-top: 14px; }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .screen.jeu:not(.mode-duel):has(.sol) .guide .mask.actor { width: clamp(110px, 30vmin, 180px) !important; margin-top: 0 !important; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .screen.jeu:not(.mode-duel) .foot:has(.sol) { top: auto !important; max-height: 50dvh !important; overflow-y: auto; }
+  .screen.mem .memory { width: 100% !important; grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+  .screen.mem .mcard { height: auto; aspect-ratio: 4 / 3 !important; }
+  .chap .hero { justify-content: flex-start; }
+}
+.tp.roll { mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); padding-inline: 4px; }
+.rev .hint, .screen.revisions .hint { margin-top: 10px; }
+.kpi small { white-space: nowrap; font-size: clamp(9px, 2.6vw, 12px); }
+@media (max-width: 600px) and (orientation: portrait) {
+  .screen.jeu:not(.mode-duel) .foot:has(.sol) { position: static !important; max-height: none !important; animation: none; }
+  .screen.jeu:not(.mode-duel):has(.sol) { overflow-y: auto; }
+  .screen.jeu:not(.mode-duel):has(.sol) .area { justify-content: flex-start !important; flex: 0 0 auto !important; min-height: 0 !important; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .screen.jeu:not(.mode-duel) .foot:has(.sol) { position: static !important; grid-column: 2 !important; grid-row: 3 !important; max-height: 58dvh !important; box-shadow: none; }
+  .screen.jeu:not(.mode-duel):has(.sol) .area { grid-column: 2 !important; grid-row: 2 !important; min-height: 0 !important; }
+}
