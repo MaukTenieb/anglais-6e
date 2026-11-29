@@ -541,7 +541,7 @@ function Resultat(r) {
 
 // ---------- MEMORY ----------
 function Memory(id) {
-  const words = rnd.sample(ALLWORDS.filter(w => w.ch === id && w.pos !== 'x' && !w.en.includes(' ') || (w.ch === id && IMG[w.en])), 6);
+  const words = rnd.sample(ALLWORDS.filter(w => (w.ch === id && w.pos !== 'x' && !w.en.includes(' ') || (w.ch === id && IMG[w.en])) && w.en.toLowerCase().replace(/[^a-z]/g, '') !== w.fr.split(/[ ,(]/)[0].toLowerCase().replace(/[^a-z]/g, '')), 6);
   const cards = rnd.shuffle(words.flatMap(w => [{ k: w.en, t: w.en, w, en: 1 }, { k: w.en, t: w.fr, w }]));
   let open = [], found = 0, moves = 0, t0 = Date.now();
   const m = MASKS[CH[id].mask], mk = mask(CH[id].mask, 'look', 'md');
@@ -608,7 +608,7 @@ function Collection() {
   const el = h('main', { class: 'screen coll' }, topBar(false, 'Collection'),
     h('section', { class: 'cards' }, ids.map(id => { const o = owned(id), m = MASKS[id];
       return h(o ? 'a' : 'div', { class: 'ccard' + (o ? '' : ' locked'), style: { '--mc': m.c }, href: o ? `https://mauktenieb.github.io/insertkoin/fauna-${id}.html` : null, target: '_blank', rel: 'noopener' },
-        h('span', { class: 'no' }, 'N° ' + String(m.no).padStart(2, '0')), (o ? mask(id, 'win', 'md') : h('div', { class: 'disc' }, mask(id, 'idle', 'md'))), h('b', { class: 'nm' }, tp(m.n)), o ? h('small', {}, 'Fiche du Mask ↗') : lockInfo(id)); })),
+        h('span', { class: 'no' }, 'N° ' + String(m.no).padStart(2, '0')), (o ? mask(id, 'win', 'md') : h('div', { class: 'disc' }, mask(id, 'idle', 'md'))), h('b', { class: 'nm' }, tp(m.n)), o ? h('small', { class: 'fl', 'aria-label': 'Fiche du Mask', title: 'Fiche du Mask' }, '↗') : lockInfo(id)); })),
     IMG ? h('h3', {}, `Étiquettes : ${Object.keys(st.labels || {}).length} / ${Object.keys(IMG).length}`) : null,
     IMG ? h('section', { class: 'labels' }, Object.keys(IMG).sort().map(k => (st.labels || {})[k] ? h('figure', { class: 'lab', title: k }, h('img', { src: 'img/voc/' + IMG[k].f, alt: k, loading: 'lazy' }), h('figcaption', {}, (IMG[k].title || k).replace(/\s*-\s*Vintage Matchbox Label.*$/i, ''))) : h('figure', { class: 'lab off', 'aria-label': 'Étiquette à gagner' }, h('span', {}, '?')))) : null,
     navBar('collection'));

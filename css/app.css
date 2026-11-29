@@ -741,3 +741,18 @@ button, .opt, .tok, .mcard, .tile, .act { touch-action: manipulation; }
 .coll h3 { margin-top: 18px; }
 .lab.off span { background: repeating-linear-gradient(45deg, #3a2f25 0 6px, #241c15 6px 12px); color: #8a7a66; }
 .lab figcaption { font-size: 11px; line-height: 1.2; }
+/* Jury 20 */
+@media (orientation: landscape) and (max-height: 560px) {
+  .screen.jeu.mode-duel { position: relative; }
+  .mode-duel .guide { max-width: none; }
+  .mode-duel .guide .bubble { position: absolute; top: 50px; left: calc(32% + 32px); right: 14px; max-width: none; font-size: .9em; }
+  .mode-duel .area { padding-top: 44px; }
+  .jeu:not(.mode-duel) .guide .mask.actor { margin-top: 0; width: clamp(100px, 40vh, 190px) !important; }
+  .jeu:not(.mode-duel) .goal .pal i { height: 24px; }
+  .defi > .cta { position: sticky !important; bottom: 8px; z-index: 3; }
+  .defi h3 { display: none; }
+}
+@media (min-width: 1000px) and (min-height: 640px) { .screen.jeu:not(.mode-duel):has(.sol) .guide .mask.actor { margin-top: 0 !important; width: clamp(120px, 18vh, 180px) !important; } }
+.ccard small.fl { font-size: 22px; line-height: 1; white-space: nowrap; }
+@media (orientation: portrait) { .decor-seance .jeu:not(.mode-duel) .guide { align-items: flex-end; } .decor-seance .jeu:not(.mode-duel) .guide .mask.actor { margin-right: 4%; } }
+.kpi div { padding: 10px 6px; }
