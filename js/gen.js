@@ -149,6 +149,10 @@ function owner(r) {
   const g6 = r.pick([['my parents', ['house', 'car', 'garden']], ['the pupils', ['classroom', 'school', 'books']], ['the teachers', ['classroom', 'school', 'books']], ['my friends', ['house', 'books', 'bikes']]]); return { d: g6[0], det: 'their', fr: 'leur', n: g6[1] };
 }
 G.g3 = [
+  (r) => { // programme 6e (A1+) : pronoms possessifs
+    const T = [['This is my book.', 'mine', 'my'], ['This is your pen.', 'yours', 'your'], ['This is his bike.', 'his', 'his'], ['This is her bag.', 'hers', 'her'], ['This is our house.', 'ours', 'our'], ['This is their car.', 'theirs', 'their']];
+    const t = r.pick(T);
+    return choice('g3.ppos', 'Remplace par un pronom possessif.', `${t[0]} → It's ___.`, t[1], ['mine', 'yours', 'his', 'hers', 'ours', 'theirs'], { say: `${t[0]} It's ${t[1]}.`, why: t[1] === t[2] ? `his reste his : his bike → it's his, sans nom après.` : `${t[2]} + nom → ${t[1]}, seul, sans nom après (« le mien, le tien… »).` }); },
   (r, lvl) => {
     const o = owner(r), n = r.pick(o.n || OBJ.map(x => x[0]));
     const q = `${o.d} → ___ ${n}`;
@@ -263,6 +267,10 @@ const who = (s, p) => (s.toLowerCase() === p.toLowerCase() ? `${s}` : `${s} = ${
 const fixSubjObj = (c, p) => c.replace('their', { I: 'my', you: 'your', he: 'his', she: 'her', we: 'our', they: 'their' }[p] || 'their');
 
 G.g6 = [
+  (r) => { // programme 6e : pronoms interrogatifs
+    const T = [['___ do you live? — In London.', 'Where', 'le lieu'], ['___ is your birthday? — In May.', 'When', 'le moment'], ['___ is your name? — Lily.', 'What', 'la chose, le nom'], ['___ are you sad? — Because my cat is ill.', 'Why', 'la raison (réponse avec because)'], ['___ are you? — I\'m fine, thank you.', 'How', 'la manière, l\'état'], ['___ do you go to school? — By bus.', 'How', 'la manière'], ['___ do you play football? — On Saturdays.', 'When', 'le moment'], ['___ is your favourite colour? — Blue.', 'What', 'la chose']];
+    const t = r.pick(T);
+    return choice('g6.wh', 'Choisis le mot interrogatif.', t[0], t[1], ['What', 'Where', 'When', 'Why', 'How'], { say: t[0].replace('___', t[1]), why: `${t[1]} interroge sur ${t[2]}.` }); },
   (r, lvl) => { // accord
     const [v, c0] = r.pick(VERBS.filter(x => x[0] !== 'buzz')), [s, p] = r.pick(SUBJ);
     const c = fixSubjObj(c0, p), f = s3(p) ? third(v) : v;
@@ -444,6 +452,14 @@ function vocabGens(ch) {
 // exercices propres à chaque axe
 const EXTRA = {
   v1: [
+    (r) => { // programme 6e, axe 1 : nationalités
+      const T = [['England', 'English', 'anglais'], ['France', 'French', 'français'], ['Spain', 'Spanish', 'espagnol'], ['Italy', 'Italian', 'italien'], ['Scotland', 'Scottish', 'écossais'], ['Wales', 'Welsh', 'gallois'], ['Ireland', 'Irish', 'irlandais'], ['the USA', 'American', 'américain'], ['Germany', 'German', 'allemand'], ['China', 'Chinese', 'chinois']];
+      const t = r.pick(T), nm = r.pick(['Tom', 'Lily', 'Sam', 'Amelia', 'Leo']);
+      return choice('v1.nat', 'Trouve la nationalité.', `${nm} is from ${t[0]}. ${nm} is ___.`, t[1], opts(r, t[1], T.map(x => x[1]), 4), { say: `${nm} is from ${t[0]}. ${nm} is ${t[1]}.`, why: `${t[0]} → ${t[1]} (${t[2]}). En anglais, la nationalité prend toujours une majuscule.` }); },
+    (r) => { // programme 6e, axe 1 : métiers
+      const T = [['works in a hospital and helps the doctors', 'a nurse', 'infirmier, infirmière'], ['teaches English at school', 'a teacher', 'professeur'], ['cooks in a restaurant', 'a cook', 'cuisinier, cuisinière'], ['grows vegetables on a farm', 'a farmer', 'agriculteur, agricultrice'], ['puts out fires', 'a firefighter', 'pompier'], ['flies planes', 'a pilot', 'pilote'], ['looks after sick animals', 'a vet', 'vétérinaire'], ['makes bread', 'a baker', 'boulanger, boulangère']];
+      const t = r.pick(T), nm = r.pick(['My aunt', 'My uncle', 'Mr Jones', 'Mrs Smith']);
+      return choice('v1.job', 'Trouve le métier.', `${nm} ${t[0]}. → ${nm.replace('My a', 'My a')} is ___.`, t[1], opts(r, t[1], T.map(x => x[1]), 4), { say: `${nm} ${t[0]}. ${nm} is ${t[1]}.`, why: `${t[1]} = ${t[2]}. Devant un métier, l'anglais met a / an : she is a nurse.` }); },
     (r) => { // programme 6e : adjectif épithète placé avant le nom
       const S = r.pick(['She has a red dress.', 'He has short black hair.', 'It is a big house.', 'Tom has a blue coat.', 'She has long curly hair.', 'I have a new jacket.']);
       return order('v1.adj', "Remets dans l'ordre. L'adjectif se place devant le nom.", S, r, { why: "En anglais, l'adjectif se place devant le nom et ne s'accorde jamais : a red dress, red dresses." }); },
@@ -510,6 +526,10 @@ const EXTRA = {
       const t = r.pick(T); return choice('vs:v3.act', 'Trouve la traduction.', t[0], t[1], r.shuffle(uniq([t[1], ...r.sample(T.map(x => x[1]).filter(x => x !== t[1]), 2)])), { say: t[0] }); },
   ],
   v4: [
+    (r) => { // programme 6e : coordination et connecteurs du récit
+      const T = [['I like cats ___ dogs.', 'and', 'ajoute'], ['I like cats ___ I don\'t like dogs.', 'but', 'oppose'], ['Do you want tea ___ juice?', 'or', 'propose un choix'], ['___, the prince opened the door. Then he saw the dragon.', 'First', 'ouvre le récit'], ['First, she woke up. ___, she ran to the castle.', 'Then', 'enchaîne l\'étape suivante'], ['It was raining, ___ we stayed at home.', 'so', 'donne la conséquence']];
+      const t = r.pick(T);
+      return choice('v4.link', 'Choisis le mot de liaison.', t[0], t[1], opts(r, t[1], /^[A-Z]/.test(t[1]) ? ['First', 'Then', 'Finally', 'So'] : ['and', 'but', 'or', 'so'], 4), { say: t[0].replace('___', t[1]), why: `${t[1]} ${t[2]}.` }); },
     (r) => { // programme 6e : pluriels irréguliers
       const T = [['foot', 'feet', 'pied'], ['tooth', 'teeth', 'dent'], ['child', 'children', 'enfant'], ['man', 'men', 'homme'], ['woman', 'women', 'femme'], ['mouse', 'mice', 'souris']];
       const t = r.pick(T);
@@ -543,6 +563,10 @@ const EXTRA = {
 
 // ======================= NOMBRES ET DATES =======================
 const N = [
+  (r) => { // programme 6e, axe 5 : fêtes calendaires
+    const T = [['Christmas', 'December', '25th December'], ['Halloween', 'October', '31st October'], ['Bonfire Night', 'November', '5th November, au Royaume-Uni'], ["Valentine's Day", 'February', '14th February'], ["St Patrick's Day", 'March', "17th March, fête de l'Irlande"], ['Independence Day', 'July', '4th July, aux États-Unis']];
+    const t = r.pick(T);
+    return choice('n.fest', 'Fêtes : choisis le mois.', `${t[0]} is in ___.`, t[1], opts(r, t[1], ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], 4), { say: `${t[0]} is in ${t[1]}.`, why: `${t[0]} : ${t[2]}. Les mois prennent une majuscule en anglais.` }); },
   (r, lvl) => { const n = r.pick([13, 14, 15, 16, 17, 18, 19, 30, 40, 50, 60, 70, 80, 90]); const w = numberWords(n);
     if (lvl < 3) return choice('n.teen', 'Choisis la bonne écriture.', String(n), w, r.shuffle(uniq([w, w.replace('teen', 'ty').replace(/ty$/, n < 20 ? 'ty' : 'teen'), n === 40 ? 'fourty' : n === 14 ? 'fortteen' : w.replace(/(teen|ty)$/, m => m === 'teen' ? 'ty' : 'teen')]).slice(0, 3)), { say: w, why: n === 40 ? 'four → fourteen, mais forty sans u.' : '-teen de 13 à 19, -ty pour les dizaines.' });
     return typed('n.teen', 'Écris le nombre en toutes lettres.', String(n), w, { say: w }); },

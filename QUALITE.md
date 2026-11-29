@@ -130,8 +130,12 @@ Source : programme de langues vivantes, classe de sixième, annexe 3 (https://ww
 | I would like / I like | absent | Daily life, la nourriture (v2.wlike) |
 | Adjectif épithète devant le nom | absent | Description (v1.adj) |
 | Pluriels irréguliers (foot / feet…) | absent | Telling a story, le corps (v4.pl) |
-| Pronoms possessifs (A1+), interrogatifs, coordination, connecteurs | absent | à faire |
-| Lexique : nationalités, métiers, fêtes, l'heure | absent ou partiel | à faire |
+| Pronoms possessifs (A1+) | absent | Les possessifs (g3.ppos) |
+| Pronoms interrogatifs what, where, when, why, how | absent | Le présent simple (g6.wh) |
+| Coordination and, but, or ; connecteurs first, then, so | absent | Telling a story (v4.link) |
+| Lexique : nationalités, métiers | absent | Description (v1.nat, v1.job) |
+| Lexique : fêtes calendaires | absent | Nombres et dates (n.fest) |
+| Lexique : l'heure | Daily life (vh:hours) | idem |
 
 Chaque fiche de chapitre de vocabulaire affiche sa rubrique Grammaire.
 Contrôles : `node tests/validate.mjs` 0 défaut ; `tests/ui_audit.py` 0 défaut ; `tests/compare.py`, écarts limités aux écrans dont le contenu a changé (fiches, tirage des questions).

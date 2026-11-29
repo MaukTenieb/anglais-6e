@@ -89,6 +89,7 @@ export const CHAPTERS = [
   { id: 'g3', kind: 'g', mask: 'c7h5n3o6', t: 'Les déterminants possessifs', en: 'My, your, his…', rules: [
     ['forme', 'I → my, you → your, he → his, she → her, it → its, we → our, you → your, they → their. Ils ne changent jamais de forme.'],
     ['accord', "On choisit d'après le possesseur : his pour un garçon, un homme ou un animal de compagnie mâle ; her pour une fille, une femme ou un animal de compagnie femelle ; its pour une chose ou un animal (hors animal de compagnie)."],
+    ["pronoms possessifs", "mine, yours, his, hers, ours, theirs remplacent possessif + nom : This is my book → It's mine. Jamais de nom après."],
   ], ex: [['Neil is my dad. His car is red.', 'Neil est mon père. Sa voiture est rouge.'], ['Sue is my aunt. Her car is blue.', 'Sue est ma tante. Sa voiture est bleue.']] },
   { id: 'g4', kind: 'g', mask: 'naphta', t: "Le génitif 's", en: "Tom's dog", rules: [
     ['ordre', "L'ordre s'inverse par rapport au français : le chien de Tom → Tom's dog. Jamais d'article devant le deuxième nom."],
@@ -104,6 +105,7 @@ export const CHAPTERS = [
     ['affirmatif', "Le verbe prend -s à la 3e personne du singulier (he, she, it) : she likes. -es après s, sh, ch, x, z, o : kisses, finishes, watches, buzzes, fixes, goes. Consonne + y donne -ies : flies. have → has, be → is."],
     ['question', 'Do / Does + sujet + base verbale : Does she enjoy basketball? À la 3e personne, seul does change, le verbe reste à la base : Does she have blue eyes?'],
     ['négation', "Sujet + don't / doesn't + base verbale : She doesn't wake up before 7 a.m."],
+    ["mots interrogatifs", "What : la chose. Where : le lieu. When : le moment. Why : la raison (réponse avec because). How : la manière ou l'état."],
   ], ex: [['He lives in Belfast.', 'Il habite à Belfast.'], ['The sun rises in the East.', "Le soleil se lève à l'est."], ['Do you enjoy basketball?', 'Est-ce que tu aimes le basket ?']] },
   { id: 'g7', kind: 'g', mask: 'hatra_loves', t: 'Le présent en be + V-ing', en: 'She is singing', rules: [
     ['emploi', 'Une action en cours (Listen! She is singing.) ou une action prévue (Tomorrow, we are going to the cinema.).'],
@@ -121,10 +123,10 @@ export const CHAPTERS = [
     ['réguliers', 'Base verbale + -ed : watch → watched. Base en e : + d (invite → invited). Mot d\'une syllabe qui finit par une voyelle + une consonne : on double la consonne (stop → stopped). Consonne + y : -ied (marry → married).'],
     ['irréguliers', 'À apprendre par cœur : go → went, see → saw, eat → ate, have → had, write → wrote. be → was (I, he, she, it), were (you, we, they).'],
   ], ex: [['I watched a film last night.', "J'ai regardé un film hier soir."], ['We invited our friends yesterday.', 'Nous avons invité nos amis hier.'], ['You went to London.', 'Tu es allé à Londres.']] },
-  { id: 'v1', kind: 'v', gram: [["l'adjectif", "L'adjectif se place devant le nom et ne s'accorde jamais : a red dress, two red dresses."]], mask: 'silent_pact', t: 'Description', en: 'Axe 1' },
+  { id: 'v1', kind: 'v', gram: [["l'adjectif", "L'adjectif se place devant le nom et ne s'accorde jamais : a red dress, two red dresses."], ["nationalités", "Toujours une majuscule : English, French, Spanish, American."], ["métiers", "a / an devant le métier : She is a nurse. He is an actor."]], mask: 'silent_pact', t: 'Description', en: 'Axe 1' },
   { id: 'v2', kind: 'v', gram: [["there is / there are", "Il y a : there is + nom singulier (There is a sofa), there are + nom pluriel (There are two beds)."], ["on, in, under, between", "on = sur, in = dans, under = sous, between = entre : The cat is under the bed."], ["must / mustn't", "must + base verbale : obligation (You must be on time). mustn't + base verbale : interdiction (You mustn't run)."], ["would like", "I like pizza : goût général. I would like a sandwich, please : souhait poli, maintenant."]], mask: 'maiden_call', t: 'Daily life', en: 'Axe 2' },
   { id: 'v3', kind: 'v', gram: [["can / can't", "can + base verbale : capacité (Birds can fly). can't : incapacité (Penguins can't fly). Jamais de to, jamais de -s."]], mask: 'plague_of_justinian', t: 'Exploring nature', en: 'Axe 3' },
-  { id: 'v4', kind: 'v', gram: [["pluriels irréguliers", "foot → feet, tooth → teeth, child → children, man → men, woman → women, mouse → mice."]], mask: 'poisoned_well', t: 'Telling a story', en: 'Axe 4' },
+  { id: 'v4', kind: 'v', gram: [["pluriels irréguliers", "foot → feet, tooth → teeth, child → children, man → men, woman → women, mouse → mice."], ["mots de liaison", "and ajoute, but oppose, or propose un choix ; First, Then, Finally ordonnent le récit ; so donne la conséquence."]], mask: 'poisoned_well', t: 'Telling a story', en: 'Axe 4' },
   { id: 'v5', kind: 'v', gram: [["l'impératif", "Base verbale seule pour donner un ordre : Sit down! Négatif : Don't + base verbale : Don't move!"]], mask: 'cadaver_synod', t: 'On stage', en: 'Axe 5' },
   { id: 'n1', kind: 'n', mask: 'truce', t: 'Nombres et dates', en: 'Numbers & dates', rules: [
     ['-teen / -ty', 'thirteen, fourteen, fifteen, sixteen… puis thirty, forty, fifty, sixty. Attention : four → fourteen mais forty.'],
