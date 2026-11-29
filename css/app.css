@@ -662,3 +662,7 @@ button, .opt, .tok, .mcard, .tile, .act { touch-action: manipulation; }
 .calm .screen.jeu, .calm .pal i.snuff, .calm .mask.hit, .calm .mask.actor, .calm .mask.actor.enter, .calm .mask.actor.bounce { animation: none !important; }
 .mask.actor { filter: drop-shadow(0 12px 12px rgba(0,0,0,.7)) drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
 .mask.actor[data-id="silent_pact"], .mask.actor[data-id="croisiere_noire"], .mask.actor[data-id="honey_buzzard"], .mask.actor[data-id="plague_of_justinian"] { filter: drop-shadow(0 -1px 0 rgba(239,227,200,.45)) drop-shadow(0 12px 12px rgba(0,0,0,.7)); }
+/* Jury 15 */
+@media (min-width: 901px) { .screen.jeu:not(.mode-duel) .foot:has(.sol) { position: static; } }
+.ccard.locked .mask { filter: grayscale(1) contrast(1.6) brightness(.55) !important; }
+.jeu:not(.mode-duel) .guide .mask.actor { margin-top: 6vh; }
