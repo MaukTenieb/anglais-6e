@@ -22,8 +22,13 @@ for (let l = 0; l < L; l++) {
     for (const it of items) {
       const keys = it.keys || [it.key];
       for (const k of keys) {
-        const lv = errRun >= 2 ? Math.max(1, lvl - 1) : lvl; // filet : après 2 erreurs, exercice plus simple
-        const good = r() < pOk(k, lv, day) + (errRun >= 2 ? 0.1 : 0); n++; ok += good;
+        // filet : après 2 erreurs, choix à 2 réponses au niveau 1 (le hasard donne 1 chance sur 2 de plus) ;
+        // après 3 erreurs, la notion la mieux maîtrisée parmi celles déjà vues
+        let kk = k, lv = lvl;
+        if (errRun >= 2) lv = 1;
+        if (errRun >= 3) { const seen = Object.keys(lastSeen).filter(x => m[x] != null); if (seen.length) kk = seen.reduce((a, b) => (m[b] > m[a] ? b : a)); }
+        const p0 = Math.min(.98, pOk(kk, lv, day)), p = errRun >= 2 ? p0 + (1 - p0) * 0.5 : p0;
+        const good = r() < p; n++; ok += good;
         m[k] = Math.min(1, (m[k] ?? talent) + (good ? 0.12 : 0.22) * (1 - (m[k] ?? talent))); lastSeen[k] = day;
         S.review(st, k, good, false, now); S.record(st, ch, good);
         errRun = good ? 0 : errRun + 1; out.maxErr = Math.max(out.maxErr, errRun); if (errRun >= 4) out.streakErr++;

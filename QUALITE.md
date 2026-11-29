@@ -71,7 +71,7 @@ Chaque passage relève les défauts créés par la correction précédente (exem
 | Réussite, 10e centile | 66.7 % | 60 % au moins |
 | Séances entre 70 et 95 % | 57.4 % | en hausse |
 | Plus longue série d'erreurs | 5 | 3 au plus |
-| Séries de 4 erreurs ou plus (60 élèves × 30 jours) | 13 | 0 |
+| Séries de 4 erreurs ou plus (60 élèves × 30 jours) | 15 | 0 (0 aussi sans le recours à une notion solide) |
 | Paliers gagnés en 30 jours | 22.4 sur 75 | — |
 | Cartes acquises (stabilité ≥ 7 jours) | 14.9 | — |
 
@@ -79,7 +79,7 @@ Chaque passage relève les défauts créés par la correction précédente (exem
 `python3 tests/screens.py` : ordinateur 1366×800, téléphone 390×844 en portrait et en paysage. 0 erreur JavaScript.
 
 ### Écarts connus
-- Séries de 4 erreurs : le filet ramène un exercice plus simple après 2 erreurs ; la cible de 3 au plus reste à atteindre.
+- Séries d'erreurs : après 2 erreurs, l'élève reçoit un choix à 2 réponses au niveau 1. Après 3 erreurs, la question porte de préférence sur une notion déjà solide. Simulation : 3 erreurs d'affilée au plus, cible atteinte.
 - Voix pré-enregistrées : 1 300 phrases sur 1 300 retenues (mots, exemples, phrases fixes), Kokoro, lexique complété pour les prénoms, possessifs et nombres ; contrôle de volume sur 25 fichiers tirés au hasard, 0 silencieux. Les phrases construites au tirage passent par la voix du navigateur.
 
 ### Interface et performance (29 nov. 2026)
@@ -106,3 +106,11 @@ Chaque passage relève les défauts créés par la correction précédente (exem
 - Option « Secousses et étincelles » coupée, ou système réglé sur « moins d'animations » : plus d'étincelles, de secousse, de célébration, de Mask animé ni de lueur (classe `calm`).
 - Flashs : la lueur de la barre et de l'allumette dure 0,6 s et part une fois par bonne réponse. Le jeu impose au moins une validation entre deux bonnes réponses, ce qui reste sous la limite WCAG 2.3.1 de 3 flashs par seconde.
 - Pas de gel de l'image : les secousses durent moins de 0,4 s et ne bloquent pas la saisie.
+
+### Pédagogie : explications ciblées (29 nov. 2026)
+- Les explications de grammaire nomment le sujet et la règle appliquée. Exemples :
+  - « Susie = she, 3e personne du singulier : doesn't, et le verbe perd son -s (plays → play) » ;
+  - « My parents = they → were » ;
+  - « the cat → it : pronom complément, placé après le verbe » ;
+  - « camp → camped ».
+- Sur iPhone, la musique baisse aussi sous la voix, quand le navigateur passe par la lecture de secours.

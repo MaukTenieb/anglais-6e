@@ -20,7 +20,7 @@ export function unlock() { ensure(); if (ctx.state === 'suspended') ctx.resume()
 // Index des voix pré-enregistrées (Kokoro)
 export async function loadVoices() { try { idx = await (await fetch('voix/index.json')).json(); } catch { idx = {}; } }
 let current = null;
-function duck(on) { if (!ctx) return; const t = ctx.currentTime; bus.duck.gain.cancelScheduledValues(t); bus.duck.gain.setTargetAtTime(on ? 0.25 : 1, t, on ? 0.02 : 0.25); }
+function duck(on) { if (music && music._fallback) music.volume = gain01(settings.music) * (on ? 0.25 : 1); if (!ctx) return; const t = ctx.currentTime; bus.duck.gain.cancelScheduledValues(t); bus.duck.gain.setTargetAtTime(on ? 0.25 : 1, t, on ? 0.02 : 0.25); }
 export function say(text, { fr = false } = {}) {
   if (!text || muted) return Promise.resolve();
   ensure(); stopVoice();

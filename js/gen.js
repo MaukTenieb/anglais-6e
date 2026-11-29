@@ -239,8 +239,8 @@ G.g5 = [
     if (SELF[subj[0]] === o[1] || (['We', 'I'].includes(subj[0]) && /and me/.test(o[0]))) return null;
     const s = `${subj[0]} ${subj[1]} ${o[0]}.`;
     const full = `${subj[0]} ${subj[1]} ${o[1]}.`;
-    if (lvl === 3) return typed('g5.obj', 'Remplace le groupe entre crochets par un pronom complément.', `${subj[0]} ${subj[1]} [${o[0]}]. → ${subj[0]} ${subj[1]} ___.`, o[1], { say: full, why: 'Pronom complément, après le verbe : me, you, him, her, it, us, them.' });
-    return choice('g5.obj', 'Remplace le groupe entre crochets par un pronom complément.', `${subj[0]} ${subj[1]} [${o[0]}]. → ${subj[0]} ${subj[1]} ___.`, o[1], ['me', 'you', 'him', 'her', 'it', 'us', 'them'], { say: full, why: 'Pronom complément, après le verbe : me, you, him, her, it, us, them.' });
+    if (lvl === 3) return typed('g5.obj', 'Remplace le groupe entre crochets par un pronom complément.', `${subj[0]} ${subj[1]} [${o[0]}]. → ${subj[0]} ${subj[1]} ___.`, o[1], { say: full, why: `${o[0]} → ${o[1]} : pronom complément, placé après le verbe.` });
+    return choice('g5.obj', 'Remplace le groupe entre crochets par un pronom complément.', `${subj[0]} ${subj[1]} [${o[0]}]. → ${subj[0]} ${subj[1]} ___.`, o[1], ['me', 'you', 'him', 'her', 'it', 'us', 'them'], { say: full, why: `${o[0]} → ${o[1]} : pronom complément, placé après le verbe.` });
   },
   (r, lvl) => { // sujet ou complément
     const P = [['I', 'me'], ['he', 'him'], ['she', 'her'], ['we', 'us'], ['they', 'them']];
@@ -258,6 +258,8 @@ const VERBS = [
 ];
 const SUBJ = [['I', 'I'], ['You', 'you'], ['He', 'he'], ['She', 'she'], ['We', 'we'], ['They', 'they'], ['Tom', 'he'], ['Mary', 'she'], ['My friends', 'they'], ['Leo and Pamela', 'they'], ['My brother', 'he'], ['Susie', 'she']];
 const s3 = p => ['he', 'she', 'it'].includes(p);
+// Explication qui nomme le sujet : « Tom » = he, 3e personne du singulier
+const who = (s, p) => (s.toLowerCase() === p.toLowerCase() ? `${s}` : `${s} = ${p}`) + (s3(p) ? ', 3e personne du singulier' : p === 'I' || p === 'you' ? '' : ', pluriel');
 const fixSubjObj = (c, p) => c.replace('their', { I: 'my', you: 'your', he: 'his', she: 'her', we: 'our', they: 'their' }[p] || 'their');
 
 G.g6 = [
@@ -265,27 +267,27 @@ G.g6 = [
     const [v, c0] = r.pick(VERBS.filter(x => x[0] !== 'buzz')), [s, p] = r.pick(SUBJ);
     const c = fixSubjObj(c0, p), f = s3(p) ? third(v) : v;
     const q = `${s} (${v}) ___ ${c}.`;
-    const why = s3(p) ? `3e personne : ${f}.` : `Pas de -s : ${v}.`;
+    const why = s3(p) ? `${who(s, p)} : le verbe prend -s, ${f}.` : `${who(s, p)} : pas de -s, ${v}.`;
     if (lvl === 1) return choice('g6.3s', 'Accorde le verbe au présent simple.', q, f, [v, third(v)], { say: `${s} ${f} ${c}.`, why });
     return typed('g6.3s', 'Accorde le verbe au présent simple.', q, f, { say: `${s} ${f} ${c}.`, why });
   },
   (r, lvl) => { // don't / doesn't
     const [v, c0] = r.pick(VERBS), [s, p] = r.pick(SUBJ);
     const c = fixSubjObj(c0, p), a = s3(p) ? "doesn't" : "don't";
-    return choice('g6.neg', "Choisis don't ou doesn't.", `${s} ___ ${v} ${c}.`, a, ["don't", "doesn't"], { say: `${s} ${a} ${v} ${c}.`, why: s3(p) ? "3e personne : doesn't + base verbale." : "don't + base verbale." });
+    return choice('g6.neg', "Choisis don't ou doesn't.", `${s} ___ ${v} ${c}.`, a, ["don't", "doesn't"], { say: `${s} ${a} ${v} ${c}.`, why: s3(p) ? `${who(s, p)} : doesn't + base verbale (${v}, sans -s).` : `${who(s, p)} : don't + base verbale (${v}).` });
   },
   (r, lvl) => { // forme négative complète
     const [v, c0] = r.pick(VERBS.filter(x => !['buzz', 'fly'].includes(x[0]))), [s, p] = r.pick(SUBJ);
     const c = fixSubjObj(c0, p), pos = `${s} ${s3(p) ? third(v) : v} ${c}.`;
     const neg = `${s} ${s3(p) ? "doesn't" : "don't"} ${v} ${c}.`;
-    return typed('g6.negt', 'Mets la phrase à la forme négative.', pos, [neg, neg.replace("n't", ' not')], { say: neg, why: "Sujet + don't / doesn't + base verbale, sans -s." });
+    return typed('g6.negt', 'Mets la phrase à la forme négative.', pos, [neg, neg.replace("n't", ' not')], { say: neg, why: s3(p) ? `${who(s, p)} : doesn't, et le verbe perd son -s (${third(v)} → ${v}).` : `${who(s, p)} : don't + base verbale (${v}).` });
   },
   (r, lvl) => { // question
     const [v, c0] = r.pick(VERBS.filter(x => !['buzz'].includes(x[0]))), [s, p] = r.pick(SUBJ.filter(x => x[0] !== 'I'));
     const c = fixSubjObj(c0, p);
     const q = `${s3(p) ? 'Does' : 'Do'} ${s === 'I' ? 'I' : s.charAt(0) === s.charAt(0).toUpperCase() && ['He', 'She', 'We', 'They', 'You', 'My friends', 'My brother'].includes(s) ? s.toLowerCase() : s} ${v} ${c}?`;
     const sw = / and /.test(s) ? [q.replace(s, s.split(' and ').reverse().join(' and ')).replace(/\?$/, ' ?')] : [];
-    return order('g6.q', 'Remets dans l\'ordre pour poser la question.', q, r, { alts: sw, why: 'Do / Does + sujet + base verbale ?' });
+    return order('g6.q', 'Remets dans l\'ordre pour poser la question.', q, r, { alts: sw, why: s3(p) ? `${who(s, p)} : Does + sujet + base verbale ?` : `${who(s, p)} : Do + sujet + base verbale ?` });
   },
   (r, lvl) => { // adverbe de fréquence
     const adv = r.pick([['always', 'toujours'], ['often', 'souvent'], ['sometimes', 'parfois'], ['rarely', 'rarement'], ['never', 'jamais']]);
@@ -363,7 +365,7 @@ G.g9 = [
   (r, lvl) => { // forme en -ed
     const v = r.pick(['complete', 'study', 'drop', 'visit', 'watch', 'invite', 'stop', 'marry', 'play', 'start', 'chat', 'jog', 'walk', 'dance', 'live', 'carry', 'travel', 'cry', 'love', 'help', 'listen', 'like', 'finish', 'kick', 'pass', 'climb', 'camp', 'save', 'hike', 'discover', 'destroy', 'wish', 'perform', 'recite']);
     const f = past(v);
-    const why = v === 'travel' ? 'travel → travelled : en anglais britannique, le l final se double.' : /ied$/.test(f) ? 'Consonne + y : -ied.' : /e$/.test(v) ? 'Base en e : + d.' : (f.length === v.length + 3 ? 'Mot d\'une syllabe qui finit par une voyelle + une consonne : on double la consonne.' : 'Base + -ed.');
+    const why = v === 'travel' ? 'travel → travelled : en anglais britannique, le l final se double.' : /ied$/.test(f) ? 'Consonne + y : -ied.' : /e$/.test(v) ? 'Base en e : + d.' : (f.length === v.length + 3 ? 'Mot d\'une syllabe qui finit par une voyelle + une consonne : on double la consonne.' : `Base + -ed : ${v} → ${f}.`);
     return typed('g9.ed', 'Écris le prétérit.', `${v} → ___`, f, { say: f, why });
   },
   (r, lvl) => { // irréguliers enseignés
@@ -375,7 +377,7 @@ G.g9 = [
     const [s, p] = r.pick([['I', 'I'], ['You', 'you'], ['He', 'he'], ['She', 'she'], ['We', 'we'], ['They', 'they'], ['My parents', 'they'], ['Tom', 'he']]);
     const c = r.pick(['very happy', 'in New York last month', 'at school yesterday', 'tired last night', 'in London']);
     const a = BE_PAST[p];
-    return choice('g9.be', 'was ou were ?', `${s} ___ ${c}.`, a, ['was', 'were'], { say: `${s} ${a} ${c}.`, why: 'I, he, she, it → was ; you, we, they → were.' });
+    return choice('g9.be', 'was ou were ?', `${s} ___ ${c}.`, a, ['was', 'were'], { say: `${s} ${a} ${c}.`, why: `${s.toLowerCase() === p.toLowerCase() ? s : s + ' = ' + p} → ${a}. (I, he, she, it → was ; you, we, they → were.)` });
   },
   (r, lvl) => { // présent -> prétérit avec repère
     const T = [['He writes a letter every Saturday.', 'Last Saturday', 'he wrote a letter'], ['She chats with her neighbour in the morning.', 'Yesterday morning', 'she chatted with her neighbour'], ['She jogs in the park on Fridays.', 'Last Friday', 'she jogged in the park'], ['I am in New York.', 'Last month', 'I was in New York'], ['I play football at weekends.', 'Last weekend', 'I played football'], ['We watch TV with my mum and dad.', 'Last night', 'we watched TV with my mum and dad'], ['They eat a lot of popcorn.', 'Yesterday', 'they ate a lot of popcorn'], ['The film starts at 6 p.m.', 'Yesterday', 'the film started at 6 p.m.'], ['We see Big Ben.', 'Last week', 'we saw Big Ben'], ['They have fun.', 'Last summer', 'they had fun'], ['You go to London.', 'Last year', 'you went to London'], ['I visit my grandparents.', 'Last Sunday', 'I visited my grandparents']];

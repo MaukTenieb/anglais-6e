@@ -333,7 +333,13 @@ function Jeu(opt) {
     if (done) return;
     if (i >= items.length) return finish();
     // Filet anti-frustration : après deux erreurs de suite, un exercice plus simple du même chapitre
-    if (errRun >= 2 && items[i].ch && mode !== 'revisions') { const lv = Math.max(1, (items[i].lvl || 2) - 1); for (let t = 0; t < 10; t++) { const e = make(items[i].ch, rngFrom(rnd() * 4294967296), lv); if (e && e.ty === 'choice') { items[i] = e; break; } } }
+    if (errRun >= 2 && items[i].ch && mode !== 'revisions') {
+      // Filet anti-frustration : 2 erreurs → choix à 2 réponses au niveau le plus simple ; 3 erreurs → de préférence une notion déjà solide
+      const cands = []; for (let t = 0; t < 40; t++) { const e = make(items[i].ch, rngFrom(rnd() * 4294967296), 1); if (e && e.ty === 'choice') cands.push(e); }
+      const two = cands.filter(e => e.opts && e.opts.length === 2), solid = c => (st.cards[c.key] || {}).stability >= 3;
+      const pick = (errRun >= 3 && (two.find(solid) || cands.find(solid))) || two[0] || cands[0];
+      if (pick) items[i] = pick;
+    }
     if (mode === 'duel') {
       if (T.alt) { const e = make(items[i].ch || ch, rngFrom(rnd() * 4294967296), i % 2 ? 3 : 1); if (e && e.ty !== 'pairs') items[i] = e; }
       if (T.listen && T.listen(i) && CH[ch].kind === 'v') { const e = make(ch, rngFrom(rnd() * 4294967296), 2, 2); if (e) items[i] = e; }
