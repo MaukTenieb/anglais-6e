@@ -398,7 +398,7 @@ function vocabGens(ch) {
       return choice(`v:${w.en}`, 'Trouve la traduction.', w.en, w.fr, o, { say: w.en, word: w });
     },
     (r, lvl) => { // français -> anglais
-      const w = pw(r, pool); if (cog(w)) return hear(r, w); const o = opts(r, w.en, uniq(notSame(w, W.filter(x => x.pos === w.pos && x.g === w.g).length >= 4 ? W.filter(x => x.pos === w.pos && x.g === w.g) : W.filter(x => x.pos === w.pos)).map(x => x.en)), lvl === 1 ? 3 : 4);
+      const w = pw(r, pool); if (cog(w)) return hear(r, w); const o = opts(r, w.en, uniq(notSame(w, W.filter(x => x.pos === w.pos && x.g === w.g).length >= 4 ? W.filter(x => x.pos === w.pos && x.g === w.g) : W.filter(x => x.pos === w.pos)).map(x => x.en)), 4);
       return choice(`v:${w.en}`, 'Trouve le mot anglais.', w.fr, w.en, o, { say: w.en, word: w });
     },
     (r, lvl) => { // écoute
