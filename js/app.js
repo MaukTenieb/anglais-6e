@@ -1,0 +1,486 @@
+// Interface du jeu. Écrans en pile (skill game-ui-ux), retours en trois niveaux (skill game-feel).
+import { CHAPTERS, MASKS, MODES, FACE, VOCAB } from './data.js';
+import { make, rngFrom, GENS, TYPES, ALLWORDS } from './gen.js';
+import { matches, lev, norm } from './lang.js';
+import * as S from './store.js';
+import * as A from './audio.js';
+
+const $ = (s, el = document) => el.querySelector(s);
+const h = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'style' && typeof v === 'object') Object.assign(e.style, v); else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c));
+  return e;
+};
+let st = S.load();
+let IMG = {};
+const rnd = rngFrom(Date.now() & 0xffffffff);
+const CH = Object.fromEntries(CHAPTERS.map(c => [c.id, c]));
+const PALIERS = 5;
+
+// ---------- Mask ----------
+function mask(id, face = 'idle', cls = '') {
+  const m = MASKS[id];
+  const el = h('div', { class: 'mask ' + cls, role: 'img', 'aria-label': m.n, style: { '--mc': m.c, backgroundImage: `url(img/masks/${id}.webp)` } });
+  setFace(el, face); return el;
+}
+function setFace(el, face) { const f = typeof face === 'number' ? face : FACE[face] ?? 0; el.style.backgroundPosition = `${f * 100 / 7}% 0`; el.dataset.face = f; }
+
+// ---------- pile d'écrans ----------
+const stack = [];
+const root = () => $('#app');
+function show(screen) { const mu = screen.music === undefined ? 'musique/sun.mp3' : screen.music; if (mu) A.playMusic(mu); else A.stopMusic(); root().replaceChildren(screen.el); screen.el.querySelector('[autofocus],button,input')?.focus({ preventScroll: true }); fitAll(screen.el); }
+function push(screen) { stack.push(screen); show(screen); }
+function pop() { A.stopVoice(); const s = stack.pop(); s?.leave?.(); const top = stack[stack.length - 1]; if (top) { if (top.refresh) top.refresh(); else show(top); } }
+function replace(screen) { A.stopVoice(); const s = stack.pop(); s?.leave?.(); push(screen); }
+function home() { A.stopVoice(); while (stack.length > 1) { const s = stack.pop(); s.leave?.(); } stack[0].refresh(); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && stack.length > 1 && !document.querySelector('dialog[open]')) pop(); });
+
+// Texte trop long pour sa case : défilement sur place, façon téléprompteur
+function fitAll(el) {
+  requestAnimationFrame(() => el.querySelectorAll('.tp').forEach(t => {
+    const inner = t.firstElementChild; if (!inner) return;
+    const over = inner.scrollWidth - t.clientWidth;
+    t.classList.toggle('roll', over > 2); t.style.setProperty('--roll', `-${over + 8}px`); t.style.setProperty('--dur', `${Math.max(4, over / 18)}s`);
+  }));
+}
+const tp = (txt, cls = '') => h('span', { class: 'tp ' + cls }, h('span', {}, txt));
+
+// ---------- retours (game-feel) ----------
+let trauma = 0, shakeEl = null;
+function shake(el, amount) { if (!st.settings.motion) return; shakeEl = el; trauma = Math.min(1, trauma + amount); }
+let last = performance.now(), t0 = 0;
+(function loop(now) {
+  const dt = (now - last) / 1000; last = now;
+  if (trauma > 0 && shakeEl) {
+    trauma = Math.max(0, trauma - 1.6 * dt); t0 += dt * 30;
+    const s = trauma * trauma; shakeEl.style.transform = s ? `translate(${10 * s * Math.sin(t0 * 1.7)}px,${7 * s * Math.sin(t0 * 2.3)}px) rotate(${1.5 * s * Math.sin(t0 * 1.1)}deg)` : '';
+  }
+  requestAnimationFrame(loop);
+})(last);
+function burst(el, n, color) {
+  if (!st.settings.motion) return;
+  const r = el.getBoundingClientRect();
+  for (let i = 0; i < n; i++) {
+    const p = h('i', { class: 'spark', style: { left: r.left + r.width / 2 + 'px', top: r.top + r.height / 2 + 'px', background: color } });
+    const a = Math.random() * Math.PI * 2, d = 40 + Math.random() * 90;
+    p.style.setProperty('--dx', Math.cos(a) * d + 'px'); p.style.setProperty('--dy', Math.sin(a) * d + 'px');
+    document.body.append(p); setTimeout(() => p.remove(), 700);
+  }
+}
+function pop1(el, txt, cls = '') { const r = el.getBoundingClientRect(); const p = h('b', { class: 'popnum ' + cls, style: { left: r.left + r.width / 2 + 'px', top: r.top + 'px' } }, txt); document.body.append(p); setTimeout(() => p.remove(), 900); }
+// Trois niveaux : petit (bonne réponse), moyen (combo, coup en duel), grand (victoire, palier)
+function feedback(tier, el, color = '#ffd54f') {
+  if (tier === 'small') { A.sfx('ok'); burst(el, 6, color); }
+  if (tier === 'medium') { A.sfx('combo'); burst(el, 14, color); shake(el, .35); }
+  if (tier === 'large') { A.sfx('win'); burst(el, 34, color); shake(el, .8); }
+  if (tier === 'bad') { A.sfx('bad'); shake(el, .3); }
+}
+
+// ---------- barre du bas ----------
+const NAV = [['carte', '🗺️', 'Carte'], ['revisions', '🔁', 'Révisions'], ['defi', '🎯', 'Défi'], ['collection', '🃏', 'Collection'], ['progres', '📈', 'Progrès'], ['reglages', '⚙️', 'Réglages']];
+function navBar(active) {
+  return h('nav', { class: 'nav' }, NAV.map(([k, ic, t]) => h('button', { class: k === active ? 'on' : '', 'aria-label': t, title: t, onclick: () => { A.sfx('tap'); go(k); } }, h('span', { class: 'ic' }, ic), h('small', {}, t))));
+}
+function go(k) {
+  if (k === 'carte') return home();
+  const map = { revisions: Revisions, defi: Defi, collection: Collection, progres: Progres, reglages: Reglages };
+  while (stack.length > 1) { const s = stack.pop(); s.leave?.(); }
+  push(map[k]());
+}
+function topBar(back = true, title = '') {
+  const due = S.dueKeys(st).length;
+  return h('header', { class: 'top' },
+    back ? h('button', { class: 'ghost back', 'aria-label': 'Retour', onclick: () => { A.sfx('tap'); pop(); } }, '←') : title ? h('span') : h('span', { class: 'logo' }, 'ANGLAIS 6e'),
+    title ? h('h1', {}, tp(title)) : h('span', {}),
+    h('div', { class: 'stats' }, h('span', { title: 'Série de jours' }, '🔥 ', st.streak.n), h('span', { title: 'XP' }, '⭐ ', st.xp), h('span', { title: 'Cartes à réviser' }, '🔁 ', due)));
+}
+
+// ---------- CARTE ----------
+function palier(id) { return (st.chapters[id] && st.chapters[id].p) || 0; }
+function Carte() {
+  const el = h('main', { class: 'screen carte' });
+  const draw = () => {
+    const tiles = CHAPTERS.map((c, i) => {
+      const p = palier(c.id);
+      return h('button', { class: 'tile' + (p >= PALIERS ? ' gold' : ''), style: { '--mc': MASKS[c.mask].c }, onclick: () => { A.unlock(); A.sfx('tap'); push(Chapitre(c.id)); } },
+        h('span', { class: 'no' }, String(i + 1).padStart(2, '0')),
+        mask(c.mask, p >= PALIERS ? 'win' : 'idle', 'sm'),
+        h('span', { class: 'tt' }, tp(c.t)),
+        h('span', { class: 'pal' }, Array.from({ length: PALIERS }, (_, k) => h('i', { class: k < p ? 'on' : '' }))));
+    });
+    el.replaceChildren(topBar(false), h('section', { class: 'grid' }, tiles), navBar('carte'));
+    fitAll(el);
+  };
+  draw();
+  const self = { el, refresh() { draw(); show(self); } };
+  return self;
+}
+
+// ---------- CHAPITRE ----------
+function Chapitre(id) {
+  const c = CH[id], m = MASKS[c.mask], p = palier(id);
+  const mk = mask(c.mask, 'look', 'xl');
+  const isVoc = c.kind === 'v';
+  const act = (ic, t, fn, dis = false) => h('button', { class: 'act', disabled: dis, onclick: () => { A.sfx('tap'); fn(); } }, h('span', { class: 'ic' }, ic), h('span', {}, t));
+  const el = h('main', { class: 'screen chap', style: { '--mc': m.c } },
+    topBar(true, c.t),
+    h('section', { class: 'hero' }, mk, h('div', { class: 'who' }, h('b', {}, m.n), h('small', {}, `N° ${String(m.no).padStart(2, '0')}`)),
+      h('div', { class: 'pal big' }, Array.from({ length: PALIERS }, (_, k) => h('i', { class: k < p ? 'on' : '' })))),
+    h('section', { class: 'acts' },
+      act('🎧', 'Écoute', () => push(Ecoute(id))),
+      act('▶️', 'Séance', () => push(Jeu({ ch: id, mode: 'seance' }))),
+      act('⏱️', 'Chrono', () => push(Jeu({ ch: id, mode: 'chrono' }))),
+      act('⚔️', p >= 3 ? 'Duel' : 'Duel (palier 3)', () => push(Jeu({ ch: id, mode: 'duel' })), p < 3),
+      isVoc ? act('🃏', 'Memory', () => push(Memory(id))) : null),
+    navBar(''));
+  return { el, enter() { }, refresh() { replace(Chapitre(id)); } };
+}
+
+// ---------- ÉCOUTE (Assimil) ----------
+function Ecoute(id) {
+  const c = CH[id], m = MASKS[c.mask];
+  const mk = mask(c.mask, 'idle', 'md');
+  const speak = async (t, fr) => { setFace(mk, 'side'); await A.say(t, { fr }); setFace(mk, 'idle'); };
+  const blocks = [];
+  if (c.rules) for (const [t, txt] of c.rules) blocks.push(h('article', { class: 'rule' }, h('h3', {}, t), h('p', {}, txt), h('button', { class: 'ghost', 'aria-label': 'Écouter la règle', onclick: () => speak(txt, true) }, '🔊')));
+  const ex = c.ex ? c.ex : ALLWORDS.filter(w => w.ch === id && w.pos !== 'x').map(w => [w.en, w.fr, w]);
+  const exList = h('ul', { class: 'ex' }, ex.map(([en, fr, w]) => h('li', {},
+    w && IMG[w.en] ? h('img', { src: 'img/voc/' + IMG[w.en].f, alt: '', loading: 'lazy' }) : null,
+    h('button', { class: 'say', onclick: () => speak(en) }, '🔊 ', h('b', {}, en)), h('small', {}, fr))));
+  const groups = c.kind === 'v' ? h('p', { class: 'hint' }, Object.values(VOCAB[id].groups).map(g => g[0]).join(' · ')) : null;
+  const el = h('main', { class: 'screen ecoute', style: { '--mc': m.c } }, topBar(true, 'Écoute'),
+    h('section', { class: 'hero row' }, mk, h('p', { class: 'bubble' }, c.kind === 'v' ? 'Écoute chaque mot, puis répète-le à voix haute.' : 'Écoute la règle, puis répète chaque exemple à voix haute.')),
+    groups, ...blocks, exList,
+    h('button', { class: 'cta', onclick: () => replace(Jeu({ ch: id, mode: 'seance' })) }, '▶️ Séance'));
+  return { el };
+}
+
+// ---------- JEU : séance, chrono, duel, révisions, défi ----------
+function pickItems(opt) {
+  const { ch, mode, n } = opt;
+  const items = [];
+  if (mode === 'revisions') {
+    const keys = S.dueKeys(st).slice(0, n);
+    for (const k of keys) { const it = forKey(k); if (it) items.push(it); }
+    return items;
+  }
+  const lvl = S.level(st, ch);
+  const due = S.dueKeys(st, new Date(), k => keyChapter(k) === ch).slice(0, Math.floor(n * .3));
+  for (const k of due) { const it = forKey(k); if (it) items.push(it); }
+  let guard = 0;
+  while (items.length < n && guard++ < 400) {
+    const it = make(ch, rngFrom(rnd() * 4294967296), mode === 'chrono' ? Math.min(lvl, 2) : lvl);
+    if (!it) continue;
+    if (opt.type && (opt.type === 'listen' ? !it.listen : it.ty !== opt.type || it.listen)) continue;
+    if (mode === 'chrono' && !(it.ty === 'choice')) continue;
+    if (items.some(x => x.q === it.q && x.ty === it.ty && (x.q || x.toks))) continue;
+    items.push(it);
+  }
+  return rnd.shuffle(items);
+}
+function keyChapter(k) {
+  if (k.startsWith('v:')) { const w = ALLWORDS.find(x => x.en === k.slice(2)); return w ? w.ch : null; }
+  if (/^v[a-z]:/.test(k)) return k.split(':')[1].split('.')[0];
+  if (k.startsWith('n.')) return 'n1';
+  return k.split('.')[0];
+}
+function forKey(k) {
+  const ch = keyChapter(k); if (!ch || !GENS[ch]) return null;
+  const word = k.startsWith('v:') ? k.slice(2) : null;
+  for (let t = 0; t < 80; t++) {
+    const r = rngFrom(rnd() * 4294967296); if (word) r.prefer = word;
+    const it = make(ch, r, S.level(st, ch));
+    if (it && (it.key === k || (it.keys && it.keys.includes(k)))) return it;
+  }
+  return null;
+}
+
+function Jeu(opt) {
+  const mode = opt.mode, ch = opt.ch;
+  const guideId = mode === 'duel' ? MODES.duel.mask : mode === 'chrono' ? MODES.chrono.mask : mode === 'revisions' ? MODES.review.mask : CH[ch].mask;
+  const n = mode === 'chrono' ? 40 : mode === 'duel' ? 14 : 10;
+  const items = pickItems({ ...opt, n });
+  const m = MASKS[guideId];
+  const mk = mask(guideId, 'look', 'md');
+  let errRun = 0, i = 0, okN = 0, combo = 0, best = 0, xp = 0, hp = 3, boss = 8, timer = 60, tInt = null, done = false;
+  const bar = h('div', { class: 'progress' }, h('i'));
+  const comboEl = h('span', { class: 'combo' });
+  const bubble = h('p', { class: 'bubble' });
+  const area = h('section', { class: 'area' });
+  const foot = h('footer', { class: 'foot' });
+  const hud = h('div', { class: 'hud' });
+  const el = h('main', { class: 'screen jeu mode-' + mode, style: { '--mc': m.c } },
+    h('header', { class: 'top' }, h('button', { class: 'ghost back', 'aria-label': 'Quitter', onclick: () => { A.sfx('tap'); pop(); } }, '✕'), bar, comboEl),
+    h('section', { class: 'stage' }, h('div', { class: 'guide' }, mk, bubble), hud), area, foot);
+  if (!items.length) { area.append(h('p', { class: 'empty' }, mode === 'revisions' ? 'Rien à réviser pour l\'instant. Joue une séance, et les cartes reviendront ici au bon moment.' : 'Aucun exercice de ce type pour ce chapitre.')); return { el }; }
+
+  const drawHud = () => {
+    if (mode === 'duel') hud.replaceChildren(h('div', { class: 'hp you' }, '❤️'.repeat(hp) + '🖤'.repeat(3 - hp)), h('div', { class: 'hp boss' }, h('i', { style: { width: (boss / 8 * 100) + '%' } }), h('small', {}, MASKS.grand_colonel.n)));
+    else if (mode === 'chrono') hud.replaceChildren(h('div', { class: 'clock' + (timer <= 10 ? ' hot' : '') }, '⏱ ', timer, ' s'), h('div', { class: 'score' }, '✔ ', okN));
+    else hud.replaceChildren();
+  };
+  const setBar = () => { bar.firstChild.style.width = (mode === 'chrono' ? (60 - timer) / 60 * 100 : i / items.length * 100) + '%'; };
+  const setCombo = () => { comboEl.textContent = combo >= 2 ? `×${combo}` : ''; comboEl.classList.toggle('hot', combo >= 5); };
+  if (mode === 'chrono') tInt = setInterval(() => { timer--; if (timer <= 5 && timer > 0) A.sfx('tick'); drawHud(); setBar(); if (timer <= 0) finish(); }, 1000);
+
+  function render() {
+    if (done) return;
+    if (i >= items.length) return finish();
+    // Filet anti-frustration : après deux erreurs de suite, un exercice plus simple du même chapitre
+    if (errRun >= 2 && items[i].ch && mode !== 'revisions') { const lv = Math.max(1, (items[i].lvl || 2) - 1); for (let t = 0; t < 10; t++) { const e = make(items[i].ch, rngFrom(rnd() * 4294967296), lv); if (e && e.ty === 'choice') { items[i] = e; break; } } }
+    const it = items[i]; setBar(); setFace(mk, errRun >= 2 ? 'think' : 'look');
+    if (errRun >= 2) bubble.textContent = 'On respire. Celle-ci est plus simple.';
+    if (errRun < 2) bubble.textContent = it.ins; else setTimeout(() => { bubble.textContent = it.ins; }, 1600);
+    area.replaceChildren(); foot.replaceChildren();
+    let word = it.word || (it.key && it.key.startsWith('v:') && ALLWORDS.find(w => w.en === it.key.slice(2)));
+    if (!word && it.q) { const hit = (it.q.toLowerCase().match(/[a-z]+/g) || []).map(t => IMG[t] ? t : IMG[t.replace(/s$/, '')] ? t.replace(/s$/, '') : null).find(Boolean); if (hit) word = { en: hit }; }
+    const pic = word && IMG[word.en] && !(it.ty === 'choice' && it.q === word.en && !it.listen) ? h('img', { class: 'pic', src: 'img/voc/' + IMG[word.en].f, alt: '' }) : null;
+    if (it.listen) area.append(h('button', { class: 'bigsay', 'aria-label': 'Réécouter', onclick: () => A.say(it.say) }, '🔊'));
+    else if (it.q) area.append(h('div', { class: 'q' }, pic, h('p', {}, fmtQ(it.q)), it.say && it.ty === 'choice' && it.key.startsWith('v:') && it.q === word?.en ? h('button', { class: 'ghost', onclick: () => A.say(it.say) }, '🔊') : null));
+    if (it.listen) setTimeout(() => A.say(it.say), 250);
+    if (it.ty === 'choice') renderChoice(it);
+    else if (it.ty === 'type') renderType(it);
+    else if (it.ty === 'order') renderOrder(it);
+    else if (it.ty === 'pairs') renderPairs(it);
+    fitAll(el);
+  }
+  const fmtQ = q => { const parts = q.split('___'); return parts.flatMap((p, k) => k ? [h('span', { class: 'blank' }, '____'), p] : [p]); };
+
+  function renderChoice(it) {
+    const box = h('div', { class: 'choices' + (it.opts.length > 4 ? ' many' : '') });
+    it.opts.forEach((o, k) => box.append(h('button', { class: 'opt', 'data-k': k + 1, onclick: e => answer(it, o, e.currentTarget) }, tp(o))));
+    area.append(box);
+  }
+  function renderType(it) {
+    const inp = h('input', { class: 'inp', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Ta réponse', enterkeyhint: 'done' });
+    const go = h('button', { class: 'cta', onclick: () => inp.value.trim() && answer(it, inp.value, go) }, 'Valider');
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && inp.value.trim()) answer(it, inp.value, go); });
+    area.append(inp); foot.append(go); setTimeout(() => inp.focus(), 60);
+  }
+  function renderOrder(it) {
+    const sel = [], line = h('div', { class: 'line' + (it.letters ? ' letters' : '') }), bank = h('div', { class: 'bank' + (it.letters ? ' letters' : '') });
+    const lab = t => t === '␣' ? '␣' : t;
+    const redraw = () => { line.replaceChildren(...sel.map((s, k) => h('button', { class: 'tok', onclick: () => { A.sfx('tap'); s.b.disabled = false; sel.splice(k, 1); redraw(); } }, lab(s.t)))); go.disabled = sel.length !== it.toks.length; };
+    it.toks.forEach(t => { const b = h('button', { class: 'tok', onclick: () => { A.sfx('tap'); b.disabled = true; sel.push({ t, b }); redraw(); } }, lab(t)); bank.append(b); });
+    const go = h('button', { class: 'cta', disabled: true, onclick: () => answer(it, sel.map(s => s.t).join(' '), go) }, 'Valider');
+    area.append(line, bank); foot.append(go);
+  }
+  function renderPairs(it) {
+    const L = rnd.shuffle(it.pairs.map(p => p[0])), R = rnd.shuffle(it.pairs.map(p => p[1]));
+    let sel = null, left = it.pairs.length, errs = 0;
+    const colL = h('div', { class: 'col' }), colR = h('div', { class: 'col' });
+    const tryMatch = (en, fr, bE, bF) => {
+      if (it.pairs.some(p => p[0] === en && p[1] === fr)) {
+        A.sfx('ok'); bE.disabled = bF.disabled = true; bE.classList.add('good'); bF.classList.add('good'); burst(bF, 5, m.c); A.say(en);
+        if (--left === 0) { const ok = errs === 0; it.keys.forEach((k, j) => S.review(st, k, ok || j % 2 === 0)); okN += ok ? 1 : 0; settle(it, ok, null, true); }
+      } else { errs++; A.sfx('bad'); [bE, bF].forEach(b => { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 400); }); combo = 0; setCombo(); setFace(mk, 'doubt'); }
+    };
+    const pick = (side, val, b) => {
+      A.sfx('tap');
+      if (sel && sel.side !== side) { const [en, fr, bE, bF] = side === 'R' ? [sel.val, val, sel.b, b] : [val, sel.val, b, sel.b]; sel.b.classList.remove('sel'); sel = null; tryMatch(en, fr, bE, bF); }
+      else { if (sel) sel.b.classList.remove('sel'); sel = { side, val, b }; b.classList.add('sel'); if (side === 'L') A.say(val); }
+    };
+    L.forEach(v => { const b = h('button', { class: 'opt', onclick: () => pick('L', v, b) }, tp(v)); colL.append(b); });
+    R.forEach(v => { const b = h('button', { class: 'opt', onclick: () => pick('R', v, b) }, tp(v)); colR.append(b); });
+    area.append(h('div', { class: 'pairs' }, colL, colR));
+  }
+
+  function answer(it, given, btn) {
+    if (area.dataset.locked) return; area.dataset.locked = 1;
+    const ok = it.ty === 'choice' ? given === it.ans[0] : matches(given, it.ans);
+    const near = !ok && it.ty === 'type' && it.ans.some(a => lev(given, a) === 1 && norm(a).length > 4);
+    if (it.ty === 'choice') area.querySelectorAll('.opt').forEach(b => { b.disabled = true; const t = b.textContent; if (t === it.ans[0]) b.classList.add('good'); else if (b === btn) b.classList.add('wrong'); });
+    S.review(st, it.key, ok, false);
+    settle(it, ok, btn, false, near, given);
+  }
+  function settle(it, ok, btn, pairs = false, near = false, given = '') {
+    S.record(st, it.ch || ch, ok); errRun = ok ? 0 : errRun + 1;
+    if (ok) {
+      combo++; best = Math.max(best, combo); if (!pairs) okN++;
+      const gain = 10 + Math.min(combo, 10) * (mode === 'chrono' ? 2 : 1); xp += gain;
+      setFace(mk, combo >= 5 ? 'win' : 'win');
+      const tier = combo > 0 && combo % 5 === 0 ? 'medium' : 'small';
+      feedback(tier, btn || area, m.c); pop1(btn || area, '+' + gain);
+      if (mode === 'duel') { boss--; A.sfx('hit'); shake(el, .5); }
+    } else {
+      combo = 0; setFace(mk, mode === 'duel' ? 'angry' : 'fail'); feedback('bad', area);
+      if (mode === 'duel') hp--;
+    }
+    setCombo(); drawHud();
+    if (mode === 'chrono') { setTimeout(() => { delete area.dataset.locked; i++; render(); }, ok ? 280 : 900); if (!ok) showSol(it, false, near, given, true); return; }
+    showSol(it, ok, near, given);
+  }
+  function showSol(it, ok, near, given, quick) {
+    const sol = it.ty === 'pairs' ? null : (it.ty === 'order' && it.letters ? it.ans[0].replace(/ /g, '').replace(/␣/g, ' ') : it.ans[0]);
+    const say = ok && it.ty === 'type' && it.ans.length > 1 ? given : (it.say || (it.ty !== 'pairs' && /[a-z]/i.test(sol || '') ? sol : null));
+    if (say) A.say(say);
+    if (quick) return;
+    const cont = h('button', { class: 'cta ' + (ok ? 'ok' : 'ko'), autofocus: true, onclick: () => { delete area.dataset.locked; i++; if (mode === 'duel' && (hp <= 0 || boss <= 0)) return finish(); render(); } }, 'Continuer');
+    const panel = h('div', { class: 'sol ' + (ok ? 'ok' : 'ko') },
+      h('b', {}, ok ? pickPraise() : near ? 'Presque ! Une lettre à corriger.' : 'Réponse attendue :'),
+      !ok && sol ? h('p', { class: 'ans' }, sol, say ? h('button', { class: 'ghost', onclick: () => A.say(say) }, '🔊') : null) : null,
+      !ok && it.why ? h('p', { class: 'why' }, it.why) : null,
+      ok && it.ty === 'type' && it.ans.length > 1 && norm(given) !== norm(it.ans[0]) ? h('p', { class: 'why' }, 'Autre réponse juste : ' + it.ans[0]) : null);
+    foot.replaceChildren(panel, cont); cont.focus();
+    const onKey = e => { if (e.key === 'Enter') { document.removeEventListener('keydown', onKey); cont.click(); } };
+    setTimeout(() => document.addEventListener('keydown', onKey), 150);
+  }
+  const PRAISE = ['Juste !', 'Bien vu !', 'Exact !', 'Parfait !', 'Bravo !', 'Yes!', 'Spot on!', 'Nice one!'];
+  const pickPraise = () => combo >= 5 ? `Combo ×${combo} !` : rnd.pick(PRAISE);
+
+  function finish() {
+    if (done) return; done = true; clearInterval(tInt); A.stopVoice();
+    const total = mode === 'chrono' ? Math.max(i, 1) : items.length;
+    const rate = okN / Math.max(1, mode === 'chrono' ? i || 1 : total);
+    const won = mode === 'duel' ? boss <= 0 || (hp > 0 && rate >= .8) : rate >= .8;
+    let gainP = false;
+    if (ch && mode !== 'chrono' && won) {
+      const c = st.chapters[ch] || (st.chapters[ch] = { p: 0, s: 0 });
+      if ((mode === 'duel' && c.p >= 3 && c.p < PALIERS) || (mode !== 'duel' && c.p < 3) || (mode !== 'duel' && c.p === 3 && rate >= .9)) { c.p = Math.min(PALIERS, c.p + (mode === 'duel' ? (c.p === 4 ? 1 : 1) : 1)); gainP = true; }
+      if (c.p >= PALIERS && !st.masks[CH[ch].mask]) st.masks[CH[ch].mask] = new Date().toISOString();
+    }
+    if (ch) { const c = st.chapters[ch] || (st.chapters[ch] = { p: 0, s: 0 }); c.s++; if (mode === 'chrono') c.chrono = Math.max(c.chrono || 0, okN); }
+    st.xp += xp; S.touchStreak(st); st.log.push({ d: new Date().toISOString().slice(0, 10), ch, mode, ok: okN, n: total }); if (st.log.length > 400) st.log.shift();
+    S.save(st);
+    const unlocked = ch && palier(ch) >= PALIERS && gainP;
+    replace(Resultat({ mode, ch, okN, total, xp, best, won, gainP, unlocked, guideId }));
+  }
+  drawHud(); render();
+  return { el, music: mode === 'chrono' || mode === 'duel' ? 'musique/mlr.mp3' : null, leave() { clearInterval(tInt); done = true; S.save(st); } };
+}
+
+// ---------- RÉSULTAT ----------
+function Resultat(r) {
+  const m = MASKS[r.guideId];
+  const mk = mask(r.guideId, r.won ? 'win' : 'fail', 'xl');
+  const title = r.mode === 'duel' ? (r.won ? 'Duel gagné !' : 'Duel perdu') : r.mode === 'chrono' ? `${r.okN} bonnes réponses en 60 s` : `${r.okN} / ${r.total}`;
+  const el = h('main', { class: 'screen resultat', style: { '--mc': m.c } },
+    h('section', { class: 'hero' }, mk, h('h2', {}, title)),
+    h('ul', { class: 'gains' }, h('li', {}, '⭐ +', r.xp, ' XP'), h('li', {}, '🔥 série : ', st.streak.n), r.best >= 3 ? h('li', {}, '⚡ combo max ×', r.best) : null,
+      r.gainP ? h('li', { class: 'big' }, '🏅 palier ', palier(r.ch), ' / ', PALIERS) : null,
+      r.unlocked ? h('li', { class: 'big' }, '🃏 carte gagnée : ', MASKS[CH[r.ch].mask].n) : null,
+      !r.won && r.mode !== 'chrono' && r.mode !== 'revisions' ? h('li', {}, '80 % de réussite valident le palier.') : null),
+    h('div', { class: 'acts' },
+      h('button', { class: 'cta', autofocus: true, onclick: () => replace(Jeu({ ch: r.ch, mode: r.mode === 'duel' && r.won ? 'seance' : r.mode })) }, '↻ Rejouer'),
+      h('button', { class: 'cta ghost2', onclick: () => home() }, '🗺️ Carte')));
+  setTimeout(() => { if (r.won) feedback(r.gainP || r.mode === 'duel' ? 'large' : 'medium', mk, m.c); else A.sfx('lose'); }, 200);
+  return { el };
+}
+
+// ---------- MEMORY ----------
+function Memory(id) {
+  const words = rnd.sample(ALLWORDS.filter(w => w.ch === id && w.pos !== 'x' && !w.en.includes(' ') || (w.ch === id && IMG[w.en])), 6);
+  const cards = rnd.shuffle(words.flatMap(w => [{ k: w.en, t: w.en, w, en: 1 }, { k: w.en, t: w.fr, w }]));
+  let open = [], found = 0, moves = 0, t0 = Date.now();
+  const m = MASKS[CH[id].mask], mk = mask(CH[id].mask, 'look', 'md');
+  const grid = h('section', { class: 'memory' });
+  const info = h('p', { class: 'bubble' }, 'Retourne deux cartes : un mot anglais et sa traduction.');
+  cards.forEach(c => {
+    const b = h('button', { class: 'mcard', 'aria-label': 'Carte cachée' }, h('span', { class: 'back' }, '?'), h('span', { class: 'front' }, c.en && IMG[c.k] ? h('img', { src: 'img/voc/' + IMG[c.k].f, alt: '' }) : null, tp(c.t)));
+    b.onclick = () => {
+      if (b.classList.contains('up') || open.length === 2) return;
+      A.sfx('flip'); b.classList.add('up'); b.setAttribute('aria-label', c.t); open.push([c, b]); if (c.en) A.say(c.t); fitAll(b);
+      if (open.length === 2) {
+        moves++;
+        const [[c1, b1], [c2, b2]] = open;
+        if (c1.k === c2.k && c1.en !== c2.en) { setTimeout(() => { b1.classList.add('done'); b2.classList.add('done'); feedback('small', b2, m.c); setFace(mk, 'win'); S.review(st, 'v:' + c1.k, true); open = []; if (++found === words.length) end(); }, 350); }
+        else setTimeout(() => { b1.classList.remove('up'); b2.classList.remove('up'); setFace(mk, 'doubt'); open = []; }, 900);
+      }
+    };
+    grid.append(b);
+  });
+  function end() { const s = Math.round((Date.now() - t0) / 1000); const xp = Math.max(10, 80 - (moves - words.length) * 5); st.xp += xp; S.touchStreak(st); S.save(st); info.textContent = `Gagné en ${moves} coups et ${s} s : +${xp} XP.`; feedback('large', grid, m.c); }
+  const el = h('main', { class: 'screen mem', style: { '--mc': m.c } }, topBar(true, 'Memory'), h('section', { class: 'hero row' }, mk, info), grid,
+    h('button', { class: 'cta', onclick: () => replace(Memory(id)) }, '↻ Nouvelle partie'));
+  return { el };
+}
+
+// ---------- RÉVISIONS ----------
+function Revisions() {
+  const due = S.dueKeys(st);
+  const m = MASKS[MODES.review.mask];
+  const byCh = {}; due.forEach(k => { const c = keyChapter(k); if (c) byCh[c] = (byCh[c] || 0) + 1; });
+  const el = h('main', { class: 'screen rev', style: { '--mc': m.c } }, topBar(false, 'Révisions'),
+    h('section', { class: 'hero row' }, mask(MODES.review.mask, due.length ? 'look' : 'win', 'md'), h('p', { class: 'bubble' }, due.length ? `${due.length} cartes à revoir aujourd'hui. Chacune revient juste avant l'oubli.` : 'Tout est à jour. Reviens demain, ou joue une séance.')),
+    h('ul', { class: 'list' }, Object.entries(byCh).map(([c, n]) => h('li', {}, mask(CH[c].mask, 'idle', 'xs'), tp(CH[c].t), h('b', {}, n)))),
+    due.length ? h('button', { class: 'cta', onclick: () => push(Jeu({ mode: 'revisions' })) }, `▶️ Réviser ${Math.min(10, due.length)} cartes`) : null,
+    navBar('revisions'));
+  return { el, refresh() { replace(Revisions()); } };
+}
+
+// ---------- DÉFI ----------
+function Defi() {
+  let chSel = CHAPTERS[0].id, tySel = 'choice';
+  const chs = h('div', { class: 'chips' }), tys = h('div', { class: 'chips' });
+  const draw = () => {
+    chs.replaceChildren(...CHAPTERS.map(c => h('button', { class: 'chip' + (c.id === chSel ? ' on' : ''), style: { '--mc': MASKS[c.mask].c }, onclick: () => { chSel = c.id; A.sfx('tap'); draw(); } }, mask(c.mask, 'idle', 'xs'), tp(c.t))));
+    tys.replaceChildren(...Object.entries(TYPES).map(([k, t]) => h('button', { class: 'chip' + (k === tySel ? ' on' : ''), onclick: () => { tySel = k; A.sfx('tap'); draw(); } }, { choice: '☑️ ', type: '⌨️ ', order: '🧩 ', pairs: '🔗 ', listen: '🎧 ' }[k], t)));
+    fitAll(el);
+  };
+  const el = h('main', { class: 'screen defi' }, topBar(false, 'Défi'),
+    h('h3', {}, 'Chapitre'), chs, h('h3', {}, 'Exercice'), tys,
+    h('button', { class: 'cta', onclick: () => push(Jeu({ ch: chSel, mode: 'defi', type: tySel })) }, '▶️ Lancer'), navBar('defi'));
+  draw();
+  return { el };
+}
+
+// ---------- COLLECTION ----------
+function Collection() {
+  const ids = Object.keys(MASKS).sort((a, b) => MASKS[a].no - MASKS[b].no);
+  const owned = id => !!st.masks[id] || (id === MODES.review.mask && S.known(st) >= 50) || (id === MODES.chrono.mask && Object.values(st.chapters).some(c => (c.chrono || 0) >= 20)) || (id === MODES.duel.mask && Object.values(st.chapters).some(c => c.p >= PALIERS));
+  const how = id => { const c = CHAPTERS.find(x => x.mask === id); if (c) return `Palier 5 de « ${c.t} »`; if (id === MODES.review.mask) return '50 mots acquis'; if (id === MODES.chrono.mask) return '20 bonnes réponses en un chrono'; return 'Un chapitre au palier 5'; };
+  const el = h('main', { class: 'screen coll' }, topBar(false, 'Collection'),
+    h('section', { class: 'cards' }, ids.map(id => { const o = owned(id), m = MASKS[id];
+      return h(o ? 'a' : 'div', { class: 'ccard' + (o ? '' : ' locked'), style: { '--mc': m.c }, href: o ? `https://mauktenieb.github.io/insertkoin/fauna-${id}.html` : null, target: '_blank', rel: 'noopener' },
+        h('span', { class: 'no' }, 'N° ' + String(m.no).padStart(2, '0')), mask(id, o ? 'win' : 'idle', 'md'), h('b', {}, tp(m.n)), h('small', {}, o ? 'Fiche du Mask ↗' : how(id))); })),
+    navBar('collection'));
+  return { el };
+}
+
+// ---------- PROGRÈS ----------
+function Progres() {
+  const days = {}; st.log.forEach(l => { const d = days[l.d] || (days[l.d] = { ok: 0, n: 0 }); d.ok += l.ok; d.n += l.n; });
+  const last7 = Array.from({ length: 7 }, (_, k) => { const d = new Date(Date.now() - (6 - k) * 864e5).toISOString().slice(0, 10); return [d, days[d]]; });
+  const maxN = Math.max(10, ...last7.map(([, v]) => v ? v.n : 0));
+  const el = h('main', { class: 'screen prog' }, topBar(false, 'Progrès'),
+    h('section', { class: 'kpi' }, [['⭐', st.xp, 'XP'], ['🔥', st.streak.n, 'jours de suite'], ['🧠', S.known(st), 'cartes acquises'], ['🃏', Object.keys(st.masks).length, 'Masks gagnés']].map(([i, v, t]) => h('div', {}, h('span', { class: 'ic' }, i), h('b', {}, v), h('small', {}, t)))),
+    h('h3', {}, '7 derniers jours'),
+    h('div', { class: 'bars' }, last7.map(([d, v]) => h('div', { class: 'b', title: v ? `${v.ok} / ${v.n}` : '0' }, h('i', { style: { height: (v ? v.n / maxN * 100 : 0) + '%' } }, h('i', { style: { height: (v ? v.ok / Math.max(1, v.n) * 100 : 0) + '%' } })), h('small', {}, ['D', 'L', 'M', 'M', 'J', 'V', 'S'][new Date(d).getDay()])))),
+    h('h3', {}, 'Paliers'),
+    h('ul', { class: 'list' }, CHAPTERS.map(c => h('li', {}, mask(c.mask, 'idle', 'xs'), tp(c.t), h('span', { class: 'pal' }, Array.from({ length: PALIERS }, (_, k) => h('i', { class: k < palier(c.id) ? 'on' : '' })))))),
+    navBar('progres'));
+  return { el };
+}
+
+// ---------- RÉGLAGES ----------
+function Reglages() {
+  const sl = (k, t) => h('label', { class: 'set' }, h('span', {}, t), h('input', { type: 'range', min: 0, max: 1, step: .05, value: st.settings[k], oninput: e => { st.settings[k] = +e.target.value; A.setVolumes(st.settings); }, onchange: () => { S.save(st); if (k === 'voice') A.say('Hello!'); else A.sfx('ok'); } }));
+  const tg = (k, t) => h('label', { class: 'set' }, h('span', {}, t), h('input', { type: 'checkbox', checked: !!st.settings[k], onchange: e => { st.settings[k] = e.target.checked ? 1 : 0; A.setVolumes(st.settings); S.save(st); } }));
+  const code = h('textarea', { class: 'code', rows: 3, 'aria-label': 'Code de sauvegarde' });
+  const el = h('main', { class: 'screen regl' }, topBar(false, 'Réglages'),
+    sl('voice', '🗣️ Voix'), sl('sfx', '🔔 Effets'), sl('music', '🎵 Musique'), tg('motion', '💥 Secousses et étincelles'), tg('webvoice', '🔈 Voix du navigateur pour les phrases sans enregistrement'),
+    h('h3', {}, 'Sauvegarde'),
+    h('p', { class: 'hint' }, 'La progression reste sur cet appareil. Pour la passer sur un autre, copie le code puis colle-le là-bas.'),
+    code,
+    h('div', { class: 'acts' }, h('button', { class: 'cta ghost2', onclick: () => { code.value = S.exportCode(st); code.select(); } }, '📤 Code'),
+      h('button', { class: 'cta ghost2', onclick: () => { try { st = S.importCode(code.value); S.save(st); A.setVolumes(st.settings); code.value = '✔ Progression chargée.'; } catch { code.value = 'Code illisible.'; } } }, '📥 Charger')),
+    h('p', { class: 'credits' }, 'Masks : Korhogo Fauna, Mauk Tenieb. Voix : Kokoro 82M (Apache 2.0), via Internet Archive. Images : étiquettes d\'allumettes d\'époque et collections de musées, domaine public, via Internet Archive. ', h('a', { href: 'CREDITS.md', target: '_blank' }, 'Crédits')),
+    navBar('reglages'));
+  return { el };
+}
+
+// ---------- démarrage ----------
+async function boot() {
+  A.setVolumes(st.settings);
+  await Promise.all([A.loadVoices(), fetch('img/voc/credits.json').then(r => r.json()).then(j => { IMG = j; }).catch(() => {})]);
+  document.addEventListener('pointerdown', () => { A.unlock(); const top = stack[stack.length - 1]; const mu = top && (top.music === undefined ? 'musique/sun.mp3' : top.music); if (mu) A.playMusic(mu); }, { once: true });
+  push(Carte());
+  // raccourcis clavier : 1-7 pour les options
+  document.addEventListener('keydown', e => { if (/^[1-7]$/.test(e.key) && !(e.target instanceof HTMLInputElement)) { const b = document.querySelector(`.opt[data-k="${e.key}"]:not(:disabled)`); b?.click(); } });
+  window.__a6e = { st: () => st, make, GENS };
+}
+boot();
