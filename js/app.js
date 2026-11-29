@@ -70,7 +70,7 @@ const tp = (txt, cls = '') => h('span', { class: 'tp ' + cls }, h('span', {}, tx
 let trauma = 0, shakeEl = null;
 function shake(el, amount) { if (!st.settings.motion) return; shakeEl = el; trauma = Math.min(1, trauma + amount); }
 let last = performance.now(), t0 = 0;
-setInterval(() => { document.querySelectorAll('.mask').forEach(m => { const f = +m.dataset.face; if ((f === 0 || f === 2 || f === 3) && Math.random() < .28) { setFace(m, 1); setTimeout(() => setFace(m, f), 140); } }); }, 1700);
+setInterval(() => { document.querySelectorAll('.mask').forEach(m => { const f = +m.dataset.face; if ((f === 0 || f === 2 || f === 3) && Math.random() < .28) { setFace(m, 1); setTimeout(() => setFace(m, f), 140); } else if (f === 0 && m.closest('.guide, .trait') && Math.random() < .12) { setFace(m, Math.random() < .5 ? 2 : 3); setTimeout(() => { if (+m.dataset.face !== 1) setFace(m, 0); }, 900); } }); }, 1700);
 (function loop(now) {
   const dt = (now - last) / 1000; last = now;
   if (trauma > 0 && shakeEl) {

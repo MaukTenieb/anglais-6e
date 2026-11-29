@@ -539,3 +539,7 @@ h3 { margin: 6px 0 0; font: 400 22px/1 'Bebas Neue', sans-serif; letter-spacing:
 .hp.boss .pal i.burnt, .hp.you .pal i.burnt { background: #4a3b2c; }
 .jeu:not(.mode-duel) .guide .mask { border-radius: 50% / 46%; box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--mc); }
 @media (orientation: landscape) and (max-height: 560px) { .defi .defi-hero { display: none; } .defi > .cta { position: static; } }
+/* Masks vivants entre deux réponses */
+@keyframes breathe { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-2px) scale(1.015); } }
+.guide .mask:not(.hit):not(.bounce), .trait .mask.xl, .hero .mask { animation: breathe 3.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .guide .mask, .trait .mask.xl, .hero .mask { animation: none; } }
