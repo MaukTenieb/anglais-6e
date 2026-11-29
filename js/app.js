@@ -468,10 +468,12 @@ function Jeu(opt) {
     const panel = h('div', { class: 'sol ' + (ok ? 'ok' : 'ko'), role: 'status' },
       h('b', {}, ok ? pickPraise() : near ? 'Presque ! Une lettre à corriger.' : 'La bonne réponse :'),
       !ok && sol ? h('p', { class: 'ans' }, sol, say ? h('button', { class: 'ghost', onclick: () => A.say(say) }, '🔊') : null) : null,
+      !ok && given && (it.ty === 'type' || it.ty === 'order') && sol ? h('p', { class: 'mine' }, 'Ta réponse : ', ...(() => { const g = (it.letters ? String(given).replace(/ /g, '').replace(/␣/g, ' ') : String(given)); const s2 = sol; return [...g].map((ch, k) => h('span', { class: ch.toLowerCase() === (s2[k] || '').toLowerCase() ? 'okc' : 'koc' }, ch)); })()) : null,
+      !ok && given && it.ty === 'choice' ? h('p', { class: 'mine' }, 'Ton choix : ', h('span', { class: 'koc' }, given)) : null,
       !ok && it.why ? h('p', { class: 'why' }, it.why) : null,
       !ok && given && it.ty === 'choice' ? (wd => wd && norm(wd.en) !== norm(wd.fr) ? h('p', { class: 'why' }, `${given} = ${wd.en === given ? wd.fr : wd.en}`) : null)(ALLWORDS.find(w => (w.en === given || w.fr === given) && norm(given) !== norm(sol || ''))) : null,
       ok && it.ty === 'type' && it.ans.length > 1 && norm(given) !== norm(it.ans[0]) ? h('p', { class: 'why' }, 'Autre réponse juste : ' + it.ans[0]) : null);
-    foot.replaceChildren(panel, cont); cont.focus();
+    foot.replaceChildren(panel, cont); cont.focus({ preventScroll: true }); if (innerWidth > 900) cont.scrollIntoView({ block: "nearest" });
     const onKey = e => { if (e.key === 'Enter' && e.target !== cont) { e.preventDefault(); next(); } };
     setTimeout(() => document.addEventListener('keydown', onKey), 150);
   }

@@ -689,3 +689,12 @@ button, .opt, .tok, .mcard, .tile, .act { touch-action: manipulation; }
   .screen.jeu:not(.mode-duel) { position: relative; }
   .jeu:not(.mode-duel) .foot:has(.sol) { position: absolute !important; right: 14px; bottom: 10px; left: calc(32% + 32px); max-height: none; grid-row: auto !important; grid-column: auto !important; padding: 10px; background: rgba(14, 11, 9, .94); border-radius: 6px; z-index: 6; box-shadow: 0 -8px 24px rgba(0,0,0,.6); animation: sheet .22s cubic-bezier(.2,.9,.3,1); }
 }
+/* Jury 17 */
+.sol .mine { margin: 4px 0 0; font-weight: 600; letter-spacing: .02em; }
+.sol .mine .okc { color: #b9d8a6; } .sol .mine .koc { color: #ff8a80; text-decoration: underline wavy #ff8a80 1px; text-underline-offset: 3px; }
+@media (min-width: 1000px) and (min-height: 640px) {
+  .screen.jeu:not(.mode-duel):has(.sol) .guide .mask.actor { width: clamp(140px, 22vh, 220px) !important; }
+  .mode-duel .guide .mask.actor { width: clamp(260px, 40vh, 420px) !important; }
+}
+.ex li small, .ecoute .tr { color: #cbbfa6; }
+@media (min-width: 1000px) and (min-height: 640px) { .screen.jeu:not(.mode-duel):has(.sol) .guide { gap: 4px; } .screen.jeu:not(.mode-duel):has(.sol) .guide .bubble { display: none; } }
