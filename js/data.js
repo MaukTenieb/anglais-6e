@@ -79,7 +79,7 @@ export const HOURS = [
 export const CHAPTERS = [
   { id: 'g1', kind: 'g', mask: 'unkle_maukie', t: 'Les articles a, an, the et Ø', en: 'A, an, the', rules: [
     ['a / an', "Article indéfini devant un nom singulier : « un », « une ». Devant un son voyelle, a devient an : an owl, an hour. Devant un son consonne, même écrit avec une voyelle : a uniform, a university."],
-    ['the', 'Article défini, invariable : « le, la, l\', les ». Pour une chose connue, unique ou précise : the Moon, the Sun, the stars.'],
+    ['the', 'Article défini, toujours écrit the : « le, la, l\', les ». Pour une chose connue, unique ou précise : the Moon, the Sun, the stars.'],
     ['Ø', "L'article zéro ne s'écrit pas et ne s'entend pas. Il remplace a / an au pluriel (I saw Ø zebras), et il sert pour parler en général (I love Ø cats), pour les pays (Ø Switzerland), les matières (Ø geography) et les couleurs (Yellow is my favourite colour)."],
   ], ex: [['an alligator', 'un alligator'], ['a goat', 'une chèvre'], ['the Moon', 'la Lune'], ['I love cats.', "J'aime les chats."]] },
   { id: 'g2', kind: 'g', mask: 'dogxim', t: 'Les démonstratifs this, that, these, those', en: 'This, that', rules: [
@@ -87,7 +87,7 @@ export const CHAPTERS = [
     ['éloigné', 'that au singulier, those au pluriel : ce qui est loin, dans l\'espace ou dans le temps. That day = ce jour-là.'],
   ], ex: [['This dress is new.', 'Cette robe est neuve.'], ['These dresses are beautiful.', 'Ces robes sont magnifiques.'], ['That car is fast.', 'Cette voiture est rapide.'], ['Those cars are fast.', 'Ces voitures sont rapides.']] },
   { id: 'g3', kind: 'g', mask: 'c7h5n3o6', t: 'Les déterminants possessifs', en: 'My, your, his…', rules: [
-    ['forme', 'I → my, you → your, he → his, she → her, it → its, we → our, you → your, they → their. Ils restent invariables.'],
+    ['forme', 'I → my, you → your, he → his, she → her, it → its, we → our, you → your, they → their. Ils ne changent jamais de forme.'],
     ['accord', "On choisit d'après le possesseur : his pour un garçon, un homme ou un animal de compagnie mâle ; her pour une fille, une femme ou un animal de compagnie femelle ; its pour un objet ou un animal sauvage."],
   ], ex: [['Neil is my dad. His car is red.', 'Neil est mon père. Sa voiture est rouge.'], ['Sue is my aunt. Her car is blue.', 'Sue est ma tante. Sa voiture est bleue.']] },
   { id: 'g4', kind: 'g', mask: 'naphta', t: "Le génitif 's", en: "Tom's dog", rules: [
@@ -100,25 +100,25 @@ export const CHAPTERS = [
     ['complément', 'Il remplace le complément et se place après le verbe : me, you, him, her, it, us, you, them.'],
   ], ex: [['Romeo loves Juliet. He loves her.', 'Roméo aime Juliette. Il l\'aime.'], ['Liam hugs his mum. Liam hugs her.', 'Liam embrasse sa maman. Liam l\'embrasse.']] },
   { id: 'g6', kind: 'g', mask: 'honey_buzzard', t: 'Le présent simple', en: 'I like, she likes', rules: [
-    ['emploi', 'Caractéristiques, habitudes, vérités générales, goûts. Souvent avec always, often, sometimes, rarely, never, placés devant le verbe.'],
+    ['emploi', 'Pour décrire, dire une habitude, une vérité générale ou un goût. Souvent avec always, often, sometimes, rarely, never, placés devant le verbe.'],
     ['affirmatif', "Le verbe prend -s à la 3e personne du singulier (he, she, it) : she likes. -es après s, sh, ch, x, z, o : kisses, finishes, watches, buzzes, fixes, goes. Consonne + y donne -ies : flies. have → has, be → is."],
-    ['question', 'Do / Does + sujet + base verbale ? Does she enjoy basketball ? Seul does change à la 3e personne : Does she have blue eyes?'],
+    ['question', 'Do / Does + sujet + base verbale : Does she enjoy basketball? À la 3e personne, seul does change, le verbe reste à la base : Does she have blue eyes?'],
     ['négation', "Sujet + don't / doesn't + base verbale : She doesn't wake up before 7 a.m."],
   ], ex: [['He lives in Belfast.', 'Il habite à Belfast.'], ['The sun rises in the East.', "Le soleil se lève à l'est."], ['Do you enjoy basketball?', 'Est-ce que tu aimes le basket ?']] },
   { id: 'g7', kind: 'g', mask: 'hatra_loves', t: 'Le présent en be + V-ing', en: 'She is singing', rules: [
     ['emploi', 'Une action en cours (Listen! She is singing.) ou une action prévue (Tomorrow, we are going to the cinema.).'],
-    ['forme', 'Sujet + be au présent (am, is, are) + verbe en -ing. Le e final tombe : dance → dancing. Consonne finale doublée après une seule voyelle : run → running, sit → sitting.'],
+    ['forme', 'Sujet + be au présent (am, is, are) + verbe en -ing. Le e final tombe : dance → dancing. Mot d\'une syllabe qui finit par une voyelle + une consonne : on double la consonne (run → running, sit → sitting).'],
     ['négation', "not entre be et le verbe : I am not cheating. They aren't doing their homework."],
     ['question', 'On inverse le sujet et be : Are you listening to music?'],
   ], ex: [['Listen! She is singing.', 'Écoute ! Elle chante.'], ['Tomorrow, we are going to the cinema.', 'Demain, nous allons au cinéma.']] },
   { id: 'g8', kind: 'g', mask: 'croisiere_noire', t: 'Présent simple ou be + V-ing ?', en: 'drinks / is drinking', rules: [
-    ['habitude', 'Présent simple pour une habitude : Joe drinks coffee every morning. Indices : every day, usually, often, on Saturdays.'],
-    ['en cours', 'be + V-ing pour une action en cours : Joe is drinking coffee. Indices : now, right now, Look!, Listen!'],
+    ['habitude', 'Présent simple pour une habitude : Joe drinks coffee every morning. Mots repères : every day, usually, often, on Saturdays.'],
+    ['en cours', 'be + V-ing pour une action en cours : Joe is drinking coffee. Mots repères : now, right now, Look!, Listen!'],
     ['goûts', 'Les verbes de goût (like, love, prefer) restent au présent simple : He loves ice cream.'],
   ], ex: [['Joe drinks coffee every morning.', 'Joe boit du café tous les matins.'], ['Joe is drinking coffee.', 'Joe est en train de boire un café.']] },
   { id: 'g9', kind: 'g', mask: 'aube', t: 'Le prétérit simple affirmatif', en: 'I watched', rules: [
-    ['emploi', 'Événements passés, datés et terminés. Il traduit le passé simple et le passé composé. Souvent avec un repère : yesterday, last night, last week.'],
-    ['réguliers', 'Base verbale + -ed : watch → watched. Base en e : + d (invite → invited). Une syllabe, une voyelle, une consonne : on double (stop → stopped). Consonne + y : -ied (marry → married).'],
+    ['emploi', 'Pour un événement passé, daté et terminé. En français, on le traduit par le passé composé ou le passé simple. Souvent avec un repère : yesterday, last night, last week.'],
+    ['réguliers', 'Base verbale + -ed : watch → watched. Base en e : + d (invite → invited). Mot d\'une syllabe qui finit par une voyelle + une consonne : on double la consonne (stop → stopped). Consonne + y : -ied (marry → married).'],
     ['irréguliers', 'À apprendre par cœur : go → went, see → saw, eat → ate, have → had, write → wrote. be → was (I, he, she, it), were (you, we, they).'],
   ], ex: [['I watched a film last night.', "J'ai regardé un film hier soir."], ['We invited our friends yesterday.', 'Nous avons invité nos amis hier.'], ['You went to London.', 'Tu es allé à Londres.']] },
   { id: 'v1', kind: 'v', mask: 'silent_pact', t: 'Description', en: 'Axe 1' },
@@ -130,7 +130,7 @@ export const CHAPTERS = [
     ['-teen / -ty', 'thirteen, fourteen, fifteen, sixteen… puis thirty, forty, fifty, sixty. Attention : four → fourteen mais forty.'],
     ['ordinaux', 'first, second, third, puis -th : fourth, fifth, eighth, ninth, twentieth, thirtieth. 1st, 2nd, 3rd, 4th…'],
     ['dates', 'À l\'écrit : Monday, 10th January. À l\'oral : Monday, the tenth of January.'],
-    ['grands nombres', 'On ajoute and après hundred : four hundred and fifty-eight. 1,777 s\'écrit avec une virgule.'],
+    ['grands nombres', 'On ajoute and après hundred : four hundred and fifty-eight. La virgule sépare les milliers : 1,777.'],
   ], ex: [['the twenty-fifth of December', 'le 25 décembre'], ['four hundred and fifty-eight thousand', 'quatre cent cinquante-huit mille']] },
 ];
 

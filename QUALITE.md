@@ -6,16 +6,16 @@ Indicateurs mesurés, du plus récent au plus ancien. Chaque lot ajoute sa secti
 
 Jury externe de trois experts (game design, UX, direction artistique), 36 captures sur trois formats à chaque passage.
 
-| Critère | Passage 1 | Passage 2 | Passage 3 | Passage 4 |
-|---|---|---|---|---|
-| Plaisir et sensation de jeu | 5,5 | 6,5 | 7 | 7 |
-| Pédagogie | 6,5 | 7 | 7,5 | 7 |
-| Ergonomie et lisibilité (11 ans) | 5 | 6,5 | 7 | 6,5 |
-| Beauté et cohérence de la DA | 6 | 6,5 | 7,5 | 7,5 |
-| Présence et caractère des Masks | 6 | 7 | 7 | 7 |
-| Responsive | 4,5 | 6,5 | 6,5 | 6 |
+| Critère | Passage 1 | Passage 2 | Passage 3 | Passage 4 | Passage 5 |
+|---|---|---|---|---|---|
+| Plaisir et sensation de jeu | 5,5 | 6,5 | 7 | 7 | 7 |
+| Pédagogie | 6,5 | 7 | 7,5 | 7 | 6,5 |
+| Ergonomie et lisibilité (11 ans) | 5 | 6,5 | 7 | 6,5 | 6,5 |
+| Beauté et cohérence de la DA | 6 | 6,5 | 7,5 | 7,5 | 7,5 |
+| Présence et caractère des Masks | 6 | 7 | 7 | 7 | 7,5 |
+| Responsive | 4,5 | 6,5 | 6,5 | 6 | 5,5 |
 
-Défauts bloquants : 6 au passage 1, 2 au passage 2, 1 au passage 3 (accords), tous corrigés. Le passage 4 relève 3 défauts bloquants (bouton Duel hors écran et barre de navigation coupée sur la fiche chapitre, histogramme vide sur PC) et un item qui se résout seul (« T-shirt » → « T-shirt ») : tous corrigés. Les mots identiques en français et en anglais passent en exercice d'écoute.
+Défauts bloquants : 6 au passage 1, 2 au passage 2, 1 au passage 3 (accords), tous corrigés. Le passage 4 relève 3 défauts bloquants (bouton Duel hors écran et barre de navigation coupée sur la fiche chapitre, histogramme vide sur PC) et un item qui se résout seul (« T-shirt » → « T-shirt ») : tous corrigés. Les mots identiques en français et en anglais passent en exercice d'écoute. Le passage 5 relève 2 défauts bloquants (en paysage, l'encadré de correction cache une réponse ; une vignette de jupe rouge illustre « green skirt ») et 6 défauts mineurs : tous corrigés. Relecture Boileau du français de l'appli : 37 chaînes réécrites, dont une règle du prétérit qui inversait le sens.
 
 ## Lot 1 — 29 nov. 2026
 

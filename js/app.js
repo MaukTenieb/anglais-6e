@@ -134,7 +134,7 @@ function Carte() {
       h('span', { class: 'no' }, '★'), mask('grand_colonel', ready >= 5 ? 'angry' : 'idle', 'sm'), h('span', { class: 'tt' }, tp(ready >= 5 ? gc.n : `${gc.n} : ${ready} / 5 chapitres au palier 3`)),
       h('span', { class: 'pal' }, Array.from({ length: 5 }, (_, k) => h('i', { class: k < Math.min(5, ready) ? 'on' : '' })))));
     const first = !st.seen ? h('section', { class: 'hero row welcome' }, mask('unkle_maukie', 'win', 'md'),
-      h('p', { class: 'bubble' }, 'Chaque étiquette est une leçon, gardée par un Mask. Gagne ses allumettes : écoute, séance, puis duel.'),
+      h('p', { class: 'bubble' }, 'Chaque étiquette est une leçon gardée par un Mask. Pour gagner ses allumettes : écoute, séance, puis duel.'),
       h('button', { class: 'ghost', 'aria-label': 'Fermer', onclick: () => { st.seen = 1; S.save(st); draw(); } }, '✕')) : null;
     const cols = innerWidth < innerHeight ? 3 : 6;
     el.replaceChildren(...[topBar(false), first, h('section', { class: 'grid', style: { '--gc': cols } }, tiles), navBar('carte')].filter(Boolean));
@@ -192,24 +192,24 @@ function Ecoute(id) {
 
 // ---------- Caractères des Masks en duel (transposés de leurs fiches Korong!) ----------
 const TRAITS = {
-  unkle_maukie: { t: 'Frappe sur le temps d\'un tambour qui accélère : réponds avant le battement.', timer: i => Math.max(6, 14 - i * 0.6), drum: 1 },
-  dogxim: { t: 'Réagit au tout dernier moment. Une attaque sur quatre part en jet : elle compte double, pour lui comme pour toi.', dbl: i => i % 4 === 3 },
-  c7h5n3o6: { t: 'Ne quitte jamais sa ligne, derrière une armure énorme : il encaisse 11 coups.', hp: 11 },
-  naphta: { t: 'Bouge à peine. Une attaque sur quatre s\'embrase : une erreur y brûle deux de tes allumettes.', fire: i => i % 4 === 1 },
-  tsui_pen: { t: 'Un voile de papillons cache les réponses : il se lève au bout de deux secondes.', veil: 2000 },
-  honey_buzzard: { t: 'Alterne coups morts et smashs : un tour sur trois se joue en six secondes.', timer: i => i % 3 === 2 ? 6 : null },
-  hatra_loves: { t: 'Joue par la bande : les réponses changent de place après une seconde.', bounce: 1000 },
-  croisiere_noire: { t: 'Couvre toute la largeur, au cœur d\'un essaim : toujours le plus de choix possible.', lvl: 3, buzz: 1 },
-  aube: { t: 'Son armure se referme à chaque point : chacune de tes erreurs lui rend un point de vie.', heal: 1 },
-  silent_pact: { t: 'Aucun son dans sa moitié de table : ni voix ni effets pendant le duel.', mute: 1 },
-  maiden_call: { t: 'Décroche le téléphone en plein échange : une question sur trois se joue à l\'oreille.', listen: i => i % 3 === 1 },
-  plague_of_justinian: { t: 'Chaque échange accélère le jeu : ton temps de réponse raccourcit à chaque tour.', timer: i => Math.max(5, 16 - i) },
-  poisoned_well: { t: 'Alterne appâts mous et coups secs : une question facile, puis une question dure.', alt: 1 },
-  cadaver_synod: { t: 'Frappe d\'autant plus fort que tu mènes : quand tu as l\'avantage, une erreur brûle deux de tes allumettes.', lead: 1 },
-  truce: { t: 'Deux raquettes en miroir, l\'une grise, l\'autre jaune : deux bonnes réponses de suite pour le toucher.', pair: 1 },
-  grand_colonel: { t: 'Smashs en diagonale, d\'un chapitre à l\'autre : toutes tes leçons se mélangent.', hp: 12, mix: 1 },
-  malika: { t: 'S\'affûte dès qu\'elle est menée : après une erreur, ta bonne réponse suivante rapporte 3 secondes.' },
-  auvergne: { t: 'Fredonne avant chaque frappe : note grave, la réponse est à gauche ; note aiguë, à droite.' },
+  unkle_maukie: { t: 'Un tambour bat de plus en plus vite : réponds avant le coup suivant.', timer: i => Math.max(6, 14 - i * 0.6), drum: 1 },
+  dogxim: { t: 'Une attaque sur quatre compte double, pour lui comme pour toi.', dbl: i => i % 4 === 3 },
+  c7h5n3o6: { t: 'Une armure énorme : il encaisse 11 coups au lieu de 8.', hp: 11 },
+  naphta: { t: 'Une attaque sur quatre prend feu : une erreur y brûle deux de tes allumettes.', fire: i => i % 4 === 1 },
+  tsui_pen: { t: 'Un voile de papillons cache les réponses pendant deux secondes.', veil: 2000 },
+  honey_buzzard: { t: 'Un tour sur trois se joue en six secondes.', timer: i => i % 3 === 2 ? 6 : null },
+  hatra_loves: { t: 'Les réponses changent de place au bout d\'une seconde.', bounce: 1000 },
+  croisiere_noire: { t: 'Un essaim l\'entoure : quatre réponses à chaque question, et des questions plus dures.', lvl: 3, buzz: 1 },
+  aube: { t: 'Chacune de tes erreurs lui rend une allumette.', heal: 1 },
+  silent_pact: { t: 'Duel en silence : ni voix ni bruitages.', mute: 1 },
+  maiden_call: { t: 'Le téléphone sonne : une question sur trois se joue à l\'oreille.', listen: i => i % 3 === 1 },
+  plague_of_justinian: { t: 'Ton temps de réponse raccourcit à chaque tour.', timer: i => Math.max(5, 16 - i) },
+  poisoned_well: { t: 'Une question facile, puis une difficile, à tour de rôle.', alt: 1 },
+  cadaver_synod: { t: 'Quand tu mènes, une erreur brûle deux de tes allumettes.', lead: 1 },
+  truce: { t: 'Ils sont deux : il faut deux bonnes réponses de suite pour les toucher.', pair: 1 },
+  grand_colonel: { t: 'Toutes tes leçons se mélangent, et il encaisse 12 coups.', hp: 12, mix: 1 },
+  malika: { t: 'Après une erreur, ta prochaine bonne réponse rapporte 3 secondes.' },
+  auvergne: { t: 'Il fredonne un indice : note grave, la réponse est à gauche ; note aiguë, à droite.' },
 };
 // Devises reprises des fiches, pour les Masks dont la devise convient à des enfants de 11 ans
 const MOTTO = { unkle_maukie: 'Decide from the dance floor of things.', aube: 'Light dawns anew.', auvergne: 'Men become equal by covenant and right.', cadaver_synod: 'Judgement is stronger than death!', croisiere_noire: 'Shelter brings expansion.', hatra_loves: 'Surviving is striking from behind.', honey_buzzard: 'Even nothing is something that is nothing.', maiden_call: 'I\'ll come if you come.', malika: 'I am the debt of the fire.', naphta: 'Presence is the essence of power.', plague_of_justinian: 'In contagion strength.', truce: 'Do we have an agreement?', tsui_pen: 'Infinity breathes wisdom.' };
@@ -286,7 +286,7 @@ function Jeu(opt) {
   const el = h('main', { class: 'screen jeu mode-' + mode + (T.mute ? ' muted' : ''), style: { '--mc': m.c } },
     h('header', { class: 'top' }, h('button', { class: 'ghost back', 'aria-label': 'Quitter', onclick: () => { A.sfx('tap'); pop(); } }, '✕'), bar, comboEl),
     h('section', { class: 'stage' }, h('div', { class: 'guide' }, mk, bubble), hud), area, foot);
-  if (!items.length) { area.append(h('p', { class: 'empty' }, mode === 'revisions' ? 'Rien à réviser pour l\'instant. Joue une séance, et les cartes reviendront ici au bon moment.' : 'Aucun exercice de ce type pour ce chapitre.')); return { el }; }
+  if (!items.length) { area.append(h('p', { class: 'empty' }, mode === 'revisions' ? 'Rien à réviser pour l\'instant. Joue une séance : ses cartes reviendront ici le jour où il faudra les revoir.' : 'Aucun exercice de ce type pour ce chapitre.')); return { el }; }
 
   let prevHp = 3, prevBoss = null;
   const drawHud = () => {
@@ -313,19 +313,19 @@ function Jeu(opt) {
     }
     const it = items[i]; setBar(); setFace(mk, errRun >= 2 ? 'think' : mode === 'duel' ? 'side' : 'look');
     clearInterval(qTimer); el.querySelector('.qtimer')?.remove();
-    if (errRun >= 2) bubble.textContent = 'On respire. Celle-ci est plus simple.';
+    if (errRun >= 2) bubble.textContent = 'Respire. Cette question est plus facile.';
     if (errRun < 2) bubble.textContent = it.ins; else setTimeout(() => { bubble.textContent = it.ins; }, 1600);
     area.replaceChildren(); foot.replaceChildren();
     let word = it.word || (it.key && it.key.startsWith('v:') && ALLWORDS.find(w => w.en === it.key.slice(2)));
-    if (!word && it.q) { const hit = (it.q.toLowerCase().match(/[a-z]+/g) || []).map(t => IMG[t] ? t : IMG[t.replace(/s$/, '')] ? t.replace(/s$/, '') : null).find(Boolean); if (hit) word = { en: hit }; }
+    if (!word && it.q && !/\b(red|blue|green|yellow|white|black|orange|pink|purple|brown|grey|blond|ginger)\b/i.test(it.q)) { const hit = (it.q.toLowerCase().match(/[a-z]+/g) || []).map(t => IMG[t] ? t : IMG[t.replace(/s$/, '')] ? t.replace(/s$/, '') : null).find(Boolean); if (hit) word = { en: hit }; }
     const pic = word && IMG[word.en] && !(it.ty === 'choice' && it.q === word.en && !it.listen) ? h('img', { class: 'pic', src: 'img/voc/' + IMG[word.en].f, alt: '' }) : null;
     if (it.listen) area.append(h('button', { class: 'bigsay', 'aria-label': 'Réécouter', onclick: () => A.say(it.say) }, '🔊'));
     else if (it.q) area.append(h('div', { class: 'q' }, pic, h('p', {}, fmtQ(it.q)), it.say && it.ty === 'choice' && it.key.startsWith('v:') && it.q === word?.en ? h('button', { class: 'ghost', onclick: () => A.say(it.say) }, '🔊') : null));
     if (it.listen) setTimeout(() => A.say(it.say), 250);
     if (mode === 'duel') {
       const tags = [];
-      if (T.dbl && T.dbl(i)) tags.push('💥 Jet : coup double');
-      if (T.fire && T.fire(i)) tags.push('🔥 Embrasé : une erreur brûle deux allumettes');
+      if (T.dbl && T.dbl(i)) tags.push('💥 Coup double');
+      if (T.fire && T.fire(i)) tags.push('🔥 En feu : une erreur brûle deux allumettes');
       if (tags.length) area.prepend(h('p', { class: 'tag' }, tags.join(' · ')));
       const tt = T.timer && T.timer(i);
       if (tt) { const tb = h('div', { class: 'qtimer' }, h('i')); el.querySelector('.stage').append(tb); const t0 = Date.now(); tb.firstChild.style.animationDuration = tt + 's';
@@ -388,7 +388,7 @@ function Jeu(opt) {
     const colL = h('div', { class: 'col' }), colR = h('div', { class: 'col' });
     const tryMatch = (en, fr, bE, bF) => {
       if (it.pairs.some(p => p[0] === en && p[1] === fr)) {
-        A.sfx('ok'); bE.disabled = bF.disabled = true; bE.classList.add('good'); bF.classList.add('good'); burst(bF, 5, m.c); A.say(en);
+        A.sfx('ok'); bE.disabled = bF.disabled = true; bE.classList.add('good'); bF.classList.add('good'); bE.dataset.n = bF.dataset.n = it.pairs.length - left + 1; if (mode !== 'chrono') bar.firstChild.style.width = (i + (it.pairs.length - left + 1) / it.pairs.length) / items.length * 100 + '%'; burst(bF, 5, m.c); A.say(en);
         if (--left === 0) { const ok = errs === 0; it.keys.forEach((k, j) => S.review(st, k, ok || j % 2 === 0)); okN += ok ? 1 : 0; settle(it, ok, null, true); }
       } else { errs++; A.sfx('bad'); [bE, bF].forEach(b => { b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 400); }); combo = 0; setCombo(); setFace(mk, 'doubt'); }
     };
@@ -449,7 +449,7 @@ function Jeu(opt) {
     if (quick) return;
     const cont = h('button', { class: 'cta ' + (ok ? 'ok' : 'ko'), autofocus: true, onclick: () => { delete area.dataset.locked; i++; if (mode === 'duel' && (hp <= 0 || boss <= 0)) return finish(); render(); } }, 'Continuer');
     const panel = h('div', { class: 'sol ' + (ok ? 'ok' : 'ko') },
-      h('b', {}, ok ? pickPraise() : near ? 'Presque ! Une lettre à corriger.' : 'Réponse attendue :'),
+      h('b', {}, ok ? pickPraise() : near ? 'Presque ! Une lettre à corriger.' : 'La bonne réponse :'),
       !ok && sol ? h('p', { class: 'ans' }, sol, say ? h('button', { class: 'ghost', onclick: () => A.say(say) }, '🔊') : null) : null,
       !ok && it.why ? h('p', { class: 'why' }, it.why) : null,
       ok && it.ty === 'type' && it.ans.length > 1 && norm(given) !== norm(it.ans[0]) ? h('p', { class: 'why' }, 'Autre réponse juste : ' + it.ans[0]) : null);
@@ -500,7 +500,7 @@ function Resultat(r) {
     h('ul', { class: 'gains' }, h('li', {}, '⭐ +', r.xp, ' XP'), h('li', {}, '🔥 série : ', st.streak.n), r.best >= 3 ? h('li', {}, '⚡ combo max ×', r.best) : null,
       r.gainP ? h('li', { class: 'big' }, '🏅 palier ', palier(r.ch), ' / ', PALIERS) : null,
       r.unlocked ? h('li', { class: 'big' }, '🃏 carte gagnée : ', MASKS[CH[r.ch].mask].n) : null,
-      !r.won && r.mode !== 'chrono' && r.mode !== 'revisions' ? h('li', {}, '80 % de réussite valident le palier.') : null),
+      !r.won && r.mode !== 'chrono' && r.mode !== 'revisions' ? h('li', {}, 'Il faut 80 % de bonnes réponses pour passer le palier.') : null),
     h('div', { class: 'acts' },
       h('button', { class: 'cta', autofocus: true, onclick: () => replace(Jeu(r.boss ? { mode: 'duel', boss: 1 } : { ch: r.ch, mode: r.mode === 'duel' && r.won ? 'seance' : r.mode })) }, '↻ Rejouer'),
       h('button', { class: 'cta ghost2', onclick: () => home() }, '🗺️ Carte')));
@@ -515,7 +515,7 @@ function Memory(id) {
   let open = [], found = 0, moves = 0, t0 = Date.now();
   const m = MASKS[CH[id].mask], mk = mask(CH[id].mask, 'look', 'md');
   const land = innerWidth > innerHeight; const grid = h('section', { class: 'memory', style: { '--cols': land ? 6 : 4, '--rows': land ? 2 : 3 } });
-  const info = h('p', { class: 'bubble' }, 'Retourne deux cartes : un mot anglais et sa traduction.');
+  const info = h('p', { class: 'bubble' }, 'Retourne les cartes deux par deux : trouve chaque mot anglais et sa traduction.');
   cards.forEach(c => {
     const b = h('button', { class: 'mcard', 'aria-label': 'Carte cachée' }, h('span', { class: 'back' }, '?'), h('span', { class: 'front' }, c.en && IMG[c.k] ? h('img', { src: 'img/voc/' + IMG[c.k].f, alt: '' }) : null, tp(c.t)));
     b.onclick = () => {
@@ -542,7 +542,7 @@ function Revisions() {
   const m = MASKS[MODES.review.mask];
   const byCh = {}; due.forEach(k => { const c = keyChapter(k); if (c) byCh[c] = (byCh[c] || 0) + 1; });
   const el = h('main', { class: 'screen rev', style: { '--mc': m.c } }, topBar(false, 'Révisions'),
-    h('section', { class: 'hero row' }, mask(MODES.review.mask, due.length ? 'look' : 'win', 'md'), h('p', { class: 'bubble' }, due.length ? `${pl(due.length, 'carte')} à revoir aujourd'hui. Chacune revient juste avant l'oubli.` : S.dueKeys(st, new Date(Date.now() + 864e5)).length ? 'Tout est à jour. Reviens demain, ou joue une séance.' : 'Tout est à jour. Joue une séance : ses cartes reviendront ici.')),
+    h('section', { class: 'hero row' }, mask(MODES.review.mask, due.length ? 'look' : 'win', 'md'), h('p', { class: 'bubble' }, due.length ? `${pl(due.length, 'carte')} à revoir aujourd'hui. Chacune revient juste avant que tu l'oublies.` : S.dueKeys(st, new Date(Date.now() + 864e5)).length ? 'Tout est à jour. Reviens demain, ou joue une séance.' : 'Tout est à jour. Joue une séance : ses cartes reviendront ici.')),
     h('ul', { class: 'list' }, Object.entries(byCh).map(([c, n]) => h('li', {}, mask(CH[c].mask, 'idle', 'xs'), tp(CH[c].t), h('b', {}, n)))),
     due.length ? h('button', { class: 'cta', onclick: () => push(Jeu({ mode: 'revisions' })) }, `▶️ Réviser ${pl(Math.min(10, due.length), 'carte')}`) : null,
     !due.length ? h('p', { class: 'hint' }, (n => `🔁 ${n} carte${n > 1 ? 's' : ''} demain`)(S.dueKeys(st, new Date(Date.now() + 864e5)).length)) : null,
@@ -604,10 +604,10 @@ function Reglages() {
   const el = h('main', { class: 'screen regl' }, topBar(false, 'Réglages'),
     sl('voice', '🗣️ Voix'), sl('sfx', '🔔 Effets'), sl('music', '🎵 Musique'), tg('motion', '💥 Secousses et étincelles'), tg('webvoice', '🔈 Voix du navigateur pour les phrases sans enregistrement'),
     h('h3', {}, 'Sauvegarde'),
-    h('p', { class: 'hint' }, 'La progression reste sur cet appareil. Pour la passer sur un autre, copie le code puis colle-le là-bas.'),
+    h('p', { class: 'hint' }, 'Ta progression est enregistrée sur cet appareil. Pour continuer sur un autre appareil, copie le code, puis colle-le dans cette case sur le nouvel appareil.'),
     code,
     h('div', { class: 'acts' }, h('button', { class: 'cta ghost2', onclick: () => { code.value = S.exportCode(st); code.select(); } }, '📤 Code'),
-      h('button', { class: 'cta ghost2', onclick: () => { try { st = S.importCode(code.value); S.save(st); A.setVolumes(st.settings); code.value = '✔ Progression chargée.'; } catch { code.value = 'Code illisible.'; } } }, '📥 Charger')),
+      h('button', { class: 'cta ghost2', onclick: () => { try { st = S.importCode(code.value); S.save(st); A.setVolumes(st.settings); code.value = '✔ Progression chargée.'; } catch { code.value = 'Ce code ne marche pas. Recopie-le en entier.'; } } }, '📥 Charger')),
     h('p', { class: 'credits' }, 'Masks : Korhogo Fauna, Mauk Tenieb. Voix : Kokoro 82M (Apache 2.0), via Internet Archive. Images : étiquettes d\'allumettes d\'époque et collections de musées, domaine public, via Internet Archive. ', h('a', { href: 'CREDITS.md', target: '_blank' }, 'Crédits')),
     navBar('reglages'));
   return { el };
