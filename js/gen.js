@@ -443,14 +443,17 @@ const EXTRA = {
       const name = r.pick(FEMALE), h = r.pick(H), l = r.pick(L), s = r.pick(S), c = r.pick(C), cc = r.pick(col), b = r.pick(['tall', 'short', 'thin', 'chubby']);
       const en = `${name} has ${l} ${s} ${h} hair. She has ${c[1] ? article(cc) + ' ' : ''}${cc} ${c[0]} on. She is ${b}.`;
       const trap = r.pick(['hair', 'clothes', 'body']);
-      const fr = { blue: 'bleu', white: 'blanc', orange: 'orange', green: 'vert', black: 'noir', red: 'rouge' };
-      const q = trap === 'hair' ? 'Ses cheveux sont…' : trap === 'clothes' ? 'Elle porte…' : 'Sa corpulence :';
-      const a = trap === 'hair' ? `${VOCAB.v1.groups.hair[1].find(x => x[0] === l)[1]}, ${VOCAB.v1.groups.hair[1].find(x => x[0] === s)[1]}, ${VOCAB.v1.groups.hair[1].find(x => x[0] === h)[1]}` : trap === 'clothes' ? `${VOCAB.v1.groups.clothes[1].find(x => x[0] === c[0])[1]} (${fr[cc]})` : VOCAB.v1.groups.body[1].find(x => x[0] === b)[1];
+      const FRC = { blue: ['bleu', 'bleue'], white: ['blanc', 'blanche'], orange: ['orange', 'orange'], green: ['vert', 'verte'], black: ['noir', 'noire'], red: ['rouge', 'rouge'] };
+      const CL = { dress: ['une robe', 'f'], shirt: ['une chemise', 'f'], coat: ['un manteau', 'm'], skirt: ['une jupe', 'f'], jacket: ['une veste', 'f'], 'T-shirt': ['un T-shirt', 'm'], trousers: ['un pantalon', 'm'], shorts: ['un short', 'm'] };
+      const wear = (k, col) => `${CL[k][0]} ${FRC[col][CL[k][1] === 'f' ? 1 : 0]}`;
+      const BODY = { tall: 'grande', short: 'petite', thin: 'mince', chubby: 'potelée' };
+      const q = trap === 'hair' ? 'Ses cheveux sont…' : trap === 'clothes' ? 'Elle porte…' : 'Elle est…';
+      const a = trap === 'hair' ? `${VOCAB.v1.groups.hair[1].find(x => x[0] === l)[1]}, ${VOCAB.v1.groups.hair[1].find(x => x[0] === s)[1]}, ${VOCAB.v1.groups.hair[1].find(x => x[0] === h)[1]}` : trap === 'clothes' ? wear(c[0], cc) : BODY[b];
       let o;
       const s2 = r.pick(S.filter(z => z !== s)), c2 = r.pick(C.filter(z => z !== c))[0], cc2 = r.pick(col.filter(z => z !== cc));
       if (trap === 'hair') o = [a, `${VOCAB.v1.groups.hair[1].find(x => x[0] === (l === 'long' ? 'short' : 'long'))[1]}, ${VOCAB.v1.groups.hair[1].find(x => x[0] === s)[1]}, ${VOCAB.v1.groups.hair[1].find(x => x[0] === h)[1]}`, `${VOCAB.v1.groups.hair[1].find(x => x[0] === l)[1]}, ${VOCAB.v1.groups.hair[1].find(x => x[0] === s2)[1]}, ${VOCAB.v1.groups.hair[1].find(x => x[0] === h)[1]}`];
-      else if (trap === 'clothes') o = [a, `${VOCAB.v1.groups.clothes[1].find(x => x[0] === c2)[1]} (${fr[cc]})`, `${VOCAB.v1.groups.clothes[1].find(x => x[0] === c[0])[1]} (${fr[cc2]})`];
-      else o = [a, ...r.sample(['grand, grande', 'mince', 'potelé, potelée', 'petit, petite (taille)'].filter(z => z !== a), 2)];
+      else if (trap === 'clothes') o = [a, wear(c2, cc), wear(c[0], cc2)];
+      else o = [a, ...r.sample(Object.values(BODY).filter(z => z !== a), 2)];
       return choice(`vd:v1.${trap}`, `Lis la description. ${q}`, en, a, r.shuffle(uniq(o)), { say: en }); },
   ],
   v2: [
@@ -474,7 +477,7 @@ const EXTRA = {
     (r) => { const T = [['I touch a cat with them.', 'my fingers'], ['I hold my pen with it.', 'my hand'], ['I look at the stars with them.', 'my eyes'], ['I listen to music with them.', 'my ears'], ['I eat and I talk with it.', 'my mouth'], ['What you use to walk.', 'my legs'], ['What you use to smell.', 'my nose'], ['What you use to kick a ball.', 'my foot']];
       const t = r.pick(T); return choice(`v:${t[1].split(' ')[1].replace(/s$/, '')}`, 'Trouve la partie du corps.', t[0], t[1], r.shuffle(uniq([t[1], ...r.sample(T.map(x => x[1]).filter(x => x !== t[1]), 3)])), { say: `${t[0]} ${t[1]}.` }); },
     (r) => { const H = ['brave', 'gentle', 'loving', 'protect', 'good'], V = ['mean', 'evil', 'destroy', 'jealous'];
-      const w = r.pick([...H, ...V]); return choice(`vs:v4.hero`, 'Héros ou méchant ?', w, H.includes(w) ? 'héros' : 'méchant', ['héros', 'méchant'], { say: w }); },
+      const w = r.pick([...H, ...V]); return choice(`vs:v4.hero`, 'Ce mot décrit plutôt…', w, H.includes(w) ? 'un héros ou une héroïne' : 'un méchant ou une méchante', ['un héros ou une héroïne', 'un méchant ou une méchante'], { say: w }); },
     (r) => { const T = [['north', '⬆️'], ['south', '⬇️'], ['east', '➡️'], ['west', '⬅️']]; const t = r.pick(T);
       return choice(`v:${t[0]}`, 'Quel point cardinal ?', `🧭 ${t[1]}`, t[0], ['north', 'south', 'east', 'west'], { say: t[0] }); },
     (r) => { const T = [['Once upon a time, a brave heroine left her village on a long ___.', 'journey', ['journey', 'magic', 'villain', 'poem']], ['She walked into dark ___ full of strange noises.', 'woods', ['woods', 'songs', 'eyes', 'tales']], ['There, she met a small ___ with blue wings.', 'creature', ['creature', 'village', 'adventure', 'poem']], ['An evil villain wanted to ___ the little creature.', 'destroy', ['destroy', 'magical', 'north', 'brave']], ['The heroine was ___, but she fought the villain.', 'frightened', ['frightened', 'villain', 'forest', 'journey']], ['In the end, she ___ the creature and went home.', 'saved', ['saved', 'mysterious', 'tale', 'monster']]];
