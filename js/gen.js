@@ -390,11 +390,11 @@ function vocabGens(ch) {
   const same = w => W.filter(x => x.en === w.en || hd(x.fr) === hd(w.fr));
   const head1 = f => f.split(/[ ,(]/)[0];
   const notSame = (w, arr) => arr.filter(x => !HYPER.has(x.en) && head1(x.fr) !== head1(w.fr) && !same(w).some(y => y.en === x.en || hd(y.fr) === hd(x.fr)));
-  const cog = w => w.en.toLowerCase().replace(/[^a-z]/g, '') === w.fr.toLowerCase().replace(/[^a-z]/g, '');
+  const cog = w => { const e = w.en.toLowerCase().replace(/[^a-z]/g, ''); return e === w.fr.toLowerCase().replace(/[^a-z]/g, '') || e === w.fr.split(/[ ,(]/)[0].toLowerCase().replace(/[^a-z]/g, ''); };
   const hear = (r, w) => choice(`v:${w.en}`, 'Écoute et choisis le mot entendu.', '🔊', w.en, opts(r, w.en, uniq(W.filter(x => x.pos === w.pos && x.en !== w.en).map(x => x.en)), 4), { say: w.en, listen: 1, word: w });
   return [
     (r, lvl) => { // anglais -> français
-      const w = pw(r, pool); if (cog(w)) return hear(r, w); const o = opts(r, w.fr, uniq(notSame(w, (W.filter(x => x.g === w.g).length >= 5 ? W.filter(x => x.g === w.g) : W.filter(x => x.g === w.g || x.pos === w.pos))).map(x => x.fr)), lvl === 1 ? 3 : 4);
+      const w = pw(r, pool); if (cog(w)) return hear(r, w); const o = opts(r, w.fr, uniq(notSame(w, (W.filter(x => x.g === w.g).length >= 5 ? W.filter(x => x.g === w.g) : W.filter(x => x.g === w.g || x.pos === w.pos))).map(x => x.fr)), 4);
       return choice(`v:${w.en}`, 'Trouve la traduction.', w.en, w.fr, o, { say: w.en, word: w });
     },
     (r, lvl) => { // français -> anglais

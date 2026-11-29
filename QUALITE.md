@@ -6,16 +6,16 @@ Indicateurs mesurés, du plus récent au plus ancien. Chaque lot ajoute sa secti
 
 Jury externe de trois experts (game design, UX, direction artistique), 36 captures sur trois formats à chaque passage.
 
-| Critère | Passage 1 | Passage 2 | Passage 3 | Passage 4 | Passage 5 | Passage 6 | Passage 7 |
-|---|---|---|---|---|---|---|---|
-| Plaisir et sensation de jeu | 5,5 | 6,5 | 7 | 7 | 7 | 7 | 7 |
-| Pédagogie | 6,5 | 7 | 7,5 | 7 | 6,5 | 6,5 | 6,5 |
-| Ergonomie et lisibilité (11 ans) | 5 | 6,5 | 7 | 6,5 | 6,5 | 6,5 | 7 |
-| Beauté et cohérence de la DA | 6 | 6,5 | 7,5 | 7,5 | 7,5 | 7,5 | 7,5 |
-| Présence et caractère des Masks | 6 | 7 | 7 | 7 | 7,5 | 7,5 | 7,5 |
-| Responsive | 4,5 | 6,5 | 6,5 | 6 | 5,5 | 6 | 6 |
+| Critère | Passage 1 | Passage 2 | Passage 3 | Passage 4 | Passage 5 | Passage 6 | Passage 7 | Passage 8 |
+|---|---|---|---|---|---|---|---|---|
+| Plaisir et sensation de jeu | 5,5 | 6,5 | 7 | 7 | 7 | 7 | 7 | 7 |
+| Pédagogie | 6,5 | 7 | 7,5 | 7 | 6,5 | 6,5 | 6,5 | 6,5 |
+| Ergonomie et lisibilité (11 ans) | 5 | 6,5 | 7 | 6,5 | 6,5 | 6,5 | 7 | 7 |
+| Beauté et cohérence de la DA | 6 | 6,5 | 7,5 | 7,5 | 7,5 | 7,5 | 7,5 | 7,5 |
+| Présence et caractère des Masks | 6 | 7 | 7 | 7 | 7,5 | 7,5 | 7,5 | 7 |
+| Responsive | 4,5 | 6,5 | 6,5 | 6 | 5,5 | 6 | 6 | 6 |
 
-Défauts bloquants : 6 au passage 1, 2 au passage 2, 1 au passage 3 (accords), tous corrigés. Le passage 4 relève 3 défauts bloquants (bouton Duel hors écran et barre de navigation coupée sur la fiche chapitre, histogramme vide sur PC) et un item qui se résout seul (« T-shirt » → « T-shirt ») : tous corrigés. Les mots identiques en français et en anglais passent en exercice d'écoute. Le passage 5 relève 2 défauts bloquants (en paysage, l'encadré de correction cache une réponse ; une vignette de jupe rouge illustre « green skirt ») et 6 défauts mineurs : tous corrigés. Relecture Boileau du français de l'appli : 37 chaînes réécrites, dont une règle du prétérit qui inversait le sens. Le passage 6 relève 1 défaut bloquant (flamme 🔥 du duel confondue avec la série de jours, remplacée par des allumettes) et 7 défauts mineurs : distracteurs tirés du même thème, Memory centré, Masks verrouillés lisibles, histogramme en allumettes, règle du duel visible sur tous les formats. Passage 7 : pictos gravés à une encre au lieu des emojis système, Défi présenté par le Mask du chapitre, Mask qui recule à chaque erreur ; défaut bloquant corrigé : deux traductions en « petit » dans une même série de paires. La correction donne aussi le sens de la réponse fausse choisie.
+Défauts bloquants : 6 au passage 1, 2 au passage 2, 1 au passage 3 (accords), tous corrigés. Le passage 4 relève 3 défauts bloquants (bouton Duel hors écran et barre de navigation coupée sur la fiche chapitre, histogramme vide sur PC) et un item qui se résout seul (« T-shirt » → « T-shirt ») : tous corrigés. Les mots identiques en français et en anglais passent en exercice d'écoute. Le passage 5 relève 2 défauts bloquants (en paysage, l'encadré de correction cache une réponse ; une vignette de jupe rouge illustre « green skirt ») et 6 défauts mineurs : tous corrigés. Relecture Boileau du français de l'appli : 37 chaînes réécrites, dont une règle du prétérit qui inversait le sens. Le passage 6 relève 1 défaut bloquant (flamme 🔥 du duel confondue avec la série de jours, remplacée par des allumettes) et 7 défauts mineurs : distracteurs tirés du même thème, Memory centré, Masks verrouillés lisibles, histogramme en allumettes, règle du duel visible sur tous les formats. Passage 7 : pictos gravés à une encre au lieu des emojis système, Défi présenté par le Mask du chapitre, Mask qui recule à chaque erreur ; défaut bloquant corrigé : deux traductions en « petit » dans une même série de paires. La correction donne aussi le sens de la réponse fausse choisie. Passage 8 : les erreurs reviennent en fin de séance, mêmes grilles en portrait et en paysage, une couleur d'allumettes par camp, médaillon rond partout, mots transparents écartés des QCM, quatre choix minimum en traduction. Plafond constaté depuis le passage 3 : 6 à 7,5 sur captures fixes.
 
 ## Lot 1 — 29 nov. 2026
 

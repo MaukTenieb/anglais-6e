@@ -511,7 +511,7 @@ h3 { margin: 6px 0 0; font: 400 22px/1 'Bebas Neue', sans-serif; letter-spacing:
 .stats .pi { color: var(--gold); }
 .nav .ic { color: #8a7a66; } .nav button.on .ic { color: var(--gold); }
 .cta .pi { color: currentColor; }
-@media (orientation: landscape) and (max-height: 560px) { .defi > .cta { position: static; } .defi .hero { gap: 10px; } .defi .hero .mask { width: 64px; } }
+@media (orientation: landscape) and (max-height: 560px) { .defi > .cta { position: sticky; bottom: 8px; z-index: 3; } .defi .hero { gap: 10px; } .defi .hero .mask { width: 64px; } }
 /* Jury 7 */
 .mode-duel .area:has(> .trait) { justify-content: center; }
 @media (max-width: 600px) and (orientation: portrait) {
@@ -528,7 +528,14 @@ h3 { margin: 6px 0 0; font: 400 22px/1 'Bebas Neue', sans-serif; letter-spacing:
 .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (orientation: landscape) { .cards { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 @media (orientation: landscape) and (max-height: 560px) {
-  .mem .memory { width: min(100%, calc((100dvh - 215px) / 2 * .75 * 6 + 50px)); margin-inline: auto; }
+  .mem .memory { width: min(100%, calc((100dvh - 250px) / 2 * .75 * 6 + 50px)); margin-inline: auto; }
   .mem .mcard { height: auto !important; aspect-ratio: 3 / 4 !important; }
   .mem > .cta { width: min(100%, 420px); margin-inline: auto; }
 }
+
+/* Jury 8 */
+.hp.you .pal i, .versus .pal.you i { background: var(--wood); }
+.hp.boss .pal i, .versus .pal.boss i { background: var(--mc); }
+.hp.boss .pal i.burnt, .hp.you .pal i.burnt { background: #4a3b2c; }
+.jeu:not(.mode-duel) .guide .mask { border-radius: 50% / 46%; box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--mc); }
+@media (orientation: landscape) and (max-height: 560px) { .defi .defi-hero { display: none; } .defi > .cta { position: static; } }
