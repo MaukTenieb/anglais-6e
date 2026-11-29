@@ -95,7 +95,15 @@ Chaque chapitre a son Mask guide. Chaque Mask a une voix Kokoro (numéro de locu
 | Malika | après une erreur, la bonne réponse suivante rapporte 3 secondes |
 | Auvergne | indice sonore : note grave, réponse à gauche ; note aiguë, à droite |
 
-Point à trancher par le commanditaire. Les textes des traits donnaient jadis une image propre à chaque Mask : le téléphone qui sonne pour Maiden Call, le voile de papillons pour Tsui Pen, l'essaim pour Croisière Noire. Après son reproche sur « une leçon gardée par un Mask », la session précédente a remplacé tous ces textes par des règles sèches. La limite entre trait de personnage et formule creuse relève de son œuvre : pose-lui la question avant de rétablir ou d'écrire un texte de Mask.
+Chaque trait commence par un fait tiré du lore officiel, le billet Substack https://korhogo.substack.com/p/mighty-fauna-sips-your-gas, puis donne la règle de jeu. Exemples :
+- Honey Buzzard garde l'horloge ;
+- Maiden Call parle par un vieux téléphone ;
+- Ts'ui Pên est le Papillon labyrinthique ;
+- Silent Pact est voilé et muet.
+
+Grand Colonel est un officier soviétique, d'après le commanditaire. Malika reste sans image : le billet ne la décrit pas.
+
+Toute nouvelle image de Mask se vérifie dans ce billet avant d'entrer dans l'appli. Le lore évolue : relis le billet à chaque reprise.
 
 ## 7. Le jeu
 
@@ -178,7 +186,8 @@ L'état mesuré à la date de reprise figure dans QUALITE.md et REQUETES.md : re
 | 55 étiquettes d'allumettes d'époque, souvent en japonais, en illustrations et en récompenses | une image entre si elle aide l'élève |
 | La règle du chapitre affichée noir sur noir pendant des lots entiers | capturer tous les écrans et tous les états |
 | Une règle fausse livrée (« its : objet ou animal sauvage ») | relire un échantillon de chaque exercice produit |
-| Des formules mises en scène ajoutées sans accord, puis toutes retirées sans accord | le ton des Masks relève du commanditaire (section 6) |
+| Des formules mises en scène inventées, puis toutes retirées, y compris les traits de personnage | une image de Mask vient du lore officiel (section 6), jamais de l'imagination de l'IA |
+| Un remplacement de texte qui casse le JavaScript, suivi d'un test de cartes « 0 défaut » qui avait examiné zéro carte | chaque test affiche le nombre d'éléments examinés et échoue à zéro ; `tests/screens.py` passe avant tout autre test |
 | Le libellé « Indice d'Auvergne » remplacé et qualifié d'absurde, alors qu'Auvergne est un Mask | vérifier un nom dans `MASKS` avant de le juger |
 | 72 mots et 7 nouveaux générateurs livrés sans voix enregistrée | passer la chaîne des voix (section 9) à chaque ajout |
 | Des correctifs CSS empilés (blocs « Jury 15 » à « Jury 27 ») qui cassent d'autres écrans | une règle par format, et le test au pixel à chaque étape |
@@ -189,7 +198,7 @@ L'état mesuré à la date de reprise figure dans QUALITE.md et REQUETES.md : re
 ## 13. Le travail qui reste
 
 1. **Voix** : fait le 29 nov. 2026 (2198 phrases et 332 mots enregistrés). `node tests/requetes.mjs` vérifie les mots ; repasse la chaîne de la section 9 après chaque ajout.
-2. **Ton des Masks** : poser au commanditaire la question de la section 6, puis appliquer sa réponse aux traits de duel, aux bulles et aux consignes.
+2. **Ton des Masks** : traits de duel ancrés dans le lore (fait le 29 nov. 2026) ; reste à étendre la même méthode aux bulles des Masks.
 3. **Feuille de style** : la réécrire format par format (ordinateur, téléphone en portrait, paysage), avec une règle par format et zéro bloc « Jury ».
    - Les 110 `!important` soutiennent la mise en page : en retirer un quart change 11 à 13 écrans.
    - D'où une réécriture contrôlée au pixel à chaque étape.

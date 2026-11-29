@@ -888,3 +888,4 @@ button, .opt, .tok, .mcard, .tile, .act { touch-action: manipulation; }
 }
 @media (min-width: 1000px) and (min-height: 640px) { .screen.chap .fiche.duo .gr { max-height: 21vh; } }
 .screen.chap { overflow-y: auto; } .screen.chap > * { flex-shrink: 0; } @media (orientation: landscape) and (max-height: 560px) { .screen.chap .fiche.duo .gr { max-height: 24vh; } }
+@media (orientation: landscape) and (max-height: 560px) { .screen.jeu .area:has(> .trait) { padding-bottom: 64px; } .trait .hint { font-size: 12px; margin-top: 4px; } }
