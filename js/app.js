@@ -105,6 +105,17 @@ function burst(el, n, color) {
 function hitstop(el) { if (!st.settings.motion) return; el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }
 function pop1(el, txt, cls = '') { const r = el.getBoundingClientRect(); const p = h('b', { class: 'popnum ' + cls, style: { left: r.left + r.width / 2 + 'px', top: r.top + 'px' } }, txt); document.body.append(p); setTimeout(() => p.remove(), 900); }
 // Trois niveaux : petit (bonne réponse), moyen (combo, coup en duel), grand (victoire, palier)
+// Célébration de victoire (palier « large ») : pluie d'allumettes, trois sauts du Mask, titre tamponné
+function celebrate(mk, title, color) {
+  title && title.classList.add('stamp');
+  if (!st.settings.motion || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  [0, 650, 1300].forEach(t => setTimeout(() => kickLive(mk, true), t));
+  const W = innerWidth;
+  for (let i = 0; i < 46; i++) {
+    const p = h('i', { class: 'match-fall', style: { left: Math.random() * W + 'px', '--rot': (Math.random() * 720 - 360) + 'deg', '--dx': (Math.random() * 120 - 60) + 'px', '--hd': i % 5 ? '#c62828' : color, animationDelay: (Math.random() * .9) + 's', animationDuration: (1.4 + Math.random() * .9) + 's' } });
+    document.body.append(p); setTimeout(() => p.remove(), 3400);
+  }
+}
 function feedback(tier, el, color = '#ffd54f') {
   if (tier === 'small') { A.sfx('ok'); burst(el, 6, color); }
   if (tier === 'medium') { A.sfx('combo'); burst(el, 14, color); shake(el, .35); }
@@ -149,7 +160,7 @@ function Carte() {
       h('span', { class: 'no' }, '★'), mask('grand_colonel', ready >= 5 ? 'angry' : 'idle', 'sm'), h('span', { class: 'tt' }, tp(ready >= 5 ? gc.n : `${gc.n} : ${ready} / 5 chapitres au palier 3`)),
       h('span', { class: 'pal' }, Array.from({ length: 5 }, (_, k) => h('i', { class: k < Math.min(5, ready) ? 'on' : '' })))));
     const first = !st.seen ? h('section', { class: 'hero row welcome' }, mask('unkle_maukie', 'win', 'md'),
-      h('p', { class: 'bubble' }, 'Pour gagner les allumettes d\'une étiquette : écoute, séance, puis duel.'),
+      h('p', { class: 'bubble' }, 'Pour gagner les allumettes d\'un chapitre : écoute, séance, puis duel.'),
       h('button', { class: 'ghost', 'aria-label': 'Fermer', onclick: () => { st.seen = 1; S.save(st); draw(); } }, '✕')) : null;
     const cols = innerWidth < innerHeight ? 3 : 6;
     el.replaceChildren(...[topBar(false), first, h('section', { class: 'grid', style: { '--gc': cols } }, tiles), navBar('carte')].filter(Boolean));
@@ -500,16 +511,14 @@ function Jeu(opt) {
     st.xp += xp; S.touchStreak(st); st.log.push({ d: new Date().toISOString().slice(0, 10), ch, mode, ok: okN, n: total }); if (st.log.length > 400) st.log.shift();
     S.save(st);
     const unlocked = ch && palier(ch) >= PALIERS && gainP;
-    let label = null;
-    if (won && ['seance', 'defi', 'revisions'].includes(mode) && IMG) {
-      st.labels = st.labels || {};
-      const mine = ALLWORDS.filter(w => w.ch === ch && IMG[w.en] && !st.labels[w.en]).map(w => w.en);
-      const any = Object.keys(IMG).filter(k => !st.labels[k]);
-      label = rnd.pick(mine.length ? mine : any.length ? any : [null]);
-      if (label) { st.labels[label] = new Date().toISOString(); S.save(st); }
-    }
+    const label = null;
+    const seenTxt = items.slice(0, Math.max(i, 1)).map(x => [x.q, ...(x.ans || []), ...(x.opts || [])].join(' ').toLowerCase()).join(' | ');
+    const missed = []; items.forEach(x => { if (x.retry && x.ans && !missed.some(m => m.q === x.q)) missed.push({ q: String(x.q || '').replace(/___/g, '…'), a: String(x.ans[0]) }); });
+    const learnt = ALLWORDS.filter(w => (!ch || w.ch === ch) && w.pos !== 'x' && new RegExp('\\b' + w.en.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(seenTxt)).slice(0, 6).map(w => ({ en: w.en, fr: w.fr }));
+    const done4 = items.slice(0, Math.max(i, 1)).filter(x => x.q && x.q.includes('___') && x.ans).slice(0, 4).map(x => ({ en: x.q.replace(/___/g, x.ans[0]), fr: '' }));
+    if (!learnt.length) learnt.push(...done4);
     A.setMute(false);
-    replace(Resultat({ mode, ch, okN, total, xp, best, won, gainP, unlocked, guideId, boss: opt.boss, label }));
+    replace(Resultat({ mode, ch, okN, total, xp, best, won, gainP, unlocked, guideId, boss: opt.boss, label, missed: missed.slice(0, 5), learnt }));
   }
   drawHud(); if (mode !== 'duel') render();
   // Carte du Mask avant le duel : son caractère, sa règle, sa devise
@@ -534,11 +543,12 @@ function Resultat(r) {
       r.gainP ? h('li', { class: 'big' }, '🏅 palier ', palier(r.ch), ' / ', PALIERS) : null,
       r.unlocked ? h('li', { class: 'big' }, '🃏 carte gagnée : ', MASKS[CH[r.ch].mask].n) : null,
       !r.won && r.mode !== 'chrono' && r.mode !== 'revisions' ? h('li', {}, 'Il faut 80 % de bonnes réponses pour passer le palier.') : null),
-    r.label && IMG && IMG[r.label] ? h('figure', { class: 'prize' }, h('div', { class: 'flip' }, h('span', { class: 'b' }), h('img', { src: 'img/voc/' + IMG[r.label].f, alt: r.label })), h('figcaption', {}, 'Étiquette gagnée : ', h('b', {}, (IMG[r.label].title || r.label).replace(/\s*-\s*Vintage Matchbox Label.*$/i, '')), ` (${Object.keys(st.labels || {}).length} / ${Object.keys(IMG).length})`)) : null,
+    r.missed && r.missed.length ? h('section', { class: 'learn' }, h('h3', {}, '✎ À retenir'), h('ul', {}, r.missed.map(m => h('li', {}, h('span', { class: 'lq' }, m.q), h('b', {}, m.a), /[a-z]/i.test(m.a) ? h('button', { class: 'ghost', 'aria-label': 'Écouter', onclick: () => A.say(m.a) }, '🔈') : null))))
+      : r.learnt && r.learnt.length ? h('section', { class: 'learn' }, h('h3', {}, r.learnt[0].fr ? '✔ Mots de la séance' : '✔ Phrases de la séance'), h('ul', {}, r.learnt.map(w => h('li', {}, h('b', { class: w.fr ? '' : 'lq' }, w.en), w.fr ? h('span', { class: 'lq' }, w.fr) : null, h('button', { class: 'ghost', 'aria-label': 'Écouter', onclick: () => A.say(w.en) }, '🔈'))))) : null,
     h('div', { class: 'acts' },
       h('button', { class: 'cta', autofocus: true, onclick: () => replace(Jeu(r.boss ? { mode: 'duel', boss: 1 } : { ch: r.ch, mode: r.mode === 'duel' && r.won ? 'seance' : r.mode })) }, '↻ Rejouer'),
       h('button', { class: 'cta ghost2', onclick: () => home() }, '🗺️ Carte')));
-  setTimeout(() => { if (r.won) feedback(r.gainP || r.mode === 'duel' ? 'large' : 'medium', mk, m.c); else A.sfx('lose'); }, 200);
+  setTimeout(() => { if (r.won) { const big = r.gainP || r.mode === 'duel' || r.unlocked; feedback(big ? 'large' : 'medium', mk, m.c); if (big) celebrate(mk, el.querySelector('.hero h2'), m.c); } else A.sfx('lose'); }, 200);
   return { el };
 }
 
@@ -615,8 +625,6 @@ function Collection() {
     h('section', { class: 'cards' }, ids.map(id => { const o = owned(id), m = MASKS[id];
       return h(o ? 'a' : 'div', { class: 'ccard' + (o ? '' : ' locked'), style: { '--mc': m.c }, href: o ? `https://mauktenieb.github.io/insertkoin/fauna-${id}.html` : null, target: '_blank', rel: 'noopener' },
         h('span', { class: 'no' }, 'N° ' + String(m.no).padStart(2, '0')), (o ? mask(id, 'win', 'md') : h('div', { class: 'disc' }, mask(id, 'idle', 'md'))), h('b', { class: 'nm' }, tp(m.n)), o ? h('small', { class: 'fl', 'aria-label': 'Fiche du Mask', title: 'Fiche du Mask' }, '↗') : lockInfo(id)); })),
-    IMG ? h('h3', {}, `Étiquettes : ${Object.keys(st.labels || {}).length} / ${Object.keys(IMG).length}`) : null,
-    IMG ? h('section', { class: 'labels' }, Object.keys(IMG).sort().map(k => (st.labels || {})[k] ? h('figure', { class: 'lab', title: k }, h('img', { src: 'img/voc/' + IMG[k].f, alt: k, loading: 'lazy' }), h('figcaption', {}, (IMG[k].title || k).replace(/\s*-\s*Vintage Matchbox Label.*$/i, ''))) : h('figure', { class: 'lab off', 'aria-label': 'Étiquette à gagner' }, h('span', {}, '?')))) : null,
     navBar('collection'));
   return { el };
 }
@@ -648,7 +656,7 @@ function Reglages() {
     code,
     h('div', { class: 'acts' }, h('button', { class: 'cta ghost2', onclick: () => { code.value = S.exportCode(st); code.select(); } }, '📤 Code'),
       h('button', { class: 'cta ghost2', onclick: () => { try { st = S.importCode(code.value); S.save(st); A.setVolumes(st.settings); code.value = '✔ Progression chargée.'; } catch { code.value = 'Ce code ne marche pas. Recopie-le en entier.'; } } }, '📥 Charger')),
-    h('p', { class: 'credits' }, 'Masks : Korhogo Fauna, Mauk Tenieb. Voix : Kokoro 82M (Apache 2.0), via Internet Archive. Images : étiquettes d\'allumettes d\'époque et collections de musées, domaine public, via Internet Archive. ', h('a', { href: 'CREDITS.md', target: '_blank' }, 'Crédits')),
+    h('p', { class: 'credits' }, 'Masks : Korhogo Fauna, Mauk Tenieb. Voix : Kokoro 82M (Apache 2.0), via Internet Archive. ', h('a', { href: 'CREDITS.md', target: '_blank' }, 'Crédits')),
     navBar('reglages'));
   return { el };
 }
@@ -656,7 +664,7 @@ function Reglages() {
 // ---------- démarrage ----------
 async function boot() {
   A.setVolumes(st.settings);
-  const dl = Promise.all([A.loadVoices(), fetch('img/voc/credits.json').then(r => r.json()).then(j => { IMG = j; }).catch(() => {})]);
+  const dl = Promise.all([A.loadVoices(), Promise.resolve()]);
   document.addEventListener('pointerdown', () => { A.unlock(); const top = stack[stack.length - 1]; const mu = top && (top.music === undefined ? 'musique/sun.mp3' : top.music); if (mu) A.playMusic(mu); }, { once: true });
   push(Carte()); await dl;
   addEventListener('pagehide', () => S.save(st)); document.addEventListener('visibilitychange', () => { if (document.hidden) S.save(st); });

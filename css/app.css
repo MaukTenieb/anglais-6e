@@ -836,3 +836,29 @@ button, .opt, .tok, .mcard, .tile, .act { touch-action: manipulation; }
 .mcard.long .front { font-size: .7em; letter-spacing: -.02em; }
 @media (max-width: 600px) and (orientation: portrait) { .jeu .guide .bubble { white-space: normal !important; overflow: visible !important; -webkit-line-clamp: unset; max-height: none; } .jeu .guide .bubble .tp { white-space: normal; } }
 .mcard.long .tp { white-space: normal; text-align: center; line-height: 1.1; } .mcard.long .tp > span { display: inline; animation: none !important; }
+/* Célébration (game-feel, palier large) */
+.match-fall { position: fixed; top: -40px; z-index: 60; width: 4px; height: 30px; border-radius: 2px; pointer-events: none; background: linear-gradient(var(--hd) 0 7px, #e8c98f 7px); box-shadow: 0 1px 2px rgba(0,0,0,.5); animation: matchFall 2s cubic-bezier(.3,.1,.6,1) forwards; }
+@keyframes matchFall { to { transform: translate(var(--dx), calc(100vh + 80px)) rotate(var(--rot)); } }
+.resultat .hero h2.stamp { animation: stamp .45s cubic-bezier(.2,1.6,.4,1) both .25s; transform-origin: center; }
+@keyframes stamp { 0% { transform: scale(2.2) rotate(-8deg); opacity: 0; } 60% { opacity: 1; } 100% { transform: scale(1) rotate(-2deg); } }
+.calm .resultat .hero h2.stamp { animation: none; }
+@media (min-width: 1000px) and (min-height: 600px) {
+  .screen.resultat { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto auto; column-gap: 4vw; align-items: center; align-content: center; }
+  .screen.resultat > .hero { grid-row: 1 / 3; grid-column: 1; }
+  .screen.resultat > .gains { grid-column: 2; grid-row: 1; align-self: end; }
+  .screen.resultat > .prize { grid-column: 2; grid-row: 2; }
+  .screen.resultat > .prize img { max-height: 22vh; width: auto; }
+  .screen.resultat > .acts { grid-column: 1 / -1; grid-row: 3; }
+  .screen.resultat .hero .mask.actor { width: clamp(220px, 40vh, 420px) !important; }
+}
+/* Récompense pédagogique de fin de séance */
+.resultat .learn { width: min(100%, 560px); margin-inline: auto; padding: 12px 14px; background: #f1e6cf; color: #1f1812; border-radius: 6px; box-shadow: 0 2px 0 rgba(0,0,0,.4); }
+.resultat .learn h3 { margin: 0 0 8px; font: 400 20px/1 'Bebas Neue', sans-serif; letter-spacing: .06em; color: #9e2218; }
+.resultat .learn ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.resultat .learn li { display: flex; align-items: center; gap: 10px; min-height: 40px; border-bottom: 1px dashed rgba(31,24,18,.25); }
+.resultat .learn li b { font-size: 17px; color: #8e1f16; }
+.resultat .learn li .lq { flex: 1; color: #3a2f25; }
+.resultat .learn li button { min-width: 44px; min-height: 40px; color: #1f1812; }
+@media (min-width: 1000px) and (min-height: 600px) { .screen.resultat > .learn { grid-column: 2; grid-row: 2; } }
+
+.resultat .learn li b.lq { color: #1f1812; font-weight: 600; font-size: 15px; }
