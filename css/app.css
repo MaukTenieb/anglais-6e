@@ -539,7 +539,7 @@ h3 { margin: 6px 0 0; font: 400 22px/1 'Bebas Neue', sans-serif; letter-spacing:
 .hp.boss .pal i, .versus .pal.boss i { background: var(--mc); }
 .hp.boss .pal i.burnt, .hp.you .pal i.burnt { background: #4a3b2c; }
 .jeu:not(.mode-duel) .guide .mask { border-radius: 50% / 46%; box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--mc); }
-@media (orientation: landscape) and (max-height: 560px) { .defi .defi-hero { display: none; } .defi > .cta { position: static; } }
+@media (orientation: landscape) and (max-height: 560px) { .defi .defi-hero { gap: 8px; } .defi .defi-hero .mask { width: 44px; } .defi .defi-hero .bubble { padding: 4px 10px; font-size: .9em; } .defi > .cta { position: static; } }
 /* Masks vivants entre deux réponses */
 @keyframes breathe { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-2px) scale(1.015); } }
 .guide .mask:not(.hit):not(.bounce), .trait .mask.xl, .hero .mask { animation: breathe 3.6s ease-in-out infinite; }
@@ -593,3 +593,11 @@ h3 { margin: 6px 0 0; font: 400 22px/1 'Bebas Neue', sans-serif; letter-spacing:
 .decor-ecoute .screen.ecoute { background: linear-gradient(rgba(14,11,9,.62), rgba(14,11,9,.78)), url(../img/decor/ecoute-l.webp) center / cover; }
 @media (orientation: portrait) { .decor-ecoute .screen.ecoute { background-image: linear-gradient(rgba(14,11,9,.62), rgba(14,11,9,.78)), url(../img/decor/ecoute-p.webp); } }
 .mask.vid { position: relative; overflow: hidden; } .mask .mv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; border-radius: inherit; }
+
+/* Jury 11 : Memory en paysage */
+@media (orientation: landscape) and (max-height: 560px) {
+  .screen.mem { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto 1fr; align-content: start; column-gap: 12px; row-gap: 8px; }
+  .screen.mem > .top, .screen.mem > .memory { grid-column: 1 / -1; }
+  .screen.mem > .cta { grid-column: 2; grid-row: 2; width: auto !important; margin: 0; min-height: 44px; padding: 8px 16px; }
+  .mem .memory { width: min(100%, calc((100dvh - 150px) / 2 * .75 * 6 + 50px)) !important; }
+}

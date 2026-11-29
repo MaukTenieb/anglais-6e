@@ -410,7 +410,7 @@ function vocabGens(ch) {
       if (lvl < 3) { // lettres à remettre
         const letters = w.en.replace(/ /g, '␣').split('');
         let sh = r.shuffle(letters); let n = 0; while (sh.join('') === letters.join('') && n++ < 6) sh = r.shuffle(letters);
-        return { key: `v:${w.en}`, ty: 'order', ins: `Écris en anglais : ${w.fr}`, toks: sh, ans: [letters.join(' ')], letters: 1, say: w.en, word: w };
+        return { key: `v:${w.en}`, ty: 'order', ins: `Remets les lettres en ordre : ${w.fr}`, toks: sh, ans: [letters.join(' ')], letters: 1, say: w.en, word: w };
       }
       return typed(`v:${w.en}`, 'Écris le mot anglais.', (/\(/.test(w.fr) ? w.fr : `${w.fr} (${w.gfr.toLowerCase().replace(' (suite)', '')})`), uniq([w.en, ...(w.o.alt || []), ...same(w).map(x => x.en)]), { say: w.en, word: w });
     },
@@ -454,7 +454,9 @@ const EXTRA = {
       if (trap === 'hair') o = [a, `${VOCAB.v1.groups.hair[1].find(x => x[0] === (l === 'long' ? 'short' : 'long'))[1]}, ${VOCAB.v1.groups.hair[1].find(x => x[0] === s)[1]}, ${VOCAB.v1.groups.hair[1].find(x => x[0] === h)[1]}`, `${VOCAB.v1.groups.hair[1].find(x => x[0] === l)[1]}, ${VOCAB.v1.groups.hair[1].find(x => x[0] === s2)[1]}, ${VOCAB.v1.groups.hair[1].find(x => x[0] === h)[1]}`];
       else if (trap === 'clothes') o = [a, wear(c2, cc), wear(c[0], cc2)];
       else o = [a, ...r.sample(Object.values(BODY).filter(z => z !== a), 2)];
-      return choice(`vd:v1.${trap}`, `Lis la description. ${q}`, en, a, r.shuffle(uniq(o)), { say: en }); },
+      const HAIRFR = x => VOCAB.v1.groups.hair[1].find(y => y[0] === x)[1];
+      const why = trap === 'hair' ? `${l} ${s} ${h} hair = des cheveux ${HAIRFR(l)}, ${HAIRFR(s)}, ${HAIRFR(h)}.` : trap === 'clothes' ? `${cc} ${c[0]} = ${wear(c[0], cc)}.` : `She is ${b} = elle est ${BODY[b]}.`;
+      return choice(`vd:v1.${trap}`, `Lis la description. ${q}`, en, a, r.shuffle(uniq(o)), { say: en, why }); },
   ],
   v2: [
     (r) => { const H = HOURS; const h = r.pick(H); return choice('vh:hours', 'Comment dit-on cette heure ?', `${h[0]} (${h[1]})`, h[2][0], r.shuffle(uniq([h[2][0], ...r.sample(H.filter(x => x !== h).map(x => x[2][0]), 3)])), { say: h[2][0] }); },
