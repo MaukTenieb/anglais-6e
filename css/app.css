@@ -876,3 +876,12 @@ button, .opt, .tok, .mcard, .tile, .act { touch-action: manipulation; }
   .screen.jeu:not(.mode-duel) .foot:has(.sol) .cta { position: sticky; bottom: max(8px, env(safe-area-inset-bottom)); z-index: 5; }
   .mcard .front { font-size: 1.25em; }
 }
+/* Téléphone : question collée aux réponses (bloc au pouce), le Mask prend la hauteur libre */
+@media (max-width: 600px) and (orientation: portrait) {
+  .screen.jeu:not(.mode-duel):not(:has(.sol)) .area { justify-content: flex-end !important; }
+  .screen.jeu:not(.mode-duel):not(:has(.sol)) .area > .q { margin-bottom: 0 !important; margin-top: auto !important; }
+  .screen.jeu:not(.mode-duel):not(:has(.sol)) .guide .mask.actor { width: clamp(170px, 52vmin, 260px) !important; }
+}
+@media (max-width: 600px) and (orientation: portrait) { .screen.jeu:not(.mode-duel):not(:has(.sol)) .stage { justify-content: flex-end !important; } .screen.jeu:not(.mode-duel):not(:has(.sol)) .guide .mask.actor { margin-top: 0 !important; } }
+@media (max-width: 600px) and (orientation: portrait) { .screen.jeu:not(.mode-duel):not(:has(.sol)) > .stage { flex: 1 1 auto !important; } .screen.jeu:not(.mode-duel):not(:has(.sol)) > .area { flex: 0 0 auto !important; } }
+@media (max-width: 600px) and (orientation: portrait) { .screen.jeu.mode-duel:not(:has(.sol)) > .stage { flex: 1 1 auto !important; justify-content: flex-end !important; } .screen.jeu.mode-duel:not(:has(.sol)) > .area { flex: 0 0 auto !important; justify-content: flex-end !important; } }
