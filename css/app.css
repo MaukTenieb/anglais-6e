@@ -677,3 +677,15 @@ button, .opt, .tok, .mcard, .tile, .act { touch-action: manipulation; }
 /* Silhouettes : figure en encre sur disque gris chaud */
 .ccard .disc { width: 100%; border-radius: 50% / 46%; background: #8a7f70; box-shadow: 0 0 0 3px var(--inkp), 0 0 0 6px var(--mc); }
 .ccard.locked .disc .mask { filter: brightness(0) opacity(.82) !important; background-color: transparent !important; box-shadow: none !important; }
+/* Jury 16 : paysage, Mask à 60 % de la hauteur de scène, correction dans la colonne des réponses */
+@media (orientation: landscape) and (max-height: 560px) {
+  .jeu:not(.mode-duel):has(.sol) .stage { display: flex !important; grid-row: 2 / 4; }
+  .jeu:not(.mode-duel) .guide .mask.actor, .mode-duel .guide .mask.actor { width: clamp(120px, 52vh, 230px) !important; }
+  .jeu:not(.mode-duel):has(.sol) .guide .mask.actor { width: clamp(110px, 44vh, 200px) !important; }
+  .jeu:not(.mode-duel) .foot:has(.sol) { grid-column: 2 !important; grid-row: 3 !important; max-height: 60dvh; }
+  .jeu:not(.mode-duel):has(.sol) .area { grid-row: 2 !important; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .screen.jeu:not(.mode-duel) { position: relative; }
+  .jeu:not(.mode-duel) .foot:has(.sol) { position: absolute !important; right: 14px; bottom: 10px; left: calc(32% + 32px); max-height: none; grid-row: auto !important; grid-column: auto !important; padding: 10px; background: rgba(14, 11, 9, .94); border-radius: 6px; z-index: 6; box-shadow: 0 -8px 24px rgba(0,0,0,.6); animation: sheet .22s cubic-bezier(.2,.9,.3,1); }
+}
