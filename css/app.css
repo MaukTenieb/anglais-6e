@@ -610,3 +610,11 @@ h3 { margin: 6px 0 0; font: 400 22px/1 'Bebas Neue', sans-serif; letter-spacing:
 .bars .b > i[style*="height: 0%"] > i { height: 100% !important; background: #3b2f25; }
 .line.letters, .line { border-bottom: 2px solid color-mix(in srgb, var(--paper) 70%, transparent); min-height: 52px; }
 .ccard.locked .mask { filter: brightness(0) opacity(.8) !important; }
+/* Jury 13 */
+.ccard.locked .mask { filter: grayscale(1) contrast(1.9) brightness(.42) !important; box-shadow: inset 0 0 0 3px var(--inkp), 0 0 0 3px var(--inkp) !important; }
+@media (orientation: landscape) and (max-height: 560px) {
+  .jeu:has(.sol) .guide .bubble { display: none; }
+  .jeu:has(.sol) .stage { grid-row: 2; }
+  .jeu .foot:has(.sol) { grid-row: 2 / 4; align-self: end; }
+}
+.screen.jeu .area { padding-bottom: 8px; }
