@@ -1,0 +1,22 @@
+{
+ "source": "https://www.education.gouv.fr/sites/default/files/ensel621_annexe3.pdf (classe de sixième, lexique)",
+ "A1": {
+  "famille": ["family","parents","mother","father","brother","sister","uncle","aunt","cousin","child","children"],
+  "nationalités": ["British","English","Irish","Scottish","Welsh","American","Australian","South African","Canadian","Indian","French"],
+  "apparence": ["big","tall","small","young","old","skinny","short","long","hair","blond"],
+  "caractère": ["funny","intelligent","smart","adorable","sporty","nice","beautiful"],
+  "vêtements": ["T-shirt","trousers","jeans","pullover","shoes","shirt","socks","hat","cap","coat","jacket","skirt"],
+  "corps": ["head","arms","foot","feet","hair","eyes","ears","hands","fingers","legs","mouth","face","body"],
+  "métiers": ["policeman","teacher","pilot","driver","engineer","secretary","doctor","dentist","vet","actor","actress","farmer"],
+  "animaux": ["dog","cat","rabbit","horse","mouse","hamster","guinea pig","chicken","hen","sheep","pig","cow"],
+  "quotidien": ["sleep","wake up","get up","eat","have a shower","have a bath","have breakfast","have lunch","play","go to school","do my homework","go to bed"],
+  "maison": ["house","flat","apartment","room","bedroom","living room","kitchen","garden","window","door","wall"],
+  "jeu": ["play","player","card","dice","board game","your turn","start","win","lose"],
+  "aliments": ["breakfast","lunch","dinner","hungry","thirsty","meat","vegetables","tomato","cucumber","fruit","pear","apricot","pineapple","cake","sugar"],
+  "loisirs": ["cinema","bowling","swimming pool","skating rink","stadium","gym","reading","dancing","tennis","singing","horse riding"],
+  "fêtes": ["Thanksgiving","Christmas Eve","Christmas Day","turkey","pudding","crackers","presents","New Year's Day","Saint Patrick's Day"],
+  "géographie": ["country","state","island","continent","ocean","sea","lake","coast","beach","forest","mountains","desert","river","landscape"],
+  "contes": ["fairy tale","story","legend","witch","magic","magician","castle","once upon a time"],
+  "émotions": ["happy","sad","tired","angry","surprised","afraid","scared"]
+ }
+}

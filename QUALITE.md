@@ -139,3 +139,11 @@ Source : programme de langues vivantes, classe de sixième, annexe 3 (https://ww
 
 Chaque fiche de chapitre de vocabulaire affiche sa rubrique Grammaire.
 Contrôles : `node tests/validate.mjs` 0 défaut ; `tests/ui_audit.py` 0 défaut ; `tests/compare.py`, écarts limités aux écrans dont le contenu a changé (fiches, tirage des questions).
+
+### Lexique A1 du programme de 6e (29 nov. 2026)
+`node tests/couverture.mjs` confronte les 184 mots A1 du programme (liste dans tests/programme6e.json, recopiée du texte officiel) au vocabulaire et aux exercices de l'appli. Résultat : 112 sur 184 (61 %), puis 184 sur 184 (100 %).
+Les mots ajoutés passent par tous les types d'exercices : traduction, écoute, lettres, Memory, paires, révisions.
+Nouveaux groupes :
+- Description : les nationalités, les métiers ;
+- Daily life : la journée, le jeu, les lieux de loisirs ;
+- On stage : les fêtes.
