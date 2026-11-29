@@ -596,7 +596,7 @@ function Collection() {
   const el = h('main', { class: 'screen coll' }, topBar(false, 'Collection'),
     h('section', { class: 'cards' }, ids.map(id => { const o = owned(id), m = MASKS[id];
       return h(o ? 'a' : 'div', { class: 'ccard' + (o ? '' : ' locked'), style: { '--mc': m.c }, href: o ? `https://mauktenieb.github.io/insertkoin/fauna-${id}.html` : null, target: '_blank', rel: 'noopener' },
-        h('span', { class: 'no' }, 'N° ' + String(m.no).padStart(2, '0')), mask(id, o ? 'win' : 'idle', 'md'), h('b', { class: 'nm' }, tp(m.n)), o ? h('small', {}, 'Fiche du Mask ↗') : lockInfo(id)); })),
+        h('span', { class: 'no' }, 'N° ' + String(m.no).padStart(2, '0')), (o ? mask(id, 'win', 'md') : h('div', { class: 'disc' }, mask(id, 'idle', 'md'))), h('b', { class: 'nm' }, tp(m.n)), o ? h('small', {}, 'Fiche du Mask ↗') : lockInfo(id)); })),
     navBar('collection'));
   return { el };
 }

@@ -432,7 +432,7 @@ function vocabGens(ch) {
       const inG = r.sample(W.filter(x => x.g === g && x.pos === P0 && !W.some(y => y.g === other && y.en === x.en)), 3);
       const odd = r.pick(W.filter(x => x.g === other && x.pos === P0 && !['short', 'get', 'desk', 'have lunch', 'feel'].includes(x.en) && W.filter(y => y.en === x.en).length === 1));
       if (inG.length < 3 || !odd) return null;
-      return choice(`vo:${ch}.${g}`, `Trouve l'intrus : trois mots appartiennent à « ${VOCAB[ch].groups[g][0]} ».`, '', odd.en, r.shuffle([...inG.map(x => x.en), odd.en]), { why: `${odd.en} appartient à « ${VOCAB[ch].groups[other][0]} ».` });
+      return choice(`vo:${ch}.${g}`, `Trouve l'intrus : trois mots appartiennent au thème « ${VOCAB[ch].groups[g][0]} ».`, '', odd.en, r.shuffle([...inG.map(x => x.en), odd.en]), { why: `${odd.en} appartient à « ${VOCAB[ch].groups[other][0]} ».` });
     },
   ];
 }

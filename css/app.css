@@ -670,3 +670,10 @@ button, .opt, .tok, .mcard, .tile, .act { touch-action: manipulation; }
   .jeu:not(.mode-duel):has(.sol) .stage { display: none; }
   .jeu:not(.mode-duel) .foot:has(.sol) { grid-row: 2 / 4; align-self: stretch; max-height: calc(100dvh - 64px); overflow-y: auto; justify-content: flex-end; }
 }
+/* Jury 16 */
+@media (min-width: 901px) { .screen.jeu { overflow-y: auto !important; max-height: none !important; } .screen.jeu .area { overflow: visible !important; } .screen.jeu .foot:has(.sol) { position: static !important; max-height: none !important; } }
+.ccard.locked .mask { filter: brightness(0) invert(.42) sepia(.35) !important; }
+@media (min-width: 901px) { .screen.jeu > * { flex-shrink: 0; } .screen.jeu .area { min-height: auto !important; } }
+/* Silhouettes : figure en encre sur disque gris chaud */
+.ccard .disc { width: 100%; border-radius: 50% / 46%; background: #8a7f70; box-shadow: 0 0 0 3px var(--inkp), 0 0 0 6px var(--mc); }
+.ccard.locked .disc .mask { filter: brightness(0) opacity(.82) !important; background-color: transparent !important; box-shadow: none !important; }
