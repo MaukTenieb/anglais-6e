@@ -464,6 +464,7 @@ function Jeu(opt) {
     const say = ok && it.ty === 'type' && it.ans.length > 1 ? given : (it.say || (it.ty !== 'pairs' && /[a-z]/i.test(sol || '') ? sol : null));
     if (say) A.say(say);
     if (quick) return;
+    { const bl = document.querySelectorAll('.screen.jeu .blank'); if (sol && it.ty !== 'pairs' && bl.length === 1) { bl[0].textContent = sol; bl[0].classList.add('filled'); } }
     let gone = 0; const next = () => { if (gone++) return; document.removeEventListener('keydown', onKey); delete area.dataset.locked; i++; if (mode === 'duel' && (hp <= 0 || boss <= 0)) return finish(); render(); };
     const cont = h('button', { class: 'cta ' + (ok ? 'ok' : 'ko'), autofocus: true, onclick: next }, 'Continuer');
     const panel = h('div', { class: 'sol ' + (ok ? 'ok' : 'ko'), role: 'status' },
