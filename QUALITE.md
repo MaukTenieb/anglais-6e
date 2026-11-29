@@ -92,3 +92,17 @@ Chaque passage relève les défauts créés par la correction précédente (exem
 | Ordinateur | 3,9 ms | 2,2 ms |
 
   Le gain vient de la profondeur, calculée une fois au chargement au lieu de 16 lectures de texture par pixel, et de la résolution de rendu plafonnée à 1,5. La mémoire occupe 7,2 Mo de texture par Mask affiché. À vérifier sur un vrai téléphone d'entrée de gamme : la chauffe après 15 minutes.
+
+### Game-feel : niveaux d'intensité et flashs (29 nov. 2026)
+- Les quatre niveaux sont réunis dans `feedback()` (js/app.js) :
+
+| Niveau | Bruitage | Étincelles | Secousse | Autre | Événements |
+|---|---|---|---|---|---|
+| Petit | ok | 6 | — | — | bonne réponse |
+| Moyen | combo | 14 | 0,35 | — | série, séance réussie |
+| Grand | win | 34 | 0,8 | célébration : 46 allumettes qui tombent, 3 élans du Mask, titre tamponné | palier, duel gagné, Mask gagné |
+| Erreur | bad | — | 0,3 | recul secoué du Mask | erreur |
+
+- Option « Secousses et étincelles » coupée, ou système réglé sur « moins d'animations » : plus d'étincelles, de secousse, de célébration, de Mask animé ni de lueur (classe `calm`).
+- Flashs : la lueur de la barre et de l'allumette dure 0,6 s et part une fois par bonne réponse. Le jeu impose au moins une validation entre deux bonnes réponses, ce qui reste sous la limite WCAG 2.3.1 de 3 flashs par seconde.
+- Pas de gel de l'image : les secousses durent moins de 0,4 s et ne bloquent pas la saisie.
