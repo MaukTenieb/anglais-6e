@@ -116,7 +116,7 @@ export const MONTHS = [['January', 'janvier', 31], ['February', 'février', 28],
 const CONTR = [[/\bdon't\b/g, 'do not'], [/\bdoesn't\b/g, 'does not'], [/\bisn't\b/g, 'is not'], [/\baren't\b/g, 'are not'], [/\bi'm\b/g, 'i am'], [/\byou're\b/g, 'you are'], [/\bwe're\b/g, 'we are'], [/\bthey're\b/g, 'they are'], [/\bcan't\b/g, 'cannot'], [/\bcan not\b/g, 'cannot'], [/\bhe's (\w+ing)\b/g, 'he is $1'], [/\bshe's (\w+ing)\b/g, 'she is $1'], [/\bit's (\w+ing)\b/g, 'it is $1'], [/\bwasn't\b/g, 'was not'], [/\bweren't\b/g, 'were not']];
 export function norm(s) {
   let t = String(s).toLowerCase().normalize('NFC').replace(/[’‘`´]/g, "'").replace(/[“”]/g, '"')
-    .replace(/[.!?;:,"]+/g, ' ').replace(/\s+/g, ' ').trim();
+    .replace(/[.!?;:,"]+/g, ' ').replace(/(\w)-(\w)/g, '$1 $2').replace(/\s+/g, ' ').trim();
   for (const [re, r] of CONTR) t = t.replace(re, r);
   return t;
 }

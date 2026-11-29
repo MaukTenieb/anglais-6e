@@ -315,7 +315,7 @@ function Jeu(opt) {
     showSol(it, ok, near, given);
   }
   function showSol(it, ok, near, given, quick) {
-    const sol = it.ty === 'pairs' ? null : (it.ty === 'order' && it.letters ? it.ans[0].replace(/ /g, '').replace(/␣/g, ' ') : it.ans[0]);
+    const sol = it.ty === 'pairs' ? null : (it.ty === 'order' && it.letters ? it.ans[0].replace(/ /g, '').replace(/␣/g, ' ') : it.ans[0].replace(/ ([.?!])$/, '$1'));
     const say = ok && it.ty === 'type' && it.ans.length > 1 ? given : (it.say || (it.ty !== 'pairs' && /[a-z]/i.test(sol || '') ? sol : null));
     if (say) A.say(say);
     if (quick) return;

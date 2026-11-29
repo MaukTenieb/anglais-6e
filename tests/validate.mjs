@@ -21,7 +21,8 @@ for (const c of CHAPTERS) {
       else if (!it.opts.includes(it.ans[0])) fail('réponse absente des options');
       else if (new Set(it.opts.map(norm)).size !== it.opts.length) fail('options en double');
     }
-    if (it.ty === 'order') { const a = it.ans[0].split(' ').sort().join('|'), t = it.toks.slice().sort().join('|'); if (a !== t) fail('jetons ≠ réponse'); if (it.toks.length < 2) fail('un seul jeton'); }
+    if (it.ty === 'order') { const a = it.ans[0].toLowerCase().split(' ').sort().join('|'), t = it.toks.map(x => x.toLowerCase()).sort().join('|');
+      for (const alt of it.ans.slice(1)) if (alt.toLowerCase().split(' ').sort().join('|') !== t) fail('variante ≠ jetons'); if (a !== t) fail('jetons ≠ réponse'); if (it.toks.length < 2) fail('un seul jeton'); }
     if (it.ty === 'type' && (!it.ans.length || it.ans.some(a => !a))) fail('réponse vide');
     if (it.ty === 'pairs') { if (it.pairs.length < 3) fail('moins de 3 paires'); }
     if (it.q && /___/.test(it.q) === false && it.ty !== 'pairs' && it.ty !== 'order' && !it.listen && it.gi !== undefined && false) fail('trou');

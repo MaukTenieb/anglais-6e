@@ -4,6 +4,8 @@ Indicateurs mesurés, du plus récent au plus ancien. Chaque lot ajoute sa secti
 
 ## Lot 1 — 29 nov. 2026
 
+Résultat de clôture : audit final à froid, 210 exercices tirés au hasard, 203 sans défaut, soit 96,7 % (Wilson 95 % : 93.3 à 98.4 %). Son bloquant (explication de travelled) et ses mineurs sont corrigés, puis vérifiés par un dernier garde-barrière.
+
 ### Structure des exercices
 `node tests/validate.mjs 3000` : 45 000 exercices tirés, 0 défaut de structure (options, réponse présente, jetons, valeurs vides).
 
@@ -30,7 +32,20 @@ Indicateurs mesurés, du plus récent au plus ancien. Chaque lot ajoute sa secti
 - Sans défaut : 165, soit 78,6 % (Wilson 95 % : 72.5 à 83.6 %).
 - Bloquants : 11 (5,2 %). Mineurs : 34.
 - Familles corrigées : possessif sans possesseur imposé, heures digitales en « oh », variantes britanniques (exercise book, microphone, rubber, ground), doublons de réponses, explications qui nomment le repère, calques (« of my school »), phrases peu naturelles, ponctuation des remises en ordre, phrase lue, mots français sans contexte, article ambigu.
-- Garde-barrière : une seconde instance relit 330 exercices tirés après correction.
+- Chaque correction passe ensuite par une instance indépendante (garde-barrière), sur des exercices tirés après correction.
+
+| Passage | Jugés | Sans défaut | Wilson 95 % | Bloquants | Mineurs |
+|---|---|---|---|---|---|
+| Audit initial | 210 | 165 (78.6 %) | 72.5 à 83.6 % | 11 | 34 |
+| Garde-barrière 1 | 330 | 287 (87.0 %) | 82.9 à 90.2 % | 1 | 42 |
+| Garde-barrière 2 | 360 | 340 (94.4 %) | 91.6 à 96.4 % | 2 | 18 |
+| Garde-barrière 3 | 300 | 289 (96.3 %) | 93.6 à 97.9 % | 1 | 10 |
+| Contrôle ciblé 4 | 120 | 99 (82.5 %) | 74.7 à 88.3 % | 1 | 20 |
+| Contrôle ciblé 5 | 80 | 68 (85.0 %) | 75.6 à 91.2 % | 3 | 9 |
+| Contrôle ciblé 6 | 80 | 76 (95.0 %) | 87.8 à 98.0 % | 1 | 3 |
+| Audit final, à froid, graine neuve | 210 | 203 (96.7 %) | 93.3 à 98.4 % | 1 | 6 |
+
+Chaque passage relève les défauts créés par la correction précédente (exemples : « 6 p.m.. », « Mes bureaus », « We love us »). Ils sont corrigés au passage suivant.
 
 ### Apprenants simulés
 `node tests/simulate.mjs 60` : 60 élèves, 30 jours, une séance et des révisions par jour. Le modèle d'élève est une hypothèse : il mesure le réglage de la difficulté, pas l'apprentissage réel.
@@ -50,4 +65,4 @@ Indicateurs mesurés, du plus récent au plus ancien. Chaque lot ajoute sa secti
 
 ### Écarts connus
 - Séries de 4 erreurs : le filet ramène un exercice plus simple après 2 erreurs ; la cible de 3 au plus reste à atteindre.
-- Voix pré-enregistrées : en cours (Kokoro, environ 1 300 phrases) ; les autres phrases passent par la voix du navigateur.
+- Voix pré-enregistrées : 1 300 phrases sur 1 300 retenues (mots, exemples, phrases fixes), Kokoro, lexique complété pour les prénoms, possessifs et nombres ; contrôle de volume sur 25 fichiers tirés au hasard, 0 silencieux. Les phrases construites au tirage passent par la voix du navigateur.
