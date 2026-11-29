@@ -218,3 +218,150 @@ h3 { margin: 6px 0 0; font: 400 22px/1 'Bebas Neue', sans-serif; letter-spacing:
   .chap .hero { flex-direction: row; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) { .tp.roll > span, .combo.hot { animation: none; } .progress i { transition: none; } }
+
+/* ===== DA : étiquettes de boîtes d'allumettes, salle d'arcade sombre =====
+   Le papier imprimé (#efe3c8), l'encre (#1f1812) et la couleur du Mask comme seconde encre.
+   Les paliers sont des allumettes : tête rouge quand elles sont gagnées. */
+:root { --paper: #efe3c8; --paper2: #e6d6b3; --inkp: #1f1812; --red: #c8322b; --wood: #d9b37a; }
+.tile, .ccard, .trait, .q {
+  background-color: var(--paper); color: var(--inkp);
+  background-image: radial-gradient(color-mix(in srgb, var(--mc) 22%, transparent) 1px, transparent 1.4px), linear-gradient(180deg, rgba(255,255,255,.35), rgba(0,0,0,.05));
+  background-size: 5px 5px, 100% 100%;
+  border: 0; box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 5px var(--inkp), inset 0 0 0 8px var(--paper), inset 0 0 0 10px var(--mc), 0 10px 22px -12px #000;
+}
+.tile { padding: 16px 14px 12px; border-radius: 4px; transform: rotate(var(--rot, 0deg)); transition: transform .14s cubic-bezier(.3, 1.6, .5, 1); }
+.tile::before { display: none; }
+.tile:hover { transform: rotate(0deg) translateY(-3px) scale(1.02); border: 0; }
+.tile:active { transform: scale(.96); }
+.tile .mask.sm { border-radius: 50% / 46%; box-shadow: 0 0 0 3px var(--inkp), 0 0 0 6px var(--mc); background-color: color-mix(in srgb, var(--mc) 35%, #1a120c); margin: 4px 6px 2px; width: calc(100% - 12px); }
+.tile .no { top: 12px; left: 14px; color: var(--paper); background: var(--inkp); padding: 2px 6px 0; border-radius: 2px; text-shadow: none; font-size: 17px; }
+.tile .tt { font: 400 clamp(17px, 2.4vmin, 21px)/1.05 'Bebas Neue', Impact, sans-serif; letter-spacing: .04em; text-align: center; color: var(--inkp); }
+.tile.gold { box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 5px var(--inkp), inset 0 0 0 8px var(--paper), inset 0 0 0 10px #c99a2e, 0 0 26px -6px #ffcf5a; }
+.tile.boss { --rot: 0deg; background-color: #2a2420; color: var(--paper); }
+.tile.boss .tt { color: var(--paper); }
+.tile.locked { filter: grayscale(.85) brightness(.6); }
+
+/* paliers : allumettes */
+.pal { gap: 5px; justify-content: center; align-items: flex-end; height: 22px; }
+.pal i { flex: 0 0 5px; height: 18px; border-radius: 2px; background: var(--wood); position: relative; }
+.pal i::after { content: ''; position: absolute; left: -2px; top: -5px; width: 9px; height: 9px; border-radius: 50% 50% 45% 45%; background: #3b2b22; }
+.pal i.on::after { background: var(--red); box-shadow: 0 0 0 1px #7d1712 inset; }
+.hero .pal i, .list .pal i { height: 22px; flex-basis: 6px; }
+.list .pal { width: auto; }
+
+/* question imprimée sur papier */
+.q { border-radius: 4px; font-size: 1.22em; padding: 20px 22px; }
+.q .pic { border-color: var(--paper); box-shadow: 0 0 0 2px var(--inkp), 0 6px 14px -6px #000; }
+.q .ghost { color: var(--inkp); }
+.blank { border-bottom-color: var(--red); }
+.tag { margin: 0; font-weight: 600; color: var(--gold); text-align: center; }
+
+/* le Mask cligne, encaisse, se fige (hit-stop) */
+.mask.hit { animation: hitstop .22s steps(1) 1, recoil .35s .12s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes hitstop { 0% { filter: brightness(2.2) saturate(0); } 100% { filter: none; } }
+@keyframes recoil { 0% { transform: translateX(10px) scale(.94); } 100% { transform: none; } }
+.guide .mask.bounce { animation: squash .32s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes squash { 0% { transform: scale(1.12, .88); } 60% { transform: scale(.95, 1.06); } 100% { transform: none; } }
+
+/* carte de duel */
+.trait { margin: auto 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 22px 20px; border-radius: 4px; text-align: center; }
+.trait h2 { margin: 4px 0 0; font: 400 clamp(34px, 7vmin, 48px)/1 'Bebas Neue', sans-serif; letter-spacing: .05em; color: var(--inkp); }
+.trait q { font-style: italic; font-weight: 600; color: color-mix(in srgb, var(--mc) 55%, var(--inkp)); }
+.trait p { margin: 0; max-width: 34em; font-weight: 600; }
+.trait .hint { color: #5a4a3a; font-weight: 400; }
+.trait .mask.xl { border-radius: 50% / 46%; box-shadow: 0 0 0 4px var(--inkp), 0 0 0 8px var(--mc); }
+.veil { position: absolute; inset: -6px; display: grid; place-items: center; font-size: 38px; letter-spacing: .4em; backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px); background: color-mix(in srgb, #ff7043 16%, transparent); border-radius: 16px; animation: flutter 2s ease-in forwards; pointer-events: none; }
+@keyframes flutter { 85% { opacity: 1; } 100% { opacity: 0; } }
+.choices { position: relative; }
+.qtimer { height: 8px; border-radius: 4px; background: var(--panel2); overflow: hidden; }
+.qtimer i { display: block; height: 100%; background: linear-gradient(90deg, var(--ko), var(--gold)); transform-origin: left; animation: drain linear forwards; }
+@keyframes drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.popnum.mirror, .popnum.time { color: #9fd7ff; }
+.mic.on { animation: pulse .6s ease-in-out infinite alternate; background: var(--ko); }
+.heard { text-align: center; color: var(--dim); min-height: 1.4em; margin: 0; }
+.hum { font-size: .95em; }
+
+/* collection : étiquettes */
+.ccard { border-radius: 4px; padding: 16px 12px 12px; color: var(--inkp); }
+.ccard .mask { border-radius: 50% / 46%; box-shadow: 0 0 0 3px var(--inkp), 0 0 0 6px var(--mc); }
+.ccard .no { color: var(--paper); background: var(--inkp); padding: 2px 6px 0; top: 12px; left: 12px; }
+.ccard b { font: 400 21px/1.05 'Bebas Neue', sans-serif; letter-spacing: .04em; }
+.ccard small { color: #5a4a3a; }
+.ccard.locked { filter: grayscale(1) brightness(.55); }
+
+/* entrée du jeu : l'écran s'allume, une seule fois par partie */
+.screen.jeu { animation: poweron .38s cubic-bezier(.2, .9, .3, 1); }
+@keyframes poweron { 0% { clip-path: inset(49.5% 0 49.5% 0); filter: brightness(3); } 60% { clip-path: inset(0 0 0 0); filter: brightness(1.4); } 100% { filter: none; } }
+@media (prefers-reduced-motion: reduce) { .screen.jeu, .tile, .mask.hit, .guide .mask.bounce { animation: none; transition: none; } }
+
+.hp.boss small { font: 400 15px/16px 'Bebas Neue', sans-serif; letter-spacing: .06em; color: #fff; }
+.welcome { align-items: center; }
+.welcome .bubble { font-weight: 600; }
+
+/* ===== Passe jury : papier partout, pictos d'époque, pouce, paysage ===== */
+.tp { padding-top: .16em; margin-top: -.16em; }
+.tile .tt { line-height: 1.2; }
+.tile .mn { display: block; text-align: center; font: 600 11.5px/1.2 Archivo, sans-serif; color: color-mix(in srgb, var(--mc) 45%, var(--inkp)); }
+.tile.boss .mn { color: var(--paper); }
+/* grattoir sur la tranche de la boîte */
+.tile::after { content: ''; position: absolute; top: 12px; bottom: 12px; right: -5px; width: 7px; border-radius: 2px; background: repeating-linear-gradient(0deg, #6b3322 0 2px, #3a1a12 2px 4px); box-shadow: 1px 0 0 #000; }
+/* réponses et bulles imprimées */
+.opt, .tok { background: var(--paper); color: var(--inkp); border: 0; border-radius: 3px; box-shadow: inset 0 0 0 2px var(--inkp), 0 3px 0 #000; }
+.opt:hover:not(:disabled) { box-shadow: inset 0 0 0 2px var(--inkp), inset 0 0 0 5px var(--mc), 0 3px 0 #000; }
+.opt.sel { background: #f6e7a8; }
+.opt.good { background: #cfe8b9; box-shadow: inset 0 0 0 3px #3e6e33, 0 3px 0 #000; }
+.opt.wrong { background: #f2c2b8; box-shadow: inset 0 0 0 3px #9c2a22, 0 3px 0 #000; }
+.opt:disabled:not(.good):not(.wrong) { opacity: .55; }
+.bubble { border-radius: 3px; background: var(--panel2); border: 0; box-shadow: inset 0 0 0 1px #3a3128; }
+.line { border-bottom-color: #4a3f33; }
+/* pictos teintés comme des tampons d'époque */
+.nav .ic, .stats span, .act .ic, .kpi .ic, .chip { filter: grayscale(1) sepia(1) saturate(2.2) hue-rotate(-12deg) brightness(.95); }
+.nav button.on .ic, .chip.on { filter: none; }
+/* duel : face-à-face */
+.mode-duel .stage { flex-direction: row; align-items: center; justify-content: space-between; }
+.mode-duel .guide { order: 2; flex-direction: column; align-items: flex-end; gap: 6px; flex: 1; }
+.mode-duel .guide .mask { width: clamp(110px, 30vmin, 190px); border-radius: 50% / 46%; box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--mc); }
+.mode-duel .guide .bubble { max-width: 100%; }
+.mode-duel .hud { order: 1; flex-direction: column; align-items: flex-start; gap: 10px; flex: 1; }
+.hp.boss { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; height: auto; max-width: none; background: none; overflow: visible; }
+.hp.boss b { font: 400 22px/1 'Bebas Neue', sans-serif; letter-spacing: .05em; color: var(--mc); }
+.hp.boss small { font: 400 13px/1 'DM Mono', monospace; color: var(--dim); padding: 0; }
+.hp.boss .pal { justify-content: flex-start; flex-wrap: wrap; height: auto; }
+.pal i.burnt::after { background: #111; box-shadow: 0 -3px 4px -1px #777; }
+.pal i.burnt { background: #4a3b2c; }
+.hp.you { font-size: 1.3em; }
+.muted .q .ghost, .muted .sol .ghost, .muted .bigsay { display: none; }
+/* écoute continue */
+.ex li.on { box-shadow: inset 0 0 0 2px var(--mc); background: var(--panel2); }
+/* téléphone en portrait : réponses sous le pouce */
+@media (orientation: portrait) and (max-width: 600px) {
+  .jeu .area { justify-content: flex-end; }
+  .jeu .area > .q, .jeu .area > .bigsay, .jeu .area > .trait, .jeu .area > .tag { margin-bottom: auto; }
+  .jeu .area > .tag { margin-bottom: 0; }
+  .opt { min-height: 62px; }
+}
+/* défi : rangée de Masks qui défile, bouton toujours visible */
+.defi .chips:first-of-type { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+.defi .chips:first-of-type .chip { scroll-snap-align: start; flex: none; padding-right: 6px; }
+.defi .chips:first-of-type .chip:not(.on) .tp { display: none; }
+.defi .chips:first-of-type .chip.on { padding-right: 14px; max-width: 70vw; }
+.defi > .cta { position: sticky; bottom: calc(76px + env(safe-area-inset-bottom)); }
+/* memory : la grille tient dans l'écran */
+.mem .memory { grid-template-columns: repeat(var(--cols, 4), 1fr); }
+.mem .mcard { aspect-ratio: auto; height: clamp(70px, calc((100dvh - 300px) / var(--rows, 3)), 170px); }
+/* paysage : la barre devient un rail à gauche */
+@media (orientation: landscape) and (max-height: 560px) {
+  .nav { top: 0; bottom: 0; right: auto; width: 64px; flex-direction: column; justify-content: center; padding: 6px; background: var(--bg); box-shadow: 1px 0 0 #2a241d; }
+  .nav button { flex: 0 0 auto; min-height: 48px; }
+  .nav small { display: none; }
+  .screen { padding-left: calc(76px + env(safe-area-inset-left)); padding-bottom: 12px; }
+  .screen.jeu, .screen.resultat { padding-left: max(14px, env(safe-area-inset-left)); }
+  .mem .mcard { height: clamp(60px, calc((100dvh - 150px) / 2), 140px); }
+  .defi > .cta { bottom: 10px; }
+  .mode-duel .guide .mask { width: clamp(80px, 22vh, 120px); }
+}
+@media (min-width: 900px) and (min-height: 640px) { .mem .mcard { height: clamp(90px, calc((100dvh - 320px) / 2), 190px); } }
+
+.hp.boss .pal i { position: relative; inset: auto; width: auto; transition: none; background: var(--wood); }
+.hp.boss .pal i.burnt { background: #4a3b2c; }
+@media (orientation: landscape) and (max-height: 560px) { .mem .hero { display: none; } .mem .mcard { height: clamp(56px, calc((100dvh - 150px) / 2), 140px); } }

@@ -23,7 +23,11 @@ Le jeu combine quatre méthodes :
 
 ## Modes
 
-Carte, Écoute, Séance, Chrono (60 s), Duel contre Grand Colonel, Memory, Révisions, Défi (chapitre et type d'exercice au choix), Collection des Masks, Progrès, Réglages.
+Carte, Écoute (règle et exemples à la suite, voix du Mask), Séance (avec oral au micro en vocabulaire), Chrono (60 s, Malika), Duel, Memory, Révisions (Auvergne), Défi (chapitre et type d'exercice au choix), Collection des Masks, Progrès, Réglages.
+
+## Les Masks en duel
+
+Chaque chapitre se conclut par un duel contre son Mask. Chaque Mask joue avec le trait de sa fiche Korong! : Unkle Maukie frappe sur un tambour qui accélère, Tsui Pen cache les réponses sous des papillons, Naphta embrase une attaque sur quatre, Maiden Call fait sonner son téléphone, Truce oppose deux raquettes en miroir, Silent Pact joue en silence, Aube referme son armure, Cadaver Synod frappe plus fort quand tu mènes. Grand Colonel, boss final, mélange toutes les leçons. Les paliers et les points de vie des Masks sont des allumettes.
 
 ## Contrôles
 

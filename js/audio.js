@@ -1,4 +1,6 @@
 // Son (skill audio-design) : trois bus (musique, effets, voix), curseurs au carré, la musique baisse sous la voix.
+let muted = false;
+export function setMute(v) { muted = !!v; if (v) stopVoice(); }
 let ctx, bus = {}, idx = null, music = null, settings = { music: .5, sfx: .8, voice: 1, webvoice: 1 };
 const gain01 = v => Math.max(0, Math.min(1, v)) ** 2;
 
@@ -20,7 +22,7 @@ export async function loadVoices() { try { idx = await (await fetch('voix/index.
 let current = null;
 function duck(on) { if (!ctx) return; const t = ctx.currentTime; bus.duck.gain.cancelScheduledValues(t); bus.duck.gain.setTargetAtTime(on ? 0.25 : 1, t, on ? 0.02 : 0.25); }
 export function say(text, { fr = false } = {}) {
-  if (!text) return Promise.resolve();
+  if (!text || muted) return Promise.resolve();
   ensure(); stopVoice();
   const k = fr ? 'FR:' + text : text;
   const file = idx && idx[k];
@@ -64,8 +66,13 @@ const SFX = {
   coin: t => { tone(988, t, .07); tone(1319, t + .07, .25); },
   flip: t => tone(520, t, .05, 'triangle', .1, 760),
   tick: t => tone(1500, t, .02, 'square', .04),
+  drum: t => { tone(90, t, .12, 'sine', .35, 45); tone(180, t, .03, 'triangle', .08); },
+  buzz: t => { for (let k = 0; k < 6; k++) tone(118 + k * 3, t + k * .05, .3, 'sawtooth', .03); },
 };
-export function sfx(name) { ensure(); const f = SFX[name]; if (f) f(ctx.currentTime + .01); }
+export function sfx(name) { if (muted) return; ensure(); const f = SFX[name]; if (f) f(ctx.currentTime + .01); }
+
+// Auvergne fredonne : note grave pour la gauche, note aiguë pour la droite
+export function hum(left) { ensure(); const f = left ? 196 : 784; tone(f, ctx.currentTime + .02, .5, 'sine', .25); tone(f * 1.5, ctx.currentTime + .25, .45, 'sine', .12); }
 
 // Musique d'ambiance (fichier libre de droits, en boucle, sur le bus musique)
 export function playMusic(url) {

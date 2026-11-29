@@ -11,6 +11,9 @@ Le dépôt embarque [awesome-gamedev-agent-skills](https://github.com/gamedev-sk
 | Option pour réduire secousses et étincelles | `st.settings.motion`, `js/app.js:54` ; `prefers-reduced-motion` dans `css/app.css` |
 | Courbe en dépassement (`back`) pour les apparitions | `.popnum`, `.progress i` : `cubic-bezier(.2, 1.6, .4, 1)` |
 | Deux à trois canaux par événement | son + étincelles + nombre ; secousse réservée aux impacts |
+| Hit-stop sur les coups | `hitstop()` : le Mask se fige en blanc 0,22 s puis recule, à chaque coup porté en duel |
+| Écrasement et étirement | rebond du Mask à chaque bonne réponse (`.bounce`, `@keyframes squash`) |
+| Un seul moment orchestré à l'ouverture | allumage façon tube cathodique au début de chaque partie (`@keyframes poweron`) |
 
 ## game-ui-ux
 
@@ -23,6 +26,13 @@ Le dépôt embarque [awesome-gamedev-agent-skills](https://github.com/gamedev-sk
 | Contrôle de mise en page sur plusieurs formats | `tests/screens.py` : ordinateur, téléphone en portrait, téléphone en paysage |
 | Disposition propre au paysage | `css/app.css:168` : Mask à gauche, exercice à droite |
 | Cibles tactiles de 44 px au moins | boutons `.opt`, `.tok`, `.nav button`, `.ghost` |
+
+## Conception des duels (genre « boss », skill game-ai)
+
+| Règle | Application |
+|---|---|
+| Chaque adversaire a une signature lisible et une contre-stratégie | `TRAITS`, `js/app.js` : un trait par Mask, annoncé sur sa carte avant le duel |
+| La jauge de l'adversaire se lit d'un coup d'œil | allumettes qui s'éteignent à chaque coup |
 
 ## save-systems
 

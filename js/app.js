@@ -10,7 +10,7 @@ const h = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
     if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
-    else if (k === 'style' && typeof v === 'object') Object.assign(e.style, v); else if (v !== false && v != null) e.setAttribute(k, v);
+    else if (k === 'style' && typeof v === 'object') for (const [sk, sv] of Object.entries(v)) { if (sk.startsWith('--')) e.style.setProperty(sk, sv); else e.style[sk] = sv; } else if (v !== false && v != null) e.setAttribute(k, v);
   }
   for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c));
   return e;
@@ -53,6 +53,7 @@ const tp = (txt, cls = '') => h('span', { class: 'tp ' + cls }, h('span', {}, tx
 let trauma = 0, shakeEl = null;
 function shake(el, amount) { if (!st.settings.motion) return; shakeEl = el; trauma = Math.min(1, trauma + amount); }
 let last = performance.now(), t0 = 0;
+setInterval(() => { document.querySelectorAll('.mask').forEach(m => { const f = +m.dataset.face; if ((f === 0 || f === 2 || f === 3) && Math.random() < .28) { setFace(m, 1); setTimeout(() => setFace(m, f), 140); } }); }, 1700);
 (function loop(now) {
   const dt = (now - last) / 1000; last = now;
   if (trauma > 0 && shakeEl) {
@@ -71,6 +72,7 @@ function burst(el, n, color) {
     document.body.append(p); setTimeout(() => p.remove(), 700);
   }
 }
+function hitstop(el) { if (!st.settings.motion) return; el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }
 function pop1(el, txt, cls = '') { const r = el.getBoundingClientRect(); const p = h('b', { class: 'popnum ' + cls, style: { left: r.left + r.width / 2 + 'px', top: r.top + 'px' } }, txt); document.body.append(p); setTimeout(() => p.remove(), 900); }
 // Trois niveaux : petit (bonne réponse), moyen (combo, coup en duel), grand (victoire, palier)
 function feedback(tier, el, color = '#ffd54f') {
@@ -106,13 +108,20 @@ function Carte() {
   const draw = () => {
     const tiles = CHAPTERS.map((c, i) => {
       const p = palier(c.id);
-      return h('button', { class: 'tile' + (p >= PALIERS ? ' gold' : ''), style: { '--mc': MASKS[c.mask].c }, onclick: () => { A.unlock(); A.sfx('tap'); push(Chapitre(c.id)); } },
+      return h('button', { class: 'tile' + (p >= PALIERS ? ' gold' : ''), style: { '--mc': MASKS[c.mask].c, '--rot': `${((i * 37) % 7 - 3) * 0.45}deg` }, onclick: () => { A.unlock(); A.sfx('tap'); push(Chapitre(c.id)); } },
         h('span', { class: 'no' }, String(i + 1).padStart(2, '0')),
         mask(c.mask, p >= PALIERS ? 'win' : 'idle', 'sm'),
-        h('span', { class: 'tt' }, tp(c.t)),
+        h('span', { class: 'tt' }, tp(c.t)), h('small', { class: 'mn' }, MASKS[c.mask].n),
         h('span', { class: 'pal' }, Array.from({ length: PALIERS }, (_, k) => h('i', { class: k < p ? 'on' : '' }))));
     });
-    el.replaceChildren(topBar(false), h('section', { class: 'grid' }, tiles), navBar('carte'));
+    const ready = CHAPTERS.filter(c => palier(c.id) >= 3).length, gc = MASKS.grand_colonel;
+    tiles.push(h('button', { class: 'tile boss' + (ready >= 5 ? '' : ' locked'), style: { '--mc': gc.c }, disabled: ready < 5, onclick: () => { A.sfx('tap'); push(Jeu({ mode: 'duel', boss: 1 })); } },
+      h('span', { class: 'no' }, '★'), mask('grand_colonel', ready >= 5 ? 'angry' : 'idle', 'sm'), h('span', { class: 'tt' }, tp(ready >= 5 ? gc.n : `${gc.n} : ${ready} / 5 chapitres au palier 3`)),
+      h('span', { class: 'pal' }, Array.from({ length: 5 }, (_, k) => h('i', { class: k < Math.min(5, ready) ? 'on' : '' })))));
+    const first = !st.seen ? h('section', { class: 'hero row welcome' }, mask('unkle_maukie', 'win', 'md'),
+      h('p', { class: 'bubble' }, 'Chaque étiquette est une leçon, gardée par un Mask. Gagne ses allumettes : écoute, séance, puis duel.'),
+      h('button', { class: 'ghost', 'aria-label': 'Fermer', onclick: () => { st.seen = 1; S.save(st); draw(); } }, '✕')) : null;
+    el.replaceChildren(...[topBar(false), first, h('section', { class: 'grid' }, tiles), navBar('carte')].filter(Boolean));
     fitAll(el);
   };
   draw();
@@ -134,7 +143,7 @@ function Chapitre(id) {
       act('🎧', 'Écoute', () => push(Ecoute(id))),
       act('▶️', 'Séance', () => push(Jeu({ ch: id, mode: 'seance' }))),
       act('⏱️', 'Chrono', () => push(Jeu({ ch: id, mode: 'chrono' }))),
-      act('⚔️', p >= 3 ? 'Duel' : 'Duel (palier 3)', () => push(Jeu({ ch: id, mode: 'duel' })), p < 3),
+      act('⚔️', p >= 3 ? `Duel contre ${m.n}` : 'Duel : palier 3', () => push(Jeu({ ch: id, mode: 'duel' })), p < 3),
       isVoc ? act('🃏', 'Memory', () => push(Memory(id))) : null),
     navBar(''));
   return { el, enter() { }, refresh() { replace(Chapitre(id)); } };
@@ -152,12 +161,42 @@ function Ecoute(id) {
     w && IMG[w.en] ? h('img', { src: 'img/voc/' + IMG[w.en].f, alt: '', loading: 'lazy' }) : null,
     h('button', { class: 'say', onclick: () => speak(en) }, '🔊 ', h('b', {}, en)), h('small', {}, fr))));
   const groups = c.kind === 'v' ? h('p', { class: 'hint' }, Object.values(VOCAB[id].groups).map(g => g[0]).join(' · ')) : null;
+  let playing = false;
+  const all = h('button', { class: 'cta', onclick: async () => {
+    if (playing) { playing = false; A.stopVoice(); return; } playing = true; all.textContent = '⏹ Arrêter';
+    const lis = [...exList.querySelectorAll('li')];
+    for (let k = 0; k < lis.length && playing; k++) { lis.forEach(l => l.classList.remove('on')); lis[k].classList.add('on'); lis[k].scrollIntoView({ block: 'center', behavior: st.settings.motion ? 'smooth' : 'auto' }); setFace(mk, 'side'); await A.say(ex[k][0]); await new Promise(r => setTimeout(r, 1400)); }
+    lis.forEach(l => l.classList.remove('on')); setFace(mk, 'win'); playing = false; all.textContent = '▶️ Écouter toute la leçon'; } }, '▶️ Écouter toute la leçon');
   const el = h('main', { class: 'screen ecoute', style: { '--mc': m.c } }, topBar(true, 'Écoute'),
     h('section', { class: 'hero row' }, mk, h('p', { class: 'bubble' }, c.kind === 'v' ? 'Écoute chaque mot, puis répète-le à voix haute.' : 'Écoute la règle, puis répète chaque exemple à voix haute.')),
-    groups, ...blocks, exList,
+    groups, ...blocks, all, exList,
     h('button', { class: 'cta', onclick: () => replace(Jeu({ ch: id, mode: 'seance' })) }, '▶️ Séance'));
   return { el };
 }
+
+// ---------- Caractères des Masks en duel (transposés de leurs fiches Korong!) ----------
+const TRAITS = {
+  unkle_maukie: { t: 'Frappe sur le temps d\'un tambour qui accélère : réponds avant le battement.', timer: i => Math.max(6, 14 - i * 0.6), drum: 1 },
+  dogxim: { t: 'Réagit au tout dernier moment. Une attaque sur quatre part en jet : elle compte double, pour lui comme pour toi.', dbl: i => i % 4 === 3 },
+  c7h5n3o6: { t: 'Ne quitte jamais sa ligne, derrière une armure énorme : il encaisse 11 coups.', hp: 11 },
+  naphta: { t: 'Bouge à peine. Une attaque sur quatre s\'embrase : une erreur y coûte deux cœurs.', fire: i => i % 4 === 1 },
+  tsui_pen: { t: 'Un voile de papillons cache les réponses : il se lève au bout de deux secondes.', veil: 2000 },
+  honey_buzzard: { t: 'Alterne coups morts et smashs : un tour sur trois se joue en six secondes.', timer: i => i % 3 === 2 ? 6 : null },
+  hatra_loves: { t: 'Joue par la bande : les réponses changent de place après une seconde.', bounce: 1000 },
+  croisiere_noire: { t: 'Couvre toute la largeur, au cœur d\'un essaim : toujours le plus de choix possible.', lvl: 3, buzz: 1 },
+  aube: { t: 'Son armure se referme à chaque point : chacune de tes erreurs lui rend un point de vie.', heal: 1 },
+  silent_pact: { t: 'Aucun son dans sa moitié de table : ni voix ni effets pendant le duel.', mute: 1 },
+  maiden_call: { t: 'Décroche le téléphone en plein échange : une question sur trois se joue à l\'oreille.', listen: i => i % 3 === 1 },
+  plague_of_justinian: { t: 'Chaque échange accélère le jeu : ton temps de réponse raccourcit à chaque tour.', timer: i => Math.max(5, 16 - i) },
+  poisoned_well: { t: 'Alterne appâts mous et coups secs : une question facile, puis une question dure.', alt: 1 },
+  cadaver_synod: { t: 'Frappe d\'autant plus fort que tu mènes : quand tu as l\'avantage, une erreur coûte deux cœurs.', lead: 1 },
+  truce: { t: 'Deux raquettes en miroir, l\'une grise, l\'autre jaune : deux bonnes réponses de suite pour le toucher.', pair: 1 },
+  grand_colonel: { t: 'Smashs en diagonale, d\'un chapitre à l\'autre : toutes tes leçons se mélangent.', hp: 12, mix: 1 },
+  malika: { t: 'S\'affûte dès qu\'elle est menée : après une erreur, ta bonne réponse suivante rapporte 3 secondes.' },
+  auvergne: { t: 'Fredonne avant chaque frappe : note grave, la réponse est à gauche ; note aiguë, à droite.' },
+};
+// Devises reprises des fiches, pour les Masks dont la devise convient à des enfants de 11 ans
+const MOTTO = { unkle_maukie: 'Decide from the dance floor of things.', aube: 'Light dawns anew.', auvergne: 'Men become equal by covenant and right.', cadaver_synod: 'Judgement is stronger than death!', croisiere_noire: 'Shelter brings expansion.', hatra_loves: 'Surviving is striking from behind.', honey_buzzard: 'Even nothing is something that is nothing.', maiden_call: 'I\'ll come if you come.', malika: 'I am the debt of the fire.', naphta: 'Presence is the essence of power.', plague_of_justinian: 'In contagion strength.', truce: 'Do we have an agreement?', tsui_pen: 'Infinity breathes wisdom.' };
 
 // ---------- JEU : séance, chrono, duel, révisions, défi ----------
 function pickItems(opt) {
@@ -166,6 +205,11 @@ function pickItems(opt) {
   if (mode === 'revisions') {
     const keys = S.dueKeys(st).slice(0, n);
     for (const k of keys) { const it = forKey(k); if (it) items.push(it); }
+    return items;
+  }
+  if (opt.boss) {
+    const pool = CHAPTERS.filter(c => palier(c.id) >= 1).map(c => c.id); const chs = pool.length ? pool : CHAPTERS.map(c => c.id);
+    for (let k = 0; k < n; k++) { const c = rnd.pick(chs); const it = make(c, rngFrom(rnd() * 4294967296), S.level(st, c)); if (it && it.ty !== 'pairs') items.push(it); }
     return items;
   }
   const lvl = S.level(st, ch);
@@ -180,8 +224,15 @@ function pickItems(opt) {
     if (items.some(x => x.q === it.q && x.ty === it.ty && (x.q || x.toks))) continue;
     items.push(it);
   }
-  return rnd.shuffle(items);
+  const out = rnd.shuffle(items);
+  // Oral : une question sur cinq en séance de vocabulaire, si le navigateur reconnaît la voix
+  if (SR && mode === 'seance' && CH[ch].kind === 'v') for (let k = 2; k < out.length; k += 5) {
+    const w = rnd.pick(ALLWORDS.filter(x => x.ch === ch && x.pos !== 'x'));
+    out[k] = { key: 'v:' + w.en, ty: 'speak', ch, ins: 'Dis le mot à voix haute.', q: w.en, say: w.en, word: w, ans: [w.en] };
+  }
+  return out;
 }
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 function keyChapter(k) {
   if (k.startsWith('v:')) { const w = ALLWORDS.find(x => x.en === k.slice(2)); return w ? w.ch : null; }
   if (/^v[a-z]:/.test(k)) return k.split(':')[1].split('.')[0];
@@ -201,30 +252,34 @@ function forKey(k) {
 
 function Jeu(opt) {
   const mode = opt.mode, ch = opt.ch;
-  const guideId = mode === 'duel' ? MODES.duel.mask : mode === 'chrono' ? MODES.chrono.mask : mode === 'revisions' ? MODES.review.mask : CH[ch].mask;
-  const n = mode === 'chrono' ? 40 : mode === 'duel' ? 14 : 10;
+  const guideId = mode === 'duel' ? (opt.boss ? MODES.duel.mask : CH[ch].mask) : mode === 'chrono' ? MODES.chrono.mask : mode === 'revisions' ? MODES.review.mask : CH[ch].mask;
+  const T = mode === 'duel' || mode === 'chrono' || mode === 'revisions' ? (TRAITS[guideId] || {}) : {};
+  const n = mode === 'chrono' ? 40 : mode === 'duel' ? 18 : 10;
   const items = pickItems({ ...opt, n });
   const m = MASKS[guideId];
   const mk = mask(guideId, 'look', 'md');
-  let errRun = 0, i = 0, okN = 0, combo = 0, best = 0, xp = 0, hp = 3, boss = 8, timer = 60, tInt = null, done = false;
+  const bossMax = T.hp || 8;
+  let errRun = 0, i = 0, okN = 0, combo = 0, best = 0, xp = 0, hp = 3, boss = bossMax, timer = 60, tInt = null, done = false, qTimer = null, sharpen = false, pairHit = 0, started = mode !== 'duel';
+  if (T.mute) A.setMute(true);
   const bar = h('div', { class: 'progress' }, h('i'));
   const comboEl = h('span', { class: 'combo' });
   const bubble = h('p', { class: 'bubble' });
   const area = h('section', { class: 'area' });
   const foot = h('footer', { class: 'foot' });
   const hud = h('div', { class: 'hud' });
-  const el = h('main', { class: 'screen jeu mode-' + mode, style: { '--mc': m.c } },
+  const el = h('main', { class: 'screen jeu mode-' + mode + (T.mute ? ' muted' : ''), style: { '--mc': m.c } },
     h('header', { class: 'top' }, h('button', { class: 'ghost back', 'aria-label': 'Quitter', onclick: () => { A.sfx('tap'); pop(); } }, '✕'), bar, comboEl),
     h('section', { class: 'stage' }, h('div', { class: 'guide' }, mk, bubble), hud), area, foot);
   if (!items.length) { area.append(h('p', { class: 'empty' }, mode === 'revisions' ? 'Rien à réviser pour l\'instant. Joue une séance, et les cartes reviendront ici au bon moment.' : 'Aucun exercice de ce type pour ce chapitre.')); return { el }; }
 
   const drawHud = () => {
-    if (mode === 'duel') hud.replaceChildren(h('div', { class: 'hp you' }, '❤️'.repeat(hp) + '🖤'.repeat(3 - hp)), h('div', { class: 'hp boss' }, h('i', { style: { width: (boss / 8 * 100) + '%' } }), h('small', {}, MASKS.grand_colonel.n)));
+    if (mode === 'duel') hud.replaceChildren(h('div', { class: 'hp you', 'aria-label': `${hp} cœurs` }, '❤️'.repeat(hp) + '🖤'.repeat(3 - hp)), h('div', { class: 'hp boss', 'aria-label': `${m.n} : ${boss} sur ${bossMax}` }, h('b', {}, m.n), h('span', { class: 'pal' }, Array.from({ length: bossMax }, (_, k) => h('i', { class: k < boss ? 'on' : 'burnt' }))), h('small', {}, `${boss} / ${bossMax}`)));
     else if (mode === 'chrono') hud.replaceChildren(h('div', { class: 'clock' + (timer <= 10 ? ' hot' : '') }, '⏱ ', timer, ' s'), h('div', { class: 'score' }, '✔ ', okN));
     else hud.replaceChildren();
   };
   const setBar = () => { bar.firstChild.style.width = (mode === 'chrono' ? (60 - timer) / 60 * 100 : i / items.length * 100) + '%'; };
   const setCombo = () => { comboEl.textContent = combo >= 2 ? `×${combo}` : ''; comboEl.classList.toggle('hot', combo >= 5); };
+  if (mode === 'chrono' && T.t) bubble.textContent = T.t;
   if (mode === 'chrono') tInt = setInterval(() => { timer--; if (timer <= 5 && timer > 0) A.sfx('tick'); drawHud(); setBar(); if (timer <= 0) finish(); }, 1000);
 
   function render() {
@@ -232,7 +287,13 @@ function Jeu(opt) {
     if (i >= items.length) return finish();
     // Filet anti-frustration : après deux erreurs de suite, un exercice plus simple du même chapitre
     if (errRun >= 2 && items[i].ch && mode !== 'revisions') { const lv = Math.max(1, (items[i].lvl || 2) - 1); for (let t = 0; t < 10; t++) { const e = make(items[i].ch, rngFrom(rnd() * 4294967296), lv); if (e && e.ty === 'choice') { items[i] = e; break; } } }
-    const it = items[i]; setBar(); setFace(mk, errRun >= 2 ? 'think' : 'look');
+    if (mode === 'duel') {
+      if (T.alt) { const e = make(items[i].ch || ch, rngFrom(rnd() * 4294967296), i % 2 ? 3 : 1); if (e && e.ty !== 'pairs') items[i] = e; }
+      if (T.listen && T.listen(i) && CH[ch].kind === 'v') { const e = make(ch, rngFrom(rnd() * 4294967296), 2, 2); if (e) items[i] = e; }
+      if (T.lvl) { const e = make(items[i].ch || ch, rngFrom(rnd() * 4294967296), T.lvl); if (e && e.ty === 'choice') items[i] = e; }
+    }
+    const it = items[i]; setBar(); setFace(mk, errRun >= 2 ? 'think' : mode === 'duel' ? 'side' : 'look');
+    clearInterval(qTimer); el.querySelector('.qtimer')?.remove();
     if (errRun >= 2) bubble.textContent = 'On respire. Celle-ci est plus simple.';
     if (errRun < 2) bubble.textContent = it.ins; else setTimeout(() => { bubble.textContent = it.ins; }, 1600);
     area.replaceChildren(); foot.replaceChildren();
@@ -242,7 +303,18 @@ function Jeu(opt) {
     if (it.listen) area.append(h('button', { class: 'bigsay', 'aria-label': 'Réécouter', onclick: () => A.say(it.say) }, '🔊'));
     else if (it.q) area.append(h('div', { class: 'q' }, pic, h('p', {}, fmtQ(it.q)), it.say && it.ty === 'choice' && it.key.startsWith('v:') && it.q === word?.en ? h('button', { class: 'ghost', onclick: () => A.say(it.say) }, '🔊') : null));
     if (it.listen) setTimeout(() => A.say(it.say), 250);
-    if (it.ty === 'choice') renderChoice(it);
+    if (mode === 'duel') {
+      const tags = [];
+      if (T.dbl && T.dbl(i)) tags.push('💥 Jet : coup double');
+      if (T.fire && T.fire(i)) tags.push('🔥 Embrasé : une erreur coûte deux cœurs');
+      if (tags.length) area.prepend(h('p', { class: 'tag' }, tags.join(' · ')));
+      const tt = T.timer && T.timer(i);
+      if (tt) { const tb = h('div', { class: 'qtimer' }, h('i')); el.querySelector('.stage').append(tb); const t0 = Date.now(); tb.firstChild.style.animationDuration = tt + 's';
+        if (T.drum) { let beat = 0; qTimer = setInterval(() => { A.sfx('drum'); if (++beat * 0.5 >= tt) { clearInterval(qTimer); if (!area.dataset.locked) answer(it, '\u0000', null); } }, 500); }
+        else qTimer = setInterval(() => { if (Date.now() - t0 >= tt * 1000) { clearInterval(qTimer); if (!area.dataset.locked) answer(it, '\u0000', null); } }, 100); }
+    }
+    if (it.ty === 'speak') renderSpeak(it);
+    else if (it.ty === 'choice') renderChoice(it);
     else if (it.ty === 'type') renderType(it);
     else if (it.ty === 'order') renderOrder(it);
     else if (it.ty === 'pairs') renderPairs(it);
@@ -254,6 +326,28 @@ function Jeu(opt) {
     const box = h('div', { class: 'choices' + (it.opts.length > 4 ? ' many' : '') });
     it.opts.forEach((o, k) => box.append(h('button', { class: 'opt', 'data-k': k + 1, onclick: e => answer(it, o, e.currentTarget) }, tp(o))));
     area.append(box);
+    if (mode === 'duel' && T.veil) { const v = h('div', { class: 'veil', 'aria-hidden': 'true' }, '🦋 🦋 🦋'); box.append(v); setTimeout(() => v.remove(), T.veil); }
+    if (mode === 'duel' && T.bounce) setTimeout(() => { if (area.dataset.locked) return; const bs = [...box.querySelectorAll('.opt')]; rnd.shuffle(bs).forEach(b => box.append(b)); A.sfx('flip'); }, T.bounce);
+    if (mode === 'revisions') foot.append(h('button', { class: 'cta ghost2 hum', 'aria-label': 'Indice d\'Auvergne', onclick: () => { const k = it.opts.indexOf(it.ans[0]); A.hum(k % 2 === 0); setFace(mk, 'think'); } }, '🎵 Fredonner un indice'));
+  }
+  function renderSpeak(it) {
+    const pic = IMG[it.q] ? h('img', { class: 'pic', src: 'img/voc/' + IMG[it.q].f, alt: '' }) : null;
+    area.replaceChildren(h('div', { class: 'q' }, pic, h('p', {}, it.q), h('button', { class: 'ghost', 'aria-label': 'Écouter', onclick: () => A.say(it.q) }, '🔊')));
+    const heard = h('p', { class: 'heard' });
+    const mic = h('button', { class: 'bigsay mic', 'aria-label': 'Parler' }, '🎙️');
+    mic.onclick = () => {
+      const rec = new SR(); rec.lang = 'en-GB'; rec.maxAlternatives = 5; rec.interimResults = false;
+      mic.classList.add('on'); heard.textContent = '…';
+      rec.onresult = e => { const alts = [...e.results[0]].map(a => a.transcript); heard.textContent = '« ' + alts[0] + ' »'; mic.classList.remove('on');
+        const ok = alts.some(a => norm(a).includes(norm(it.q)) || lev(a, it.q) <= Math.max(1, Math.floor(it.q.length / 5)));
+        answer(it, ok ? it.q : alts[0], mic); };
+      rec.onerror = () => { mic.classList.remove('on'); heard.textContent = 'Micro indisponible : touche « Passer ».'; };
+      rec.onend = () => mic.classList.remove('on');
+      try { rec.start(); } catch { heard.textContent = 'Micro indisponible : touche « Passer ».'; }
+    };
+    area.append(mic, heard);
+    foot.append(h('button', { class: 'cta ghost2', onclick: () => { i++; render(); } }, 'Passer'));
+    setTimeout(() => A.say(it.q), 250);
   }
   function renderType(it) {
     const inp = h('input', { class: 'inp', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Ta réponse', enterkeyhint: 'done' });
@@ -291,7 +385,8 @@ function Jeu(opt) {
 
   function answer(it, given, btn) {
     if (area.dataset.locked) return; area.dataset.locked = 1;
-    const ok = it.ty === 'choice' ? given === it.ans[0] : matches(given, it.ans);
+    clearInterval(qTimer);
+    const ok = given !== '\u0000' && (it.ty === 'choice' || it.ty === 'speak' ? given === it.ans[0] : matches(given, it.ans));
     const near = !ok && it.ty === 'type' && it.ans.some(a => lev(given, a) === 1 && norm(a).length > 4);
     if (it.ty === 'choice') area.querySelectorAll('.opt').forEach(b => { b.disabled = true; const t = b.textContent; if (t === it.ans[0]) b.classList.add('good'); else if (b === btn) b.classList.add('wrong'); });
     S.review(st, it.key, ok, false);
@@ -302,16 +397,30 @@ function Jeu(opt) {
     if (ok) {
       combo++; best = Math.max(best, combo); if (!pairs) okN++;
       const gain = 10 + Math.min(combo, 10) * (mode === 'chrono' ? 2 : 1); xp += gain;
-      setFace(mk, combo >= 5 ? 'win' : 'win');
+      setFace(mk, 'win'); if (st.settings.motion) { mk.classList.remove('bounce'); void mk.offsetWidth; mk.classList.add('bounce'); }
       const tier = combo > 0 && combo % 5 === 0 ? 'medium' : 'small';
       feedback(tier, btn || area, m.c); pop1(btn || area, '+' + gain);
-      if (mode === 'duel') { boss--; A.sfx('hit'); shake(el, .5); }
+      if (mode === 'duel') {
+        let dmg = T.dbl && T.dbl(i) ? 2 : 1;
+        if (T.pair) { pairHit++; dmg = pairHit >= 2 ? 1 : 0; if (pairHit >= 2) pairHit = 0; }
+        if (dmg) { boss = Math.max(0, boss - dmg); A.sfx('hit'); shake(el, .5 * dmg); hitstop(mk); }
+        else pop1(btn || area, '🪞', 'mirror');
+      }
+      if (mode === 'chrono' && sharpen) { timer += 3; sharpen = false; pop1(btn || area, '+3 s', 'time'); }
     } else {
       combo = 0; setFace(mk, mode === 'duel' ? 'angry' : 'fail'); feedback('bad', area);
-      if (mode === 'duel') hp--;
+      if (mode === 'duel') {
+        const lead = (bossMax - boss) - (3 - hp) >= 2;
+        hp -= (T.fire && T.fire(i)) || (T.dbl && T.dbl(i)) || (T.lead && lead) ? 2 : 1; hp = Math.max(0, hp);
+        if (T.heal && boss < bossMax) boss++;
+        if (T.pair) pairHit = 0;
+      }
+      if (mode === 'chrono') sharpen = true;
     }
-    setCombo(); drawHud();
+    setCombo(); drawHud(); if (mode !== 'chrono') bar.firstChild.style.width = Math.min(100, (i + 1) / items.length * 100) + '%';
+    if (ok && combo === 3 && MOTTO[guideId] && !T.mute) { const keep = bubble.textContent; bubble.textContent = '« ' + MOTTO[guideId] + ' »'; setTimeout(() => { if (bubble.textContent.startsWith('«')) bubble.textContent = keep; }, 1800); }
     if (mode === 'chrono') { setTimeout(() => { delete area.dataset.locked; i++; render(); }, ok ? 280 : 900); if (!ok) showSol(it, false, near, given, true); return; }
+    if (mode === 'duel' && i === items.length - 1 && hp > 0 && boss > 0) items.push(...pickItems({ ...opt, n: 6 }));
     showSol(it, ok, near, given);
   }
   function showSol(it, ok, near, given, quick) {
@@ -338,6 +447,7 @@ function Jeu(opt) {
     const rate = okN / Math.max(1, mode === 'chrono' ? i || 1 : total);
     const won = mode === 'duel' ? boss <= 0 || (hp > 0 && rate >= .8) : rate >= .8;
     let gainP = false;
+    if (opt.boss && won) st.masks.grand_colonel = st.masks.grand_colonel || new Date().toISOString();
     if (ch && mode !== 'chrono' && won) {
       const c = st.chapters[ch] || (st.chapters[ch] = { p: 0, s: 0 });
       if ((mode === 'duel' && c.p >= 3 && c.p < PALIERS) || (mode !== 'duel' && c.p < 3) || (mode !== 'duel' && c.p === 3 && rate >= .9)) { c.p = Math.min(PALIERS, c.p + (mode === 'duel' ? (c.p === 4 ? 1 : 1) : 1)); gainP = true; }
@@ -347,10 +457,18 @@ function Jeu(opt) {
     st.xp += xp; S.touchStreak(st); st.log.push({ d: new Date().toISOString().slice(0, 10), ch, mode, ok: okN, n: total }); if (st.log.length > 400) st.log.shift();
     S.save(st);
     const unlocked = ch && palier(ch) >= PALIERS && gainP;
-    replace(Resultat({ mode, ch, okN, total, xp, best, won, gainP, unlocked, guideId }));
+    A.setMute(false);
+    replace(Resultat({ mode, ch, okN, total, xp, best, won, gainP, unlocked, guideId, boss: opt.boss }));
   }
-  drawHud(); render();
-  return { el, music: mode === 'chrono' || mode === 'duel' ? 'musique/mlr.mp3' : null, leave() { clearInterval(tInt); done = true; S.save(st); } };
+  drawHud(); if (mode !== 'duel') render();
+  // Carte du Mask avant le duel : son caractère, sa règle, sa devise
+  if (mode === 'duel') {
+    started = false; area.replaceChildren(); foot.replaceChildren(); bubble.textContent = 'Duel !'; setFace(mk, 'angry');
+    area.append(h('article', { class: 'trait', style: { '--mc': m.c } }, mask(guideId, 'angry', 'xl'), h('h2', {}, m.n), MOTTO[guideId] ? h('q', {}, MOTTO[guideId]) : null, h('p', {}, T.t || ''),
+      h('p', { class: 'hint' }, `${bossMax} coups pour le battre, 3 cœurs pour toi.`)));
+    foot.append(h('button', { class: 'cta', autofocus: true, onclick: () => { started = true; A.sfx('coin'); if (T.buzz) A.sfx('buzz'); render(); } }, '⚔️ Combattre'));
+  }
+  return { el, music: mode === 'chrono' || mode === 'duel' ? 'musique/mlr.mp3' : null, leave() { clearInterval(tInt); clearInterval(qTimer); A.setMute(false); done = true; S.save(st); } };
 }
 
 // ---------- RÉSULTAT ----------
@@ -365,7 +483,7 @@ function Resultat(r) {
       r.unlocked ? h('li', { class: 'big' }, '🃏 carte gagnée : ', MASKS[CH[r.ch].mask].n) : null,
       !r.won && r.mode !== 'chrono' && r.mode !== 'revisions' ? h('li', {}, '80 % de réussite valident le palier.') : null),
     h('div', { class: 'acts' },
-      h('button', { class: 'cta', autofocus: true, onclick: () => replace(Jeu({ ch: r.ch, mode: r.mode === 'duel' && r.won ? 'seance' : r.mode })) }, '↻ Rejouer'),
+      h('button', { class: 'cta', autofocus: true, onclick: () => replace(Jeu(r.boss ? { mode: 'duel', boss: 1 } : { ch: r.ch, mode: r.mode === 'duel' && r.won ? 'seance' : r.mode })) }, '↻ Rejouer'),
       h('button', { class: 'cta ghost2', onclick: () => home() }, '🗺️ Carte')));
   setTimeout(() => { if (r.won) feedback(r.gainP || r.mode === 'duel' ? 'large' : 'medium', mk, m.c); else A.sfx('lose'); }, 200);
   return { el };
@@ -377,7 +495,7 @@ function Memory(id) {
   const cards = rnd.shuffle(words.flatMap(w => [{ k: w.en, t: w.en, w, en: 1 }, { k: w.en, t: w.fr, w }]));
   let open = [], found = 0, moves = 0, t0 = Date.now();
   const m = MASKS[CH[id].mask], mk = mask(CH[id].mask, 'look', 'md');
-  const grid = h('section', { class: 'memory' });
+  const land = innerWidth > innerHeight; const grid = h('section', { class: 'memory', style: { '--cols': land ? 6 : 4, '--rows': land ? 2 : 3 } });
   const info = h('p', { class: 'bubble' }, 'Retourne deux cartes : un mot anglais et sa traduction.');
   cards.forEach(c => {
     const b = h('button', { class: 'mcard', 'aria-label': 'Carte cachée' }, h('span', { class: 'back' }, '?'), h('span', { class: 'front' }, c.en && IMG[c.k] ? h('img', { src: 'img/voc/' + IMG[c.k].f, alt: '' }) : null, tp(c.t)));
@@ -408,6 +526,8 @@ function Revisions() {
     h('section', { class: 'hero row' }, mask(MODES.review.mask, due.length ? 'look' : 'win', 'md'), h('p', { class: 'bubble' }, due.length ? `${due.length} cartes à revoir aujourd'hui. Chacune revient juste avant l'oubli.` : 'Tout est à jour. Reviens demain, ou joue une séance.')),
     h('ul', { class: 'list' }, Object.entries(byCh).map(([c, n]) => h('li', {}, mask(CH[c].mask, 'idle', 'xs'), tp(CH[c].t), h('b', {}, n)))),
     due.length ? h('button', { class: 'cta', onclick: () => push(Jeu({ mode: 'revisions' })) }, `▶️ Réviser ${Math.min(10, due.length)} cartes`) : null,
+    !due.length ? h('p', { class: 'hint' }, `Demain : ${S.dueKeys(st, new Date(Date.now() + 864e5)).length} cartes.`) : null,
+    !due.length ? h('button', { class: 'cta', onclick: () => { const c = (st.log.at(-1) || {}).ch || CHAPTERS[0].id; push(Jeu({ ch: c, mode: 'seance' })); } }, `▶️ Séance : ${CH[(st.log.at(-1) || {}).ch || CHAPTERS[0].id].t}`) : null,
     navBar('revisions'));
   return { el, refresh() { replace(Revisions()); } };
 }
@@ -447,9 +567,9 @@ function Progres() {
   const last7 = Array.from({ length: 7 }, (_, k) => { const d = new Date(Date.now() - (6 - k) * 864e5).toISOString().slice(0, 10); return [d, days[d]]; });
   const maxN = Math.max(10, ...last7.map(([, v]) => v ? v.n : 0));
   const el = h('main', { class: 'screen prog' }, topBar(false, 'Progrès'),
-    h('section', { class: 'kpi' }, [['⭐', st.xp, 'XP'], ['🔥', st.streak.n, 'jours de suite'], ['🧠', S.known(st), 'cartes acquises'], ['🃏', Object.keys(st.masks).length, 'Masks gagnés']].map(([i, v, t]) => h('div', {}, h('span', { class: 'ic' }, i), h('b', {}, v), h('small', {}, t)))),
+    h('section', { class: 'kpi' }, [['⭐', st.xp, 'XP'], ['🔥', st.streak.n, 'jours de suite'], S.known(st) ? ['🧠', S.known(st), 'cartes acquises'] : ['👀', Object.keys(st.cards).length, 'mots et règles vus'], ['🃏', Object.keys(st.masks).length, 'Masks gagnés']].map(([i, v, t]) => h('div', {}, h('span', { class: 'ic' }, i), h('b', {}, v), h('small', {}, t)))),
     h('h3', {}, '7 derniers jours'),
-    h('div', { class: 'bars' }, last7.map(([d, v]) => h('div', { class: 'b', title: v ? `${v.ok} / ${v.n}` : '0' }, h('i', { style: { height: (v ? v.n / maxN * 100 : 0) + '%' } }, h('i', { style: { height: (v ? v.ok / Math.max(1, v.n) * 100 : 0) + '%' } })), h('small', {}, ['D', 'L', 'M', 'M', 'J', 'V', 'S'][new Date(d).getDay()])))),
+    h('div', { class: 'bars' }, last7.map(([d, v]) => h('div', { class: 'b', title: v ? `${v.ok} / ${v.n}` : '0' }, h('i', { style: { height: (v ? v.n / maxN * 100 : 0) + '%' } }, h('i', { style: { height: (v ? v.ok / Math.max(1, v.n) * 100 : 0) + '%' } })), h('small', {}, v ? `${v.ok}/${v.n}` : '·'), h('small', {}, ['D', 'L', 'M', 'M', 'J', 'V', 'S'][new Date(d).getDay()])))),
     h('h3', {}, 'Paliers'),
     h('ul', { class: 'list' }, CHAPTERS.map(c => h('li', {}, mask(c.mask, 'idle', 'xs'), tp(c.t), h('span', { class: 'pal' }, Array.from({ length: PALIERS }, (_, k) => h('i', { class: k < palier(c.id) ? 'on' : '' })))))),
     navBar('progres'));

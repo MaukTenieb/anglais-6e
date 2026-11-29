@@ -396,7 +396,7 @@ function vocabGens(ch) {
     },
     (r, lvl) => { // français -> anglais
       const w = pw(r, pool), o = opts(r, w.en, uniq(notSame(w, W.filter(x => x.pos === w.pos)).map(x => x.en)), lvl === 1 ? 3 : 4);
-      return choice(`v:${w.en}`, 'Trouve le mot anglais.', (/\(/.test(w.fr) ? w.fr : `${w.fr} (${w.gfr.toLowerCase().replace(' (suite)', '')})`), w.en, o, { say: w.en, word: w });
+      return choice(`v:${w.en}`, 'Trouve le mot anglais.', w.fr, w.en, o, { say: w.en, word: w });
     },
     (r, lvl) => { // écoute
       const w = pw(r, pool), o = opts(r, w.en, uniq(W.filter(x => x.pos === w.pos && x.en !== w.en).map(x => x.en)), 4);
@@ -419,8 +419,10 @@ function vocabGens(ch) {
     (r, lvl) => { // intrus
       const gs = Object.keys(VOCAB[ch].groups); if (gs.length < 2) return null;
       const g = r.pick(gs), other = r.pick(gs.filter(x => x !== g));
-      const inG = r.sample(W.filter(x => x.g === g && !W.some(y => y.g === other && y.en === x.en)), 3);
-      const odd = r.pick(W.filter(x => x.g === other && !['short', 'get'].includes(x.en) && W.filter(y => y.en === x.en).length === 1));
+      const P0 = r.pick(['n', 'a', 'v'].filter(pp => W.filter(x => x.g === g && x.pos === pp).length >= 3 && W.some(x => x.g === other && x.pos === pp)));
+      if (!P0) return null;
+      const inG = r.sample(W.filter(x => x.g === g && x.pos === P0 && !W.some(y => y.g === other && y.en === x.en)), 3);
+      const odd = r.pick(W.filter(x => x.g === other && x.pos === P0 && !['short', 'get'].includes(x.en) && W.filter(y => y.en === x.en).length === 1));
       if (inG.length < 3 || !odd) return null;
       return choice(`vo:${ch}.${g}`, `Trouve l'intrus : trois mots appartiennent à « ${VOCAB[ch].groups[g][0]} ».`, '', odd.en, r.shuffle([...inG.map(x => x.en), odd.en]), { why: `${odd.en} appartient à « ${VOCAB[ch].groups[other][0]} ».` });
     },
