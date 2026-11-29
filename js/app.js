@@ -1,7 +1,7 @@
 // Interface du jeu. Écrans en pile (skill game-ui-ux), retours en trois niveaux (skill game-feel).
 import { installPictos } from './picto.js';
 import { CHAPTERS, MASKS, MODES, FACE, VOCAB } from './data.js';
-import { animate as animateLive } from './live.js';
+import { animate as animateLive, kick as kickLive } from './live.js';
 import { make, rngFrom, GENS, TYPES, ALLWORDS } from './gen.js';
 import { matches, lev, norm } from './lang.js';
 import * as S from './store.js';
@@ -57,7 +57,7 @@ function mask(id, face = 'idle', cls = '') {
 const VID = new Set();
 fetch('img/masks/video/index.json').then(r => r.ok ? r.json() : []).then(l => l.forEach(x => VID.add(x))).catch(() => {});
 fetch('img/decor/index.json').then(r => r.ok ? r.json() : []).then(l => l.forEach(x => document.documentElement.classList.add('decor-' + x))).catch(() => {});
-function setFace(el, face) { const f = typeof face === 'number' ? face : FACE[face] ?? 0; if (el._v && f !== +el.dataset.face && (f === 4 || f === 6 || f === 7) && st.settings.motion) { const v = el._v, id = el.dataset.id; v.loop = false; v.src = `img/masks/video/${id}-${f === 4 ? 'win' : 'fail'}.mp4`; v.play().catch(() => {}); } el.style.backgroundPosition = `${f * 100 / 7}% 0`; el.dataset.face = f; }
+function setFace(el, face) { const f = typeof face === 'number' ? face : FACE[face] ?? 0; if (f !== +el.dataset.face && (f === 4 || f === 6 || f === 7)) kickLive(el, f === 4); if (el._v && f !== +el.dataset.face && (f === 4 || f === 6 || f === 7) && st.settings.motion) { const v = el._v, id = el.dataset.id; v.loop = false; v.src = `img/masks/video/${id}-${f === 4 ? 'win' : 'fail'}.mp4`; v.play().catch(() => {}); } el.style.backgroundPosition = `${f * 100 / 7}% 0`; el.dataset.face = f; }
 
 // ---------- pile d'écrans ----------
 const stack = [];

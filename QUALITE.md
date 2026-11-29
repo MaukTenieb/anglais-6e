@@ -81,3 +81,14 @@ Chaque passage relève les défauts créés par la correction précédente (exem
 ### Écarts connus
 - Séries de 4 erreurs : le filet ramène un exercice plus simple après 2 erreurs ; la cible de 3 au plus reste à atteindre.
 - Voix pré-enregistrées : 1 300 phrases sur 1 300 retenues (mots, exemples, phrases fixes), Kokoro, lexique complété pour les prénoms, possessifs et nombres ; contrôle de volume sur 25 fichiers tirés au hasard, 0 silencieux. Les phrases construites au tirage passent par la voix du navigateur.
+
+### Interface et performance (29 nov. 2026)
+- `python3 tests/ui_audit.py` : 9 écrans sur 3 formats. Il vérifie le focus à l'ouverture, les textes sous 12 px, le contraste sous 4,5:1, les débordements, les cibles tactiles sous 40 px et les boutons hors écran. Résultat : 52 défauts, puis 0.
+- Masks vivants (js/live.js), mesurés en rendu logiciel SwiftShader, moyenne de 220 images, trois passages :
+
+| Format | Avant | Après |
+|---|---|---|
+| Téléphone, densité 2 | 19,4 ms (p95 25–33 ms) | 4,4–5,9 ms (p95 5,5–9,3 ms) |
+| Ordinateur | 3,9 ms | 2,2 ms |
+
+  Le gain vient de la profondeur, calculée une fois au chargement au lieu de 16 lectures de texture par pixel, et de la résolution de rendu plafonnée à 1,5. La mémoire occupe 7,2 Mo de texture par Mask affiché. À vérifier sur un vrai téléphone d'entrée de gamme : la chauffe après 15 minutes.
