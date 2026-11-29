@@ -474,7 +474,7 @@ function Jeu(opt) {
       !ok && it.why ? h('p', { class: 'why' }, it.why) : null,
       !ok && given && it.ty === 'choice' ? (wd => wd && norm(wd.en) !== norm(wd.fr) ? h('p', { class: 'why' }, `${given} = ${wd.en === given ? wd.fr : wd.en}`) : null)(ALLWORDS.find(w => (w.en === given || w.fr === given) && norm(given) !== norm(sol || ''))) : null,
       ok && it.ty === 'type' && it.ans.length > 1 && norm(given) !== norm(it.ans[0]) ? h('p', { class: 'why' }, 'Autre réponse juste : ' + it.ans[0]) : null);
-    foot.replaceChildren(panel, cont); cont.focus({ preventScroll: true }); if (innerWidth > 900) cont.scrollIntoView({ block: "nearest" });
+    foot.replaceChildren(panel, cont); cont.focus({ preventScroll: true });
     const onKey = e => { if (e.key === 'Enter' && e.target !== cont) { e.preventDefault(); next(); } };
     setTimeout(() => document.addEventListener('keydown', onKey), 150);
   }
@@ -578,8 +578,8 @@ function Revisions() {
     due.length ? h('button', { class: 'cta', onclick: () => push(Jeu({ mode: 'revisions' })) }, `▶️ Réviser ${pl(Math.min(10, due.length), 'carte')}`) : null,
     !due.length ? h('p', { class: 'hint' }, (n => `🔁 ${n} carte${n > 1 ? 's' : ''} demain`)(S.dueKeys(st, new Date(Date.now() + 864e5)).length)) : null,
     !due.length ? h('button', { class: 'cta', onclick: () => { const c = (st.log.at(-1) || {}).ch || CHAPTERS[0].id; push(Jeu({ ch: c, mode: 'seance' })); } }, `▶️ Séance : ${CH[(st.log.at(-1) || {}).ch || CHAPTERS[0].id].t}`) : null,
-    (() => { const day = 864e5, now = Date.now(); const counts = Array.from({ length: 7 }, (_, d) => S.dueKeys(st, new Date(now + (d + 1) * day)).length - S.dueKeys(st, new Date(now + d * day)).length + (d === 0 ? due.length : 0)); const mx = Math.max(1, ...counts);
-      return h('section', { class: 'forecast' }, h('h3', {}, 'Les 7 prochains jours'), h('div', { class: 'bars' }, counts.map((n, d) => h('div', { class: 'b', title: `${n}` }, h('i', { style: { height: (n / mx * 100) + '%' } }, h('i', { style: { height: n ? '100%' : '0%' } })), h('small', {}, n || '\u00a0'), h('small', {}, ['D', 'L', 'M', 'M', 'J', 'V', 'S'][new Date(now + d * day).getDay()])))),
+    (() => { const day = 864e5, now = Date.now(); const mid = new Date(); mid.setHours(24, 0, 0, 0); const end = d => new Date(mid.getTime() + d * day); const counts = Array.from({ length: 7 }, (_, d) => d === 0 ? due.length : S.dueKeys(st, end(d)).length - S.dueKeys(st, end(d - 1)).length); const mx = Math.max(1, ...counts);
+      return h('section', { class: 'forecast' }, h('h3', {}, 'Les 7 prochains jours'), h('div', { class: 'bars' }, counts.map((n, d) => h('div', { class: 'b', title: `${n}` }, h('i', { style: { height: (n ? Math.max(12, n / mx * 100) : 0) + '%' } }, h('i', { style: { height: n ? '100%' : '0%' } })), h('small', {}, n || '\u00a0'), h('small', {}, d === 0 ? 'Auj.' : ['D', 'L', 'M', 'M', 'J', 'V', 'S'][new Date(now + d * day).getDay()])))),
         h('p', { class: 'hint' }, `${pl(S.known(st), 'mot solide', 'mots solides')} : ils reviennent de moins en moins souvent.`)); })(),
     navBar('revisions'));
   return { el, refresh() { replace(Revisions()); } };
@@ -626,7 +626,7 @@ function Progres() {
   const el = h('main', { class: 'screen prog' }, topBar(false, 'Progrès'),
     h('section', { class: 'kpi' }, [['⭐', st.xp, 'XP'], ['🔥', st.streak.n, 'jours de suite'], S.known(st) ? ['🧠', S.known(st), 'mots appris'] : ['👀', Object.keys(st.cards).length, Object.keys(st.cards).length >= 2 ? 'mots et règles vus' : 'mot ou règle vu'], ['🃏', Object.keys(st.masks).length, 'Masks gagnés']].map(([i, v, t]) => h('div', {}, h('span', { class: 'ic' }, i), h('b', {}, v), h('small', {}, t)))),
     h('h3', {}, '7 derniers jours'),
-    h('div', { class: 'bars' }, last7.map(([d, v]) => h('div', { class: 'b', title: v ? `${v.ok} / ${v.n}` : '0' }, h('i', { style: { height: (v ? v.n / maxN * 100 : 0) + '%' } }, h('i', { style: { height: (v ? v.ok / Math.max(1, v.n) * 100 : 0) + '%' } })), h('small', {}, v ? `${v.ok}/${v.n}` : '\u00a0'), h('small', {}, ['D', 'L', 'M', 'M', 'J', 'V', 'S'][new Date(d).getDay()])))),
+    h('div', { class: 'bars' }, last7.map(([d, v]) => h('div', { class: 'b', title: v ? `${v.ok} / ${v.n}` : '0' }, h('i', { style: { height: (v ? Math.max(12, v.ok / maxN * 100) : 0) + '%' } }, h('i', { style: { height: v ? '100%' : '0%' } })), h('small', {}, v ? `${v.ok}/${v.n}` : '\u00a0'), h('small', {}, ['D', 'L', 'M', 'M', 'J', 'V', 'S'][new Date(d).getDay()])))),
     h('h3', {}, 'Chapitres'),
     h('ul', { class: 'list' }, CHAPTERS.map(c => h('li', {}, mask(c.mask, 'idle', 'xs'), tp(c.t), h('span', { class: 'pal' }, Array.from({ length: PALIERS }, (_, k) => h('i', { class: k < palier(c.id) ? 'on' : '' })))))),
     navBar('progres'));
