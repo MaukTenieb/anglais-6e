@@ -37,6 +37,35 @@ Les colonnes LVB du programme français (6e A1, 5e A1+, 4e A1+, 3e A2) servent a
 - Étape 3, charpente : `PARCOURS` et `SCHOOLS` dans `js/data.js` ; chaque chapitre porte son parcours (`p`) et sa classe (`cl`) ; la Carte, le Défi, les Progrès et la Collection montrent le parcours choisi. Un parcours sans chapitre reste grisé dans l'écran Langues. Chapitres présents : français → anglais, 6e (15 chapitres) ; français → hongrois, 6e (5 chapitres A1, docs/HONGROIS.md). Les révisions FSRS se limitent aux cartes du parcours choisi.
 - Voix : `js/audio.js` cherche les voix enregistrées sous la clé du texte (anglais), `FR:` (français) ou `HU:` (hongrois), puis la voix du navigateur dans la langue apprise.
 
+## Couverture mesurée le 30 nov. 2026
+
+Mesure : `node tests/parcours.mjs` (600 tirages par chapitre). La dernière colonne compte les phrases que l'appli fait dire, et celles qui ont une voix enregistrée ; les autres passent par la voix du navigateur.
+
+| Parcours | Classe | Chapitres | Exercices distincts | Phrases à dire avec voix enregistrée |
+|---|---|---|---|---|
+| fr-en | 6e | 15 | 4553 | 1556 / 2955 (53 %) |
+| fr-en | 5e | 0 | 0 | – |
+| fr-en | 4e | 0 | 0 | – |
+| fr-en | 3e | 0 | 0 | – |
+| fr-hu | 6e | 5 | 1151 | 0 / 585 (0 %) |
+| fr-hu | 5e | 0 | 0 | – |
+| fr-hu | 4e | 0 | 0 | – |
+| fr-hu | 3e | 0 | 0 | – |
+| hu-en | 5. | 0 | 0 | – |
+| hu-en | 6. | 0 | 0 | – |
+| hu-en | 7. | 0 | 0 | – |
+| hu-en | 8. | 0 | 0 | – |
+| hu-fr | 5. | 0 | 0 | – |
+| hu-fr | 6. | 0 | 0 | – |
+| hu-fr | 7. | 0 | 0 | – |
+| hu-fr | 8. | 0 | 0 | – |
+| en-fr | 1st year | 0 | 0 | – |
+| en-fr | 2nd year | 0 | 0 | – |
+| en-fr | 3rd year | 0 | 0 | – |
+| en-hu | 1st year | 0 | 0 | – |
+| en-hu | 2nd year | 0 | 0 | – |
+| en-hu | 3rd year | 0 | 0 | – |
+
 ## Construction
 
 1. Textes de l'écran dans un fichier par langue (`js/i18n/fr.js`, `en.js`, `hu.js`), relus par Boileau pour le français, par humanizer pour l'anglais, par Hunspell hu_HU pour l'orthographe du hongrois.

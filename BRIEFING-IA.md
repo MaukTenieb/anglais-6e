@@ -163,6 +163,7 @@ Lance d'abord un serveur local depuis la racine : `python3 -m http.server 8765`.
 | `node tests/requetes.mjs` | preuves de REQUETES.md vérifiables par le code |
 | `python3 tests/intonation.py` | les questions de l'exercice d'intonation montent, les affirmations descendent (mesure de hauteur) |
 | `HU_DIC=<dossier>/hu_HU python3 tests/i18n.py` | textes de l'écran : mêmes clés en français, anglais et hongrois, orthographe passée par Hunspell |
+| `node tests/parcours.mjs` | couverture par parcours et par classe : chapitres, exercices distincts, voix enregistrées |
 | `HU_DIC=<dossier>/hu_HU python3 tests/chapitres_hu.py` | chapitres français → hongrois : formes justes acceptées par Hunspell, distracteurs refusés |
 | `HU_DIC=<dossier>/hu_HU python3 tests/hongrois.py` | formes hongroises du moteur `js/hu.js` acceptées par Hunspell hu_HU |
 | `node tests/simulate.mjs 60` | 60 élèves modélisés sur 30 jours : réussite, paliers, séries d'erreurs |
