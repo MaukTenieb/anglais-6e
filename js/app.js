@@ -1,8 +1,9 @@
 // Interface du jeu. Écrans en pile (skill game-ui-ux), retours en trois niveaux (skill game-feel).
 import { installPictos } from './picto.js';
-import { CHAPTERS, MASKS, MODES, FACE, VOCAB } from './data.js';
+import { CHAPTERS, MASKS, MODES, FACE, VOCAB, PARCOURS, SCHOOLS } from './data.js';
+import { t, lang, setLang, ENDO, guess } from './i18n.js';
 import { animate as animateLive, kick as kickLive } from './live.js';
-import { make, rngFrom, GENS, TYPES, ALLWORDS } from './gen.js';
+import { make, rngFrom, GENS, ALLWORDS } from './gen.js';
 import { matches, lev, norm } from './lang.js';
 import * as S from './store.js';
 import * as A from './audio.js';
@@ -17,17 +18,26 @@ const h = (tag, attrs = {}, ...kids) => {
   for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c));
   return e;
 };
-const pl = (n, sg, pp = sg + 's') => `${n} ${n >= 2 ? pp : sg}`;
 let st = S.load();
 let IMG = {};
 const rnd = rngFrom(Date.now() & 0xffffffff);
 const CH = Object.fromEntries(CHAPTERS.map(c => [c.id, c]));
 const PALIERS = 5;
+// Parcours de l'élève : langue de l'écran, langue apprise, classe (docs/TRILINGUE.md)
+const PAR = () => PARCOURS.find(p => p.id === st.p) || PARCOURS[0];
+const CHS = () => CHAPTERS.filter(c => c.p === PAR().id && c.cl === (st.cl || '6e'));
+const LN = () => t('langs')[PAR().learn];
+const cap = x => x[0].toUpperCase() + x.slice(1);
+function applyP() { const P = PAR(); setLang(P.ui); A.setLearn(P.learn); document.title = t('title', LN(), st.cl || '6e'); }
+const LOC = { en: 'en-GB', fr: 'fr-FR', hu: 'hu-HU' };
+const PRAISE_L = { en: ['Yes!', 'Spot on!', 'Nice one!'], fr: ['Oui\u00a0!', 'Bien joué\u00a0!', 'Exact\u00a0!'], hu: ['Igen!', 'Ügyes!', 'Pontosan!'] };
+const HELLO = { en: 'Hello!', fr: 'Bonjour\u00a0!', hu: 'Szia!' };
 
 // ---------- Typographie française (skill Boileau) ----------
 // Espace insécable avant : ; ! ? et à l'intérieur des guillemets, dans les textes français de l'interface.
 const FRSEL = '.bubble, .why, .hint, .rule, .trait p, .sol b, .tag, .empty, .gains, .act, .set span, .credits, .kpi small, .lock, .ccard small, .heard';
 function typo(root) {
+  if (lang() !== 'fr') return;
   root.querySelectorAll(FRSEL).forEach(n => {
     const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT);
     for (let t; (t = w.nextNode());) {
@@ -67,7 +77,7 @@ function push(screen) { stack.push(screen); show(screen); }
 function pop() { A.stopVoice(); const s = stack.pop(); s?.leave?.(); const top = stack[stack.length - 1]; if (top) { if (top.refresh) top.refresh(); else show(top); } }
 function replace(screen) { A.stopVoice(); const s = stack.pop(); s?.leave?.(); push(screen); }
 function home() { A.stopVoice(); while (stack.length > 1) { const s = stack.pop(); s.leave?.(); } stack[0].refresh(); }
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && stack.length > 1 && !document.querySelector('dialog[open]')) { if (stack.at(-1)?.el.classList.contains('jeu') && !confirm('Quitter la partie ?')) return; pop(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && stack.length > 1 && !document.querySelector('dialog[open]')) { if (stack.at(-1)?.el.classList.contains('jeu') && !confirm(t('quit_confirm'))) return; pop(); } });
 
 // Texte trop long pour sa case : défilement sur place, façon téléprompteur
 // mesure refaite quand la case change de taille et quand les polices finissent de charger
@@ -128,9 +138,9 @@ function feedback(tier, el, color = '#ffd54f') {
 }
 
 // ---------- barre du bas ----------
-const NAV = [['carte', '🗺️', 'Carte'], ['revisions', '🔁', 'Révisions'], ['defi', '🎯', 'Défi'], ['collection', '🃏', 'Collection'], ['progres', '📈', 'Progrès'], ['reglages', '⚙️', 'Réglages']];
+const NAV = [['carte', '🗺️'], ['revisions', '🔁'], ['defi', '🎯'], ['collection', '🃏'], ['progres', '📈'], ['reglages', '⚙️']];
 function navBar(active) {
-  return h('nav', { class: 'nav' }, NAV.map(([k, ic, t]) => h('button', { class: k === active ? 'on' : '', 'aria-label': t, title: t, onclick: () => { A.sfx('tap'); go(k); } }, h('span', { class: 'ic' }, ic), h('small', {}, t))));
+  return h('nav', { class: 'nav' }, NAV.map(([k, ic]) => (tt => h('button', { class: k === active ? 'on' : '', 'aria-label': tt, title: tt, onclick: () => { A.sfx('tap'); go(k); } }, h('span', { class: 'ic' }, ic), h('small', {}, tt)))(t('nav')[k])));
 }
 function go(k) {
   if (k === 'carte') return home();
@@ -141,9 +151,9 @@ function go(k) {
 function topBar(back = true, title = '') {
   const due = S.dueKeys(st).length;
   return h('header', { class: 'top' },
-    back ? h('button', { class: 'ghost back', 'aria-label': 'Retour', onclick: () => { A.sfx('tap'); pop(); } }, '←') : title ? h('span') : h('span', { class: 'logo' }, 'ANGLAIS 6e'),
+    back ? h('button', { class: 'ghost back', 'aria-label': t('back'), onclick: () => { A.sfx('tap'); pop(); } }, '←') : title ? h('span') : h('span', { class: 'logo' }, t('logo', LN(), st.cl || '6e')),
     title ? h('h1', {}, tp(title)) : h('span', {}),
-    h('div', { class: 'stats' }, h('span', { title: 'Série de jours' }, '🔥 ', st.streak.n), h('span', { title: 'XP' }, '⭐ ', st.xp), h('span', { title: 'Cartes à réviser' }, '🔁 ', due)));
+    h('div', { class: 'stats' }, h('span', { title: t('streak_t') }, '🔥 ', st.streak.n), h('span', { title: 'XP' }, '⭐ ', st.xp), h('span', { title: t('due_t') }, '🔁 ', due)));
 }
 
 // ---------- CARTE ----------
@@ -151,21 +161,21 @@ function palier(id) { return (st.chapters[id] && st.chapters[id].p) || 0; }
 function Carte() {
   const el = h('main', { class: 'screen carte' });
   const draw = () => {
-    const tiles = CHAPTERS.map((c, i) => {
+    const tiles = CHS().map((c, i) => {
       const p = palier(c.id);
-      return h('button', { class: 'tile' + (p >= PALIERS ? ' gold' : '') + (st.masks[c.mask] ? ' won' : ''), 'aria-label': st.masks[c.mask] ? `${c.t}, Mask gagné` : c.t, style: { '--mc': MASKS[c.mask].c, '--rot': `${((i * 37) % 7 - 3) * 0.45}deg` }, onclick: () => { A.unlock(); A.sfx('tap'); push(Chapitre(c.id)); } },
+      return h('button', { class: 'tile' + (p >= PALIERS ? ' gold' : '') + (st.masks[c.mask] ? ' won' : ''), 'aria-label': st.masks[c.mask] ? t('won_mask', c.t) : c.t, style: { '--mc': MASKS[c.mask].c, '--rot': `${((i * 37) % 7 - 3) * 0.45}deg` }, onclick: () => { A.unlock(); A.sfx('tap'); push(Chapitre(c.id)); } },
         h('span', { class: 'no' }, String(i + 1).padStart(2, '0')), st.masks[c.mask] ? h('span', { class: 'seal', 'aria-hidden': 'true' }) : null,
         mask(c.mask, p >= PALIERS ? 'win' : 'idle', 'sm'),
         h('span', { class: 'tt' }, tp(c.t)), h('small', { class: 'mn' }, tp(MASKS[c.mask].n)),
         h('span', { class: 'pal' }, Array.from({ length: PALIERS }, (_, k) => h('i', { class: k < p ? 'on' : '' }))));
     });
-    const ready = CHAPTERS.filter(c => palier(c.id) >= 3).length, gc = MASKS.grand_colonel;
+    const ready = CHS().filter(c => palier(c.id) >= 3).length, gc = MASKS.grand_colonel;
     tiles.push(h('button', { class: 'tile boss' + (ready >= 5 ? '' : ' locked'), style: { '--mc': gc.c }, disabled: ready < 5, onclick: () => { A.sfx('tap'); push(Jeu({ mode: 'duel', boss: 1 })); } },
-      h('span', { class: 'no' }, '★'), mask('grand_colonel', ready >= 5 ? 'angry' : 'idle', 'sm'), h('span', { class: 'tt' }, tp(ready >= 5 ? gc.n : `${gc.n} : ${ready} / 5 chapitres au palier 3`)),
+      h('span', { class: 'no' }, '★'), mask('grand_colonel', ready >= 5 ? 'angry' : 'idle', 'sm'), h('span', { class: 'tt' }, tp(ready >= 5 ? gc.n : t('boss_lock', gc.n, ready))),
       h('span', { class: 'pal' }, Array.from({ length: 5 }, (_, k) => h('i', { class: k < Math.min(5, ready) ? 'on' : '' })))));
     const first = !st.seen ? h('section', { class: 'hero row welcome' }, mask('unkle_maukie', 'win', 'md'),
-      h('p', { class: 'bubble' }, 'Pour gagner les allumettes d\'un chapitre : écoute, séance, puis duel.'),
-      h('button', { class: 'ghost', 'aria-label': 'Fermer', onclick: () => { st.seen = 1; S.save(st); draw(); } }, '✕')) : null;
+      h('p', { class: 'bubble' }, t('welcome')),
+      h('button', { class: 'ghost', 'aria-label': t('close'), onclick: () => { st.seen = 1; S.save(st); draw(); } }, '✕')) : null;
     const cols = innerWidth < innerHeight ? 3 : 6;
     el.replaceChildren(...[topBar(false), first, h('section', { class: 'grid', style: { '--gc': cols } }, tiles), navBar('carte')].filter(Boolean));
     fitAll(el);
@@ -186,12 +196,12 @@ function Chapitre(id) {
     h('section', { class: 'hero' }, mk, h('div', { class: 'who' }, h('b', {}, m.n), h('small', {}, `N° ${String(m.no).padStart(2, '0')}`)),
       h('div', { class: 'pal big' }, Array.from({ length: PALIERS }, (_, k) => h('i', { class: k < p ? 'on' : '' })))),
     h('section', { class: 'acts' },
-      act('🎧', 'Écoute', () => push(Ecoute(id))),
-      act('▶️', 'Séance', () => push(Jeu({ ch: id, mode: 'seance' }))),
-      act('⏱️', 'Chrono', () => push(Jeu({ ch: id, mode: 'chrono' }))),
-      act('⚔️', p >= 3 ? 'Duel' : 'Duel dès le palier 3', () => push(Jeu({ ch: id, mode: 'duel' })), p < 3),
-      isVoc ? act('🃏', 'Memory', () => push(Memory(id))) : null),
-    isVoc && VOCAB[id] ? h('section', { class: 'fiche' + (c.gram ? ' duo' : '') }, h('div', { class: 'th' }, h('h3', {}, 'Thèmes'), h('ul', {}, Object.values(VOCAB[id].groups).map(g => h('li', {}, g[0])))), c.gram ? h('div', { class: 'gr' }, h('h3', {}, 'Grammaire'), ...c.gram.map(g => h('p', { class: 'rule' }, h('b', {}, g[0] + ' : '), g[1]))) : null) : c.rules && c.rules.length ? h('section', { class: 'fiche' }, h('h3', {}, 'La règle'), h('p', { class: 'rule' }, c.rules[0][1])) : null,
+      act('🎧', t('a_ecoute'), () => push(Ecoute(id))),
+      act('▶️', t('a_seance'), () => push(Jeu({ ch: id, mode: 'seance' }))),
+      act('⏱️', t('a_chrono'), () => push(Jeu({ ch: id, mode: 'chrono' }))),
+      act('⚔️', p >= 3 ? t('a_duel') : t('a_duel_lock'), () => push(Jeu({ ch: id, mode: 'duel' })), p < 3),
+      isVoc ? act('🃏', t('a_memory'), () => push(Memory(id))) : null),
+    isVoc && VOCAB[id] ? h('section', { class: 'fiche' + (c.gram ? ' duo' : '') }, h('div', { class: 'th' }, h('h3', {}, t('themes')), h('ul', {}, Object.values(VOCAB[id].groups).map(g => h('li', {}, g[0])))), c.gram ? h('div', { class: 'gr' }, h('h3', {}, t('grammar')), ...c.gram.map(g => h('p', { class: 'rule' }, h('b', {}, g[0] + t('sep')), g[1]))) : null) : c.rules && c.rules.length ? h('section', { class: 'fiche' }, h('h3', {}, t('rule')), h('p', { class: 'rule' }, c.rules[0][1])) : null,
     navBar(''));
   return { el, enter() { }, refresh() { replace(Chapitre(id)); } };
 }
@@ -200,9 +210,9 @@ function Chapitre(id) {
 function Ecoute(id) {
   const c = CH[id], m = MASKS[c.mask];
   const mk = mask(c.mask, 'idle', 'md');
-  const speak = async (t, fr) => { setFace(mk, 'side'); await A.say(t, { fr }); setFace(mk, 'idle'); };
+  const speak = async (x, ui) => { setFace(mk, 'side'); await A.say(x, ui ? { lang: lang() } : {}); setFace(mk, 'idle'); };
   const blocks = [];
-  if (c.rules) for (const [t, txt] of c.rules) blocks.push(h('article', { class: 'rule' }, h('h3', {}, t), h('p', {}, txt), h('button', { class: 'ghost', 'aria-label': 'Écouter la règle', onclick: () => speak(txt, true) }, '🔊')));
+  if (c.rules) for (const [rt, txt] of c.rules) blocks.push(h('article', { class: 'rule' }, h('h3', {}, rt), h('p', {}, txt), h('button', { class: 'ghost', 'aria-label': t('listen_rule'), onclick: () => speak(txt, true) }, '🔊')));
   const ex = c.ex ? c.ex : ALLWORDS.filter(w => w.ch === id && w.pos !== 'x').map(w => [w.en, w.fr, w]);
   const exList = h('ul', { class: 'ex' }, ex.map(([en, fr, w]) => h('li', {},
     w && IMG[w.en] ? h('img', { src: 'img/voc/' + IMG[w.en].f, alt: '', loading: 'lazy' }) : null,
@@ -210,37 +220,37 @@ function Ecoute(id) {
   const groups = c.kind === 'v' ? h('p', { class: 'hint' }, Object.values(VOCAB[id].groups).map(g => g[0]).join(' · ')) : null;
   let playing = false;
   const all = h('button', { class: 'cta', onclick: async () => {
-    if (playing) { playing = false; A.stopVoice(); return; } playing = true; all.textContent = '⏹ Arrêter';
+    if (playing) { playing = false; A.stopVoice(); return; } playing = true; all.textContent = t('stop');
     const lis = [...exList.querySelectorAll('li')];
     for (let k = 0; k < lis.length && playing; k++) { lis.forEach(l => l.classList.remove('on')); lis[k].classList.add('on'); lis[k].scrollIntoView({ block: 'center', behavior: st.settings.motion ? 'smooth' : 'auto' }); setFace(mk, 'side'); await A.say(ex[k][0]); await new Promise(r => setTimeout(r, 1400)); }
-    lis.forEach(l => l.classList.remove('on')); setFace(mk, 'win'); playing = false; all.textContent = '▶️ Écouter toute la leçon'; } }, '▶️ Écouter toute la leçon');
-  const el = h('main', { class: 'screen ecoute', style: { '--mc': m.c } }, topBar(true, 'Écoute'),
-    h('section', { class: 'hero row' }, mk, h('p', { class: 'bubble' }, c.kind === 'v' ? 'Écoute chaque mot, puis répète-le à voix haute.' : 'Écoute la règle, puis répète chaque exemple à voix haute.')),
+    lis.forEach(l => l.classList.remove('on')); setFace(mk, 'win'); playing = false; all.textContent = t('listen_all'); } }, t('listen_all'));
+  const el = h('main', { class: 'screen ecoute', style: { '--mc': m.c } }, topBar(true, t('a_ecoute')),
+    h('section', { class: 'hero row' }, mk, h('p', { class: 'bubble' }, c.kind === 'v' ? t('ecoute_v') : t('ecoute_g'))),
     groups, ...blocks, all, exList,
-    h('button', { class: 'cta', onclick: () => replace(Jeu({ ch: id, mode: 'seance' })) }, '▶️ Séance'));
+    h('button', { class: 'cta', onclick: () => replace(Jeu({ ch: id, mode: 'seance' })) }, t('seance_cta')));
   return { el };
 }
 
 // ---------- Caractères des Masks en duel (transposés de leurs fiches Korong!) ----------
 const TRAITS = {
-  unkle_maukie: { t: 'Unkle Maukie danse et mène la partie : ton temps de réponse raccourcit à chaque question.', timer: i => Math.max(6, 14 - i * 0.6), drum: 1 },
-  dogxim: { t: 'dogXim aime le désordre : une question sur quatre compte double, pour lui comme pour toi.', dbl: i => i % 4 === 3 },
-  c7h5n3o6: { t: 'C7H5N3O6 est un golem gris et sourd, un insecte dans la poitrine : il lui faut 11 bonnes réponses au lieu de 8.', hp: 11 },
-  naphta: { t: 'Naphta joue avec le hasard : sur une question sur quatre, une erreur te coûte deux allumettes.', fire: i => i % 4 === 1 },
-  tsui_pen: { t: 'Ts\'ui Pên voit le monde comme un labyrinthe : les réponses apparaissent au bout de deux secondes.', veil: 2000 },
-  honey_buzzard: { t: 'Honey Buzzard, tête de buse et smoking noir, garde l\'horloge : un tour sur trois se joue en six secondes.', timer: i => i % 3 === 2 ? 6 : null },
-  hatra_loves: { t: 'Hátra Lövés, cavalier des steppes, tire en se retournant : les réponses changent de place au bout d\'une seconde.', bounce: 1000 },
-  croisiere_noire: { t: 'Croisière Noire change de forme, ruche, abeille ou taureau : quatre réponses par question, et des questions plus difficiles.', lvl: 3, buzz: 1 },
-  aube: { t: 'Aube ramène la lumière chaque matin : chacune de tes erreurs lui rend une allumette.', heal: 1 },
-  silent_pact: { t: 'Silent Pact est un homme voilé et muet : duel sans voix ni bruitages.', mute: 1 },
-  maiden_call: { t: 'Maiden Call parle par un vieux téléphone : une question sur trois se fait à l\'écoute seule.', listen: i => i % 3 === 1 },
-  plague_of_justinian: { t: 'Plague of Justinian répand la contagion : ton temps de réponse raccourcit à chaque tour.', timer: i => Math.max(5, 16 - i) },
-  poisoned_well: { t: 'Pour Poisoned Well, les mots sont du venin : une question facile, puis une difficile.', alt: 1 },
-  cadaver_synod: { t: 'Cadaver Synod rend des verdicts : quand tu mènes, une erreur te coûte deux allumettes.', lead: 1 },
-  truce: { t: 'Truce, ce sont deux jumeaux en miroir : deux bonnes réponses de suite pour leur retirer une allumette.', pair: 1 },
-  grand_colonel: { t: 'Grand Colonel, officier soviétique, passe toutes les leçons en revue : il lui faut 12 bonnes réponses.', hp: 12, mix: 1 },
-  malika: { t: 'Après une erreur, ta prochaine bonne réponse rapporte 3 secondes.' },
-  auvergne: { t: 'Auvergne fredonne un air de son pays : note grave, réponse à gauche ; note aiguë, réponse à droite.' },
+  unkle_maukie: { timer: i => Math.max(6, 14 - i * 0.6), drum: 1 },
+  dogxim: { dbl: i => i % 4 === 3 },
+  c7h5n3o6: { hp: 11 },
+  naphta: { fire: i => i % 4 === 1 },
+  tsui_pen: { veil: 2000 },
+  honey_buzzard: { timer: i => i % 3 === 2 ? 6 : null },
+  hatra_loves: { bounce: 1000 },
+  croisiere_noire: { lvl: 3, buzz: 1 },
+  aube: { heal: 1 },
+  silent_pact: { mute: 1 },
+  maiden_call: { listen: i => i % 3 === 1 },
+  plague_of_justinian: { timer: i => Math.max(5, 16 - i) },
+  poisoned_well: { alt: 1 },
+  cadaver_synod: { lead: 1 },
+  truce: { pair: 1 },
+  grand_colonel: { hp: 12, mix: 1 },
+  malika: {  },
+  auvergne: {  },
 };
 // Devises reprises des fiches, pour les Masks dont la devise convient à des enfants de 11 ans
 const MOTTO = { unkle_maukie: 'Decide from the dance floor of things.', aube: 'Light dawns anew.', auvergne: 'Men become equal by covenant and right.', cadaver_synod: 'Judgement is stronger than death!', croisiere_noire: 'Shelter brings expansion.', hatra_loves: 'Surviving is striking from behind.', honey_buzzard: 'Even nothing is something that is nothing.', maiden_call: 'I\'ll come if you come.', malika: 'I am the debt of the fire.', naphta: 'Presence is the essence of power.', plague_of_justinian: 'In contagion strength.', truce: 'Do we have an agreement?', tsui_pen: 'Infinity breathes wisdom.' };
@@ -255,7 +265,7 @@ function pickItems(opt) {
     return items;
   }
   if (opt.boss) {
-    const pool = CHAPTERS.filter(c => palier(c.id) >= 1).map(c => c.id); const chs = pool.length ? pool : CHAPTERS.map(c => c.id);
+    const pool = CHS().filter(c => palier(c.id) >= 1).map(c => c.id); const chs = pool.length ? pool : CHS().map(c => c.id);
     for (let k = 0; k < n; k++) { const c = rnd.pick(chs); const it = make(c, rngFrom(rnd() * 4294967296), S.level(st, c)); if (it && it.ty !== 'pairs') items.push(it); }
     return items;
   }
@@ -275,7 +285,7 @@ function pickItems(opt) {
   // Oral : une question sur cinq en séance de vocabulaire, si le navigateur reconnaît la voix
   if (SR && mode === 'seance' && CH[ch].kind === 'v') for (let k = 2; k < out.length; k += 5) {
     const w = rnd.pick(ALLWORDS.filter(x => x.ch === ch && x.pos !== 'x'));
-    out[k] = { key: 'v:' + w.en, ty: 'speak', ch, ins: 'Dis le mot à voix haute.', q: w.en, say: w.en, word: w, ans: [w.en] };
+    out[k] = { key: 'v:' + w.en, ty: 'speak', ch, ins: t('speak_ins'), q: w.en, say: w.en, word: w, ans: [w.en] };
   }
   return out;
 }
@@ -316,21 +326,21 @@ function Jeu(opt) {
   const foot = h('footer', { class: 'foot' });
   const hud = h('div', { class: 'hud' });
   const el = h('main', { class: 'screen jeu mode-' + mode + (T.mute ? ' muted' : ''), style: { '--mc': m.c } },
-    h('header', { class: 'top' }, h('button', { class: 'ghost back', 'aria-label': 'Quitter', onclick: () => { A.sfx('tap'); pop(); } }, '✕'), bar, comboEl),
+    h('header', { class: 'top' }, h('button', { class: 'ghost back', 'aria-label': t('quit'), onclick: () => { A.sfx('tap'); pop(); } }, '✕'), bar, comboEl),
     h('section', { class: 'stage' }, h('div', { class: 'guide' }, mk, bubble), hud), area, foot);
-  if (!items.length) { area.append(h('p', { class: 'empty' }, mode === 'revisions' ? 'Rien à réviser pour l\'instant. Joue une séance : ses cartes reviendront ici le jour venu.' : 'Aucun exercice de ce type pour ce chapitre.')); return { el }; }
+  if (!items.length) { area.append(h('p', { class: 'empty' }, mode === 'revisions' ? t('empty_rev') : t('empty_type'))); return { el }; }
 
   let prevHp = 3, prevBoss = null;
   let lastLit = false;
   const drawHud = () => {
-    if (mode === 'duel') hud.replaceChildren(h('div', { class: 'hp you', 'aria-label': `${hp} vies sur 3` }, h('b', {}, 'TOI'), h('span', { class: 'pal' }, Array.from({ length: 3 }, (_, k) => h('i', { class: k < hp ? 'on' : 'burnt' + (k >= hp && k < prevHp ? ' snuff' : '') })))), h('div', { class: 'hp boss', 'aria-label': `${m.n} : ${boss} sur ${bossMax}` }, h('b', {}, m.n), h('span', { class: 'pal' }, Array.from({ length: bossMax }, (_, k) => h('i', { class: k < boss ? 'on' : 'burnt' + (prevBoss !== null && k >= boss && k < prevBoss ? ' snuff' : '') }))), h('small', {}, `${boss} / ${bossMax}`)));
+    if (mode === 'duel') hud.replaceChildren(h('div', { class: 'hp you', 'aria-label': t('hp_you', hp) }, h('b', {}, t('you')), h('span', { class: 'pal' }, Array.from({ length: 3 }, (_, k) => h('i', { class: k < hp ? 'on' : 'burnt' + (k >= hp && k < prevHp ? ' snuff' : '') })))), h('div', { class: 'hp boss', 'aria-label': t('hp_boss', m.n, boss, bossMax) }, h('b', {}, m.n), h('span', { class: 'pal' }, Array.from({ length: bossMax }, (_, k) => h('i', { class: k < boss ? 'on' : 'burnt' + (prevBoss !== null && k >= boss && k < prevBoss ? ' snuff' : '') }))), h('small', {}, `${boss} / ${bossMax}`)));
     if (mode === 'duel') { prevHp = hp; prevBoss = boss; }
     else if (mode === 'chrono') hud.replaceChildren(h('div', { class: 'clock' + (timer <= 10 ? ' hot' : '') }, '⏱ ', timer, ' s'), h('div', { class: 'score' }, '✔ ', okN));
-    else { const n = Math.max(items.length, 1); hud.replaceChildren(h('div', { class: 'goal', 'aria-label': `${okN} bonnes réponses sur ${n}` }, h('span', { class: 'pal' }, Array.from({ length: Math.min(n, 14) }, (_, k) => h('i', { class: k < okN ? 'on' + (k === okN - 1 && lastLit ? ' lit' : '') : '' }))))); lastLit = false; }
+    else { const n = Math.max(items.length, 1); hud.replaceChildren(h('div', { class: 'goal', 'aria-label': t('goal', okN, n) }, h('span', { class: 'pal' }, Array.from({ length: Math.min(n, 14) }, (_, k) => h('i', { class: k < okN ? 'on' + (k === okN - 1 && lastLit ? ' lit' : '') : '' }))))); lastLit = false; }
   };
   const setBar = () => { bar.firstChild.style.width = (mode === 'chrono' ? (60 - timer) / 60 * 100 : i / items.length * 100) + '%'; };
   const setCombo = () => { comboEl.textContent = combo >= 2 ? `×${combo}` : ''; comboEl.classList.toggle('hot', combo >= 5); };
-  if (mode === 'chrono' && T.t) bubble.textContent = T.t;
+  if (mode === 'chrono' && TRAITS[guideId]) bubble.textContent = t('traits')[guideId];
   if (mode === 'chrono') tInt = setInterval(() => { timer--; if (timer <= 5 && timer > 0) A.sfx('tick'); drawHud(); setBar(); if (timer <= 0) finish(); }, 1000);
 
   function render() {
@@ -353,19 +363,19 @@ function Jeu(opt) {
     }
     const it = items[i]; setBar(); setFace(mk, errRun >= 2 ? 'think' : mode === 'duel' ? 'side' : 'look');
     clearInterval(qTimer); el.querySelector('.qtimer')?.remove();
-    if (errRun >= 2) bubble.textContent = 'Question plus facile.';
-    if (errRun < 2) bubble.textContent = it.retry ? 'Encore une fois : ' + it.ins.charAt(0).toLowerCase() + it.ins.slice(1) : it.ins; else setTimeout(() => { bubble.textContent = it.ins; }, 1600);
+    if (errRun >= 2) bubble.textContent = t('easier');
+    if (errRun < 2) bubble.textContent = it.retry ? t('again') + it.ins.charAt(0).toLowerCase() + it.ins.slice(1) : it.ins; else setTimeout(() => { bubble.textContent = it.ins; }, 1600);
     area.replaceChildren(); foot.replaceChildren();
     let word = it.word || (it.key && it.key.startsWith('v:') && ALLWORDS.find(w => w.en === it.key.slice(2)));
     if (!word && it.q && !/\b(red|blue|green|yellow|white|black|orange|pink|purple|brown|grey|blond|ginger)\b/i.test(it.q)) { const hit = (it.q.toLowerCase().match(/[a-z]+/g) || []).map(t => IMG[t] ? t : IMG[t.replace(/s$/, '')] ? t.replace(/s$/, '') : null).find(Boolean); if (hit) word = { en: hit }; }
     const pic = word && IMG[word.en] && !(it.ty === 'choice' && it.q === word.en && !it.listen) ? h('img', { class: 'pic', src: 'img/voc/' + IMG[word.en].f, alt: '' }) : null;
-    if (it.listen) area.append(h('button', { class: 'bigsay', 'aria-label': 'Réécouter', onclick: () => A.say(it.say) }, '🔊'));
+    if (it.listen) area.append(h('button', { class: 'bigsay', 'aria-label': t('replay_aria'), onclick: () => A.say(it.say) }, '🔊'));
     else if (it.q) area.append(h('div', { class: 'q' }, pic, h('p', {}, fmtQ(it.q)), it.say && it.ty === 'choice' && it.key.startsWith('v:') && it.q === word?.en ? h('button', { class: 'ghost', onclick: () => A.say(it.say) }, '🔊') : null));
     if (it.listen) setTimeout(() => A.say(it.say), 250);
     if (mode === 'duel') {
       const tags = [];
-      if (T.dbl && T.dbl(i)) tags.push('💥 Coup double');
-      if (T.fire && T.fire(i)) tags.push('🔥 Erreur : deux allumettes');
+      if (T.dbl && T.dbl(i)) tags.push(t('tag_dbl'));
+      if (T.fire && T.fire(i)) tags.push(t('tag_fire'));
       if (tags.length) area.prepend(h('p', { class: 'tag' }, tags.join(' · ')));
       const tt = T.timer && T.timer(i);
       if (tt) { const tb = h('div', { class: 'qtimer' }, h('i')); el.querySelector('.stage').append(tb); const t0 = Date.now(); tb.firstChild.style.animationDuration = tt + 's';
@@ -387,30 +397,30 @@ function Jeu(opt) {
     area.append(box);
     if (mode === 'duel' && T.veil) { const v = h('div', { class: 'veil', 'aria-hidden': 'true' }, '🦋 🦋 🦋'); box.append(v); setTimeout(() => v.remove(), T.veil); }
     if (mode === 'duel' && T.bounce) setTimeout(() => { if (area.dataset.locked) return; const bs = [...box.querySelectorAll('.opt')]; rnd.shuffle(bs).forEach(b => box.append(b)); A.sfx('flip'); }, T.bounce);
-    if (mode === 'revisions') foot.append(h('button', { class: 'cta ghost2 hum', 'aria-label': 'Fredonner un indice', onclick: () => { const k = it.opts.indexOf(it.ans[0]); A.hum(k % 2 === 0); setFace(mk, 'think'); } }, '🎵 Fredonner un indice'));
+    if (mode === 'revisions') foot.append(h('button', { class: 'cta ghost2 hum', 'aria-label': t('hum_aria'), onclick: () => { const k = it.opts.indexOf(it.ans[0]); A.hum(k % 2 === 0); setFace(mk, 'think'); } }, t('hum')));
   }
   function renderSpeak(it) {
     const pic = IMG[it.q] ? h('img', { class: 'pic', src: 'img/voc/' + IMG[it.q].f, alt: '' }) : null;
-    area.replaceChildren(h('div', { class: 'q' }, pic, h('p', {}, it.q), h('button', { class: 'ghost', 'aria-label': 'Écouter', onclick: () => A.say(it.q) }, '🔊')));
+    area.replaceChildren(h('div', { class: 'q' }, pic, h('p', {}, it.q), h('button', { class: 'ghost', 'aria-label': t('listen'), onclick: () => A.say(it.q) }, '🔊')));
     const heard = h('p', { class: 'heard' });
-    const mic = h('button', { class: 'bigsay mic', 'aria-label': 'Parler' }, '🎙️');
+    const mic = h('button', { class: 'bigsay mic', 'aria-label': t('speak') }, '🎙️');
     mic.onclick = () => {
-      const rec = new SR(); rec.lang = 'en-GB'; rec.maxAlternatives = 5; rec.interimResults = false;
+      const rec = new SR(); rec.lang = LOC[PAR().learn]; rec.maxAlternatives = 5; rec.interimResults = false;
       mic.classList.add('on'); heard.textContent = '…';
       rec.onresult = e => { const alts = [...e.results[0]].map(a => a.transcript); heard.textContent = '« ' + alts[0] + ' »'; mic.classList.remove('on');
         const ok = alts.some(a => norm(a).includes(norm(it.q)) || lev(a, it.q) <= Math.max(1, Math.floor(it.q.length / 5)));
         answer(it, ok ? it.q : alts[0], mic); };
-      rec.onerror = () => { mic.classList.remove('on'); heard.textContent = 'Micro indisponible : touche « Passer ».'; };
+      rec.onerror = () => { mic.classList.remove('on'); heard.textContent = t('mic_off'); };
       rec.onend = () => mic.classList.remove('on');
-      try { rec.start(); } catch { heard.textContent = 'Micro indisponible : touche « Passer ».'; }
+      try { rec.start(); } catch { heard.textContent = t('mic_off'); }
     };
     area.append(mic, heard);
-    foot.append(h('button', { class: 'cta ghost2', onclick: () => { i++; render(); } }, 'Passer'));
+    foot.append(h('button', { class: 'cta ghost2', onclick: () => { i++; render(); } }, t('skip')));
     setTimeout(() => A.say(it.q), 250);
   }
   function renderType(it) {
-    const inp = h('input', { class: 'inp', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Ta réponse', enterkeyhint: 'done' });
-    const go = h('button', { class: 'cta', onclick: () => inp.value.trim() && answer(it, inp.value, go) }, 'Valider');
+    const inp = h('input', { class: 'inp', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': t('answer_aria'), enterkeyhint: 'done' });
+    const go = h('button', { class: 'cta', onclick: () => inp.value.trim() && answer(it, inp.value, go) }, t('validate'));
     inp.addEventListener('keydown', e => { if (e.key === 'Enter' && inp.value.trim()) answer(it, inp.value, go); });
     area.append(inp); foot.append(go); setTimeout(() => inp.focus(), 60);
   }
@@ -419,7 +429,7 @@ function Jeu(opt) {
     const lab = t => t === '␣' ? '␣' : t;
     const redraw = () => { line.replaceChildren(...sel.map((s, k) => h('button', { class: 'tok', onclick: () => { A.sfx('tap'); s.b.disabled = false; sel.splice(k, 1); redraw(); } }, lab(s.t)))); go.disabled = sel.length !== it.toks.length; };
     it.toks.forEach(t => { const b = h('button', { class: 'tok', onclick: () => { A.sfx('tap'); b.disabled = true; sel.push({ t, b }); redraw(); } }, lab(t)); bank.append(b); });
-    const go = h('button', { class: 'cta', disabled: true, onclick: () => answer(it, sel.map(s => s.t).join(' '), go) }, 'Valider');
+    const go = h('button', { class: 'cta', disabled: true, onclick: () => answer(it, sel.map(s => s.t).join(' '), go) }, t('validate'));
     area.append(line, bank); foot.append(go);
   }
   function renderPairs(it) {
@@ -490,21 +500,21 @@ function Jeu(opt) {
     if (quick) return;
     { const bl = document.querySelectorAll('.screen.jeu .blank'); if (sol && it.ty !== 'pairs' && bl.length === 1) { bl[0].textContent = sol; bl[0].classList.add('filled'); } }
     let gone = 0; const next = () => { if (gone++) return; document.removeEventListener('keydown', onKey); delete area.dataset.locked; i++; if (mode === 'duel' && (hp <= 0 || boss <= 0)) return finish(); render(); };
-    const cont = h('button', { class: 'cta ' + (ok ? 'ok' : 'ko'), autofocus: true, onclick: next }, 'Continuer');
+    const cont = h('button', { class: 'cta ' + (ok ? 'ok' : 'ko'), autofocus: true, onclick: next }, t('cont'));
     const panel = h('div', { class: 'sol ' + (ok ? 'ok' : 'ko'), role: 'status' },
-      h('b', {}, ok ? pickPraise() : near ? 'Presque ! Une lettre à corriger.' : 'La bonne réponse :'),
+      h('b', {}, ok ? pickPraise() : near ? t('near') : t('sol')),
       !ok && sol ? h('p', { class: 'ans' }, sol, (sw => sw && norm(sw.en) !== norm(sw.fr) ? h('span', { class: 'gloss' }, ` = ${sw.en === sol ? sw.fr : sw.en}`) : null)(ALLWORDS.find(w => w.en === sol || w.fr === sol)), say ? h('button', { class: 'ghost', onclick: () => A.say(say) }, '🔊') : null) : null,
-      !ok && given && (it.ty === 'type' || it.ty === 'order') && sol ? h('p', { class: 'mine' }, 'Ta réponse : ', ...(() => { const g = (it.letters ? String(given).replace(/ /g, '').replace(/␣/g, ' ') : String(given)); const s2 = sol; return [...g].map((ch, k) => h('span', { class: ch.toLowerCase() === (s2[k] || '').toLowerCase() ? 'okc' : 'koc' }, ch)); })()) : null,
-      !ok && given && it.ty === 'choice' ? h('p', { class: 'mine' }, 'Ton choix : ', h('span', { class: 'koc' }, given)) : null,
+      !ok && given && (it.ty === 'type' || it.ty === 'order') && sol ? h('p', { class: 'mine' }, t('mine'), ...(() => { const g = (it.letters ? String(given).replace(/ /g, '').replace(/␣/g, ' ') : String(given)); const s2 = sol; return [...g].map((ch, k) => h('span', { class: ch.toLowerCase() === (s2[k] || '').toLowerCase() ? 'okc' : 'koc' }, ch)); })()) : null,
+      !ok && given && it.ty === 'choice' ? h('p', { class: 'mine' }, t('mychoice'), h('span', { class: 'koc' }, given)) : null,
       !ok && it.why ? h('p', { class: 'why' }, it.why) : null,
       !ok && given && it.ty === 'choice' ? (wd => wd && norm(wd.en) !== norm(wd.fr) ? h('p', { class: 'why' }, `${given} = ${wd.en === given ? wd.fr : wd.en}`) : null)(ALLWORDS.find(w => (w.en === given || w.fr === given) && norm(given) !== norm(sol || ''))) : null,
-      ok && it.ty === 'type' && it.ans.length > 1 && norm(given) !== norm(it.ans[0]) ? h('p', { class: 'why' }, 'Autre réponse juste : ' + it.ans[0]) : null);
+      ok && it.ty === 'type' && it.ans.length > 1 && norm(given) !== norm(it.ans[0]) ? h('p', { class: 'why' }, t('other') + it.ans[0]) : null);
     foot.replaceChildren(panel, cont); cont.focus({ preventScroll: true });
     const onKey = e => { if (e.key === 'Enter' && e.target !== cont) { e.preventDefault(); next(); } };
     setTimeout(() => document.addEventListener('keydown', onKey), 150);
   }
-  const PRAISE = ['Juste !', 'Bien vu !', 'Exact !', 'Parfait !', 'Bravo !', 'Yes!', 'Spot on!', 'Nice one!'];
-  const pickPraise = () => combo >= 5 ? `${combo} d'affilée !` : rnd.pick(PRAISE);
+  const PRAISE = [...t('praise'), ...PRAISE_L[PAR().learn]];
+  const pickPraise = () => combo >= 5 ? t('in_a_row', combo) : rnd.pick(PRAISE);
 
   function finish() {
     if (done) return; done = true; clearInterval(tInt); A.stopVoice();
@@ -536,11 +546,11 @@ function Jeu(opt) {
   drawHud(); if (mode !== 'duel') render();
   // Carte du Mask avant le duel : son caractère, sa règle, sa devise
   if (mode === 'duel') {
-    started = false; area.replaceChildren(); foot.replaceChildren(); bubble.textContent = 'Duel !'; setFace(mk, 'angry');
+    started = false; area.replaceChildren(); foot.replaceChildren(); bubble.textContent = t('duel_go'); setFace(mk, 'angry');
     if (!T.mute) A.sig(guideId);
-    area.append(h('article', { class: 'trait', style: { '--mc': m.c } }, mask(guideId, 'angry', 'xl actor'), h('h2', {}, m.n), MOTTO[guideId] ? h('q', {}, MOTTO[guideId]) : null, h('p', {}, T.t || ''),
-      h('div', { class: 'versus' }, h('span', { class: 'pal boss' }, ...Array.from({ length: bossMax }, () => h('i', { class: 'on' }))), h('span', {}, '⚔️'), h('span', { class: 'pal you' }, ...Array.from({ length: 3 }, () => h('i', { class: 'on' })))), h('p', { class: 'hint' }, `${bossMax} allumettes pour ${m.n}, 3 pour toi : chaque bonne réponse en éteint une des siennes.`)));
-    foot.append(h('button', { class: 'cta', autofocus: true, onclick: () => { started = true; A.sfx('coin'); if (T.buzz) A.sfx('buzz'); render(); } }, '⚔️ Combattre'));
+    area.append(h('article', { class: 'trait', style: { '--mc': m.c } }, mask(guideId, 'angry', 'xl actor'), h('h2', {}, m.n), MOTTO[guideId] ? h('q', {}, MOTTO[guideId]) : null, h('p', {}, t('traits')[guideId] || ''),
+      h('div', { class: 'versus' }, h('span', { class: 'pal boss' }, ...Array.from({ length: bossMax }, () => h('i', { class: 'on' }))), h('span', {}, '⚔️'), h('span', { class: 'pal you' }, ...Array.from({ length: 3 }, () => h('i', { class: 'on' })))), h('p', { class: 'hint' }, t('duel_hint', bossMax, m.n))));
+    foot.append(h('button', { class: 'cta', autofocus: true, onclick: () => { started = true; A.sfx('coin'); if (T.buzz) A.sfx('buzz'); render(); } }, t('fight')));
   }
   return { el, music: mode === 'chrono' || mode === 'duel' ? 'musique/mlr.mp3' : null, leave() { clearInterval(tInt); clearInterval(qTimer); A.setMute(false); done = true; S.save(st); } };
 }
@@ -549,18 +559,18 @@ function Jeu(opt) {
 function Resultat(r) {
   const m = MASKS[r.guideId];
   const mk = mask(r.guideId, r.won ? 'win' : 'fail', 'xl actor'); if (r.won) mk.classList.add('bounce');
-  const title = r.mode === 'duel' ? (r.won ? 'Duel gagné !' : 'Duel perdu') : r.mode === 'chrono' ? `${pl(r.okN, 'bonne réponse', 'bonnes réponses')} en 60 s` : `${r.okN} / ${r.total}`;
+  const title = r.mode === 'duel' ? (r.won ? t('duel_won') : t('duel_lost')) : r.mode === 'chrono' ? t('chrono_res', r.okN) : `${r.okN} / ${r.total}`;
   const el = h('main', { class: 'screen resultat', style: { '--mc': m.c } },
     h('section', { class: 'hero' }, mk, h('h2', {}, title)),
-    h('ul', { class: 'gains' }, h('li', {}, '⭐ +', r.xp, ' XP'), h('li', {}, '🔥 série : ', st.streak.n), r.best >= 3 ? h('li', {}, '⚡ combo max ×', r.best) : null,
-      r.gainP ? h('li', { class: 'big' }, '🏅 palier ', palier(r.ch), ' / ', PALIERS) : null,
-      r.unlocked ? h('li', { class: 'big' }, '🃏 carte gagnée : ', MASKS[CH[r.ch].mask].n) : null,
-      !r.won && r.mode !== 'chrono' && r.mode !== 'revisions' ? h('li', {}, 'Il faut 80 % de bonnes réponses pour passer le palier.') : null),
-    r.missed && r.missed.length ? h('section', { class: 'learn' }, h('h3', {}, '✎ À revoir'), h('ul', {}, r.missed.map(m => h('li', {}, m.full ? h('span', { class: 'lq' }, ...m.full.split(m.a === 'Ø' ? '\u0000' : m.a).flatMap((p, k) => k ? [h('b', {}, m.a), p] : [p])) : [h('span', { class: 'lq' }, String(m.q).replace(/___/g, '…')), h('b', {}, m.a)], h('button', { class: 'ghost', 'aria-label': 'Écouter', onclick: () => A.say(m.full || m.a) }, '🔈')))))
-      : r.learnt && r.learnt.length ? h('section', { class: 'learn' }, h('h3', {}, r.learnt[0].fr ? '✔ Mots de la séance' : '✔ Phrases de la séance'), h('ul', {}, r.learnt.map(w => h('li', {}, h('b', { class: w.fr ? '' : 'lq' }, w.en), w.fr ? h('span', { class: 'lq' }, w.fr) : null, h('button', { class: 'ghost', 'aria-label': 'Écouter', onclick: () => A.say(w.en) }, '🔈'))))) : null,
+    h('ul', { class: 'gains' }, h('li', {}, '⭐ +', r.xp, ' XP'), h('li', {}, t('r_streak'), st.streak.n), r.best >= 3 ? h('li', {}, t('r_combo'), r.best) : null,
+      r.gainP ? h('li', { class: 'big' }, t('r_palier'), palier(r.ch), ' / ', PALIERS) : null,
+      r.unlocked ? h('li', { class: 'big' }, t('r_card'), MASKS[CH[r.ch].mask].n) : null,
+      !r.won && r.mode !== 'chrono' && r.mode !== 'revisions' ? h('li', {}, t('need80')) : null),
+    r.missed && r.missed.length ? h('section', { class: 'learn' }, h('h3', {}, t('review_h')), h('ul', {}, r.missed.map(m => h('li', {}, m.full ? h('span', { class: 'lq' }, ...m.full.split(m.a === 'Ø' ? '\u0000' : m.a).flatMap((p, k) => k ? [h('b', {}, m.a), p] : [p])) : [h('span', { class: 'lq' }, String(m.q).replace(/___/g, '…')), h('b', {}, m.a)], h('button', { class: 'ghost', 'aria-label': t('listen'), onclick: () => A.say(m.full || m.a) }, '🔈')))))
+      : r.learnt && r.learnt.length ? h('section', { class: 'learn' }, h('h3', {}, r.learnt[0].fr ? t('words_h') : t('phr_h')), h('ul', {}, r.learnt.map(w => h('li', {}, h('b', { class: w.fr ? '' : 'lq' }, w.en), w.fr ? h('span', { class: 'lq' }, w.fr) : null, h('button', { class: 'ghost', 'aria-label': t('listen'), onclick: () => A.say(w.en) }, '🔈'))))) : null,
     h('div', { class: 'acts' },
-      h('button', { class: 'cta', autofocus: true, onclick: () => replace(Jeu(r.boss ? { mode: 'duel', boss: 1 } : { ch: r.ch, mode: r.mode === 'duel' && r.won ? 'seance' : r.mode })) }, '↻ Rejouer'),
-      h('button', { class: 'cta ghost2', onclick: () => home() }, '🗺️ Carte')));
+      h('button', { class: 'cta', autofocus: true, onclick: () => replace(Jeu(r.boss ? { mode: 'duel', boss: 1 } : { ch: r.ch, mode: r.mode === 'duel' && r.won ? 'seance' : r.mode })) }, t('replay')),
+      h('button', { class: 'cta ghost2', onclick: () => home() }, t('map_cta'))));
   setTimeout(() => { if (r.won) { const big = r.gainP || r.mode === 'duel' || r.unlocked; feedback(big ? 'large' : 'medium', mk, m.c); if (big) celebrate(mk, el.querySelector('.hero h2'), m.c); } else A.sfx('lose'); }, 200);
   return { el };
 }
@@ -572,9 +582,9 @@ function Memory(id) {
   let open = [], found = 0, moves = 0, t0 = Date.now();
   const m = MASKS[CH[id].mask], mk = mask(CH[id].mask, 'look', 'md');
   const land = innerWidth > innerHeight; const grid = h('section', { class: 'memory', style: { '--cols': land ? 6 : 4, '--rows': land ? 2 : 3 } });
-  const info = h('p', { class: 'bubble' }, 'Retourne les cartes deux par deux : trouve chaque mot anglais et sa traduction.');
+  const info = h('p', { class: 'bubble' }, t('mem_info', LN()));
   cards.forEach(c => {
-    const b = h('button', { class: 'mcard ' + (c.en ? 'en' : 'fr') + (c.t.length > 9 ? ' long' : ''), 'aria-label': 'Carte cachée' }, h('span', { class: 'back' }, '?'), h('span', { class: 'front' }, c.en && IMG[c.k] ? h('img', { src: 'img/voc/' + IMG[c.k].f, alt: '' }) : null, tp(c.t)));
+    const b = h('button', { class: 'mcard ' + (c.en ? 'en' : 'fr') + (c.t.length > 9 ? ' long' : ''), 'aria-label': t('hidden') }, h('span', { class: 'back' }, '?'), h('span', { class: 'front' }, c.en && IMG[c.k] ? h('img', { src: 'img/voc/' + IMG[c.k].f, alt: '' }) : null, tp(c.t)));
     b.onclick = () => {
       if (b.classList.contains('up') || open.length === 2) return;
       A.sfx('flip'); b.classList.add('up'); b.setAttribute('aria-label', c.t); open.push([c, b]); if (c.en) A.say(c.t); fitAll(b);
@@ -587,9 +597,9 @@ function Memory(id) {
     };
     grid.append(b);
   });
-  function end() { const s = Math.round((Date.now() - t0) / 1000); const xp = Math.max(10, 80 - (moves - words.length) * 5); st.xp += xp; S.touchStreak(st); S.save(st); info.textContent = `Gagné en ${moves} coups et ${s} s : +${xp} XP.`; feedback('large', grid, m.c); }
-  const el = h('main', { class: 'screen mem', style: { '--mc': m.c, '--mimg': `url(${new URL('img/masks/' + CH[id].mask + '.webp', location.href).href})` } }, topBar(true, 'Memory'), h('section', { class: 'hero row' }, mk, info), grid,
-    h('button', { class: 'cta', onclick: () => replace(Memory(id)) }, '↻ Nouvelle partie'));
+  function end() { const s = Math.round((Date.now() - t0) / 1000); const xp = Math.max(10, 80 - (moves - words.length) * 5); st.xp += xp; S.touchStreak(st); S.save(st); info.textContent = t('mem_won', moves, s, xp); feedback('large', grid, m.c); }
+  const el = h('main', { class: 'screen mem', style: { '--mc': m.c, '--mimg': `url(${new URL('img/masks/' + CH[id].mask + '.webp', location.href).href})` } }, topBar(true, t('a_memory')), h('section', { class: 'hero row' }, mk, info), grid,
+    h('button', { class: 'cta', onclick: () => replace(Memory(id)) }, t('new_game')));
   return { el };
 }
 
@@ -598,32 +608,32 @@ function Revisions() {
   const due = S.dueKeys(st);
   const m = MASKS[MODES.review.mask];
   const byCh = {}; due.forEach(k => { const c = keyChapter(k); if (c) byCh[c] = (byCh[c] || 0) + 1; });
-  const el = h('main', { class: 'screen rev', style: { '--mc': m.c } }, topBar(false, 'Révisions'),
-    h('section', { class: 'hero row' }, mask(MODES.review.mask, due.length ? 'look' : 'win', 'md actor'), h('p', { class: 'bubble' }, due.length ? `${pl(due.length, 'carte')} à revoir aujourd'hui.` : S.dueKeys(st, new Date(Date.now() + 864e5)).length ? 'Tout est à jour. Reviens demain, ou joue une séance.' : 'Tout est à jour. Joue une séance : ses cartes reviendront ici.')),
+  const el = h('main', { class: 'screen rev', style: { '--mc': m.c } }, topBar(false, t('nav').revisions),
+    h('section', { class: 'hero row' }, mask(MODES.review.mask, due.length ? 'look' : 'win', 'md actor'), h('p', { class: 'bubble' }, due.length ? t('rev_due', due.length) : S.dueKeys(st, new Date(Date.now() + 864e5)).length ? t('rev_ok_tom') : t('rev_ok'))),
     h('ul', { class: 'list' }, Object.entries(byCh).map(([c, n]) => h('li', {}, mask(CH[c].mask, 'idle', 'xs'), tp(CH[c].t), h('b', {}, n)))),
-    due.length ? h('button', { class: 'cta', onclick: () => push(Jeu({ mode: 'revisions' })) }, `▶️ Réviser ${pl(Math.min(10, due.length), 'carte')}`) : null,
-    !due.length ? h('p', { class: 'hint' }, (n => `🔁 ${n} carte${n > 1 ? 's' : ''} demain`)(S.dueKeys(st, new Date(Date.now() + 864e5)).length)) : null,
-    !due.length ? h('button', { class: 'cta', onclick: () => { const c = (st.log.at(-1) || {}).ch || CHAPTERS[0].id; push(Jeu({ ch: c, mode: 'seance' })); } }, `▶️ Séance : ${CH[(st.log.at(-1) || {}).ch || CHAPTERS[0].id].t}`) : null,
+    due.length ? h('button', { class: 'cta', onclick: () => push(Jeu({ mode: 'revisions' })) }, t('rev_go', Math.min(10, due.length))) : null,
+    !due.length ? h('p', { class: 'hint' }, t('rev_tom', S.dueKeys(st, new Date(Date.now() + 864e5)).length)) : null,
+    !due.length ? h('button', { class: 'cta', onclick: () => { const c = (st.log.at(-1) || {}).ch || CHS()[0].id; push(Jeu({ ch: c, mode: 'seance' })); } }, t('seance_of', CH[(st.log.at(-1) || {}).ch || CHS()[0].id].t)) : null,
     (() => { const day = 864e5, now = Date.now(); const mid = new Date(); mid.setHours(24, 0, 0, 0); const end = d => new Date(mid.getTime() + d * day); const counts = Array.from({ length: 7 }, (_, d) => d === 0 ? due.length : S.dueKeys(st, end(d)).length - S.dueKeys(st, end(d - 1)).length); const mx = Math.max(1, ...counts);
-      return h('section', { class: 'forecast' }, h('h3', {}, 'Les 7 prochains jours'), h('div', { class: 'bars' }, counts.map((n, d) => h('div', { class: 'b', title: `${n}` }, h('i', { style: { height: (n ? Math.max(12, n / mx * 100) : 0) + '%' } }, h('i', { style: { height: n ? '100%' : '0%' } })), h('small', {}, n || '\u00a0'), h('small', {}, d === 0 ? 'Auj.' : ['D', 'L', 'M', 'M', 'J', 'V', 'S'][new Date(now + d * day).getDay()])))),
-        h('p', { class: 'hint' }, `${pl(S.known(st), 'mot solide', 'mots solides')} : ils reviennent de moins en moins souvent.`)); })(),
+      return h('section', { class: 'forecast' }, h('h3', {}, t('next7')), h('div', { class: 'bars' }, counts.map((n, d) => h('div', { class: 'b', title: `${n}` }, h('i', { style: { height: (n ? Math.max(12, n / mx * 100) : 0) + '%' } }, h('i', { style: { height: n ? '100%' : '0%' } })), h('small', {}, n || '\u00a0'), h('small', {}, d === 0 ? t('today') : t('days')[new Date(now + d * day).getDay()])))),
+        h('p', { class: 'hint' }, t('solid', S.known(st)))); })(),
     navBar('revisions'));
   return { el, refresh() { replace(Revisions()); } };
 }
 
 // ---------- DÉFI ----------
 function Defi() {
-  let chSel = CHAPTERS[0].id, tySel = 'choice';
+  let chSel = CHS()[0].id, tySel = 'choice';
   const chs = h('div', { class: 'chips' }), tys = h('div', { class: 'chips' }), hero = h('section', { class: 'hero row defi-hero' });
   const draw = () => {
     const mc = CH[chSel].mask; hero.style.setProperty('--mc', MASKS[mc].c); hero.replaceChildren(mask(mc, 'look', 'md actor'), h('p', { class: 'bubble' }, `${MASKS[mc].n} : ${CH[chSel].t}`));
-    chs.replaceChildren(...CHAPTERS.map(c => h('button', { class: 'chip' + (c.id === chSel ? ' on' : ''), style: { '--mc': MASKS[c.mask].c }, onclick: () => { chSel = c.id; A.sfx('tap'); draw(); } }, mask(c.mask, 'idle', 'xs'), tp(c.t))));
-    tys.replaceChildren(...Object.entries(TYPES).map(([k, t]) => h('button', { class: 'chip' + (k === tySel ? ' on' : ''), onclick: () => { tySel = k; A.sfx('tap'); draw(); } }, { choice: '☑️ ', type: '⌨️ ', order: '🧩 ', pairs: '🔗 ', listen: '🎧 ' }[k], t)));
+    chs.replaceChildren(...CHS().map(c => h('button', { class: 'chip' + (c.id === chSel ? ' on' : ''), style: { '--mc': MASKS[c.mask].c }, onclick: () => { chSel = c.id; A.sfx('tap'); draw(); } }, mask(c.mask, 'idle', 'xs'), tp(c.t))));
+    tys.replaceChildren(...Object.entries(t('types')).map(([k, t]) => h('button', { class: 'chip' + (k === tySel ? ' on' : ''), onclick: () => { tySel = k; A.sfx('tap'); draw(); } }, { choice: '☑️ ', type: '⌨️ ', order: '🧩 ', pairs: '🔗 ', listen: '🎧 ' }[k], t)));
     fitAll(el);
   };
-  const el = h('main', { class: 'screen defi' }, topBar(false, 'Défi'), hero,
-    h('h3', {}, 'Chapitre'), chs, h('h3', {}, 'Exercice'), tys,
-    h('button', { class: 'cta', onclick: () => push(Jeu({ ch: chSel, mode: 'defi', type: tySel })) }, '▶️ Lancer'), navBar('defi'));
+  const el = h('main', { class: 'screen defi' }, topBar(false, t('nav').defi), hero,
+    h('h3', {}, t('chapter')), chs, h('h3', {}, t('exercise')), tys,
+    h('button', { class: 'cta', onclick: () => push(Jeu({ ch: chSel, mode: 'defi', type: tySel })) }, t('launch')), navBar('defi'));
   draw();
   return { el };
 }
@@ -632,12 +642,12 @@ function Defi() {
 function Collection() {
   const ids = Object.keys(MASKS).sort((a, b) => MASKS[a].no - MASKS[b].no);
   const owned = id => !!st.masks[id] || (id === MODES.review.mask && S.known(st) >= 50) || (id === MODES.chrono.mask && Object.values(st.chapters).some(c => (c.chrono || 0) >= 20)) || (id === MODES.duel.mask && Object.values(st.chapters).some(c => c.p >= PALIERS));
-  const how = id => { const c = CHAPTERS.find(x => x.mask === id); if (c) return `Palier 5 de « ${c.t} »`; if (id === MODES.review.mask) return '50 mots acquis'; if (id === MODES.chrono.mask) return '20 bonnes réponses au chrono'; return 'Un chapitre au palier 5'; };
-  const lockInfo = id => { const c = CHAPTERS.find(x => x.mask === id); if (!c) return h('small', { title: how(id) }, how(id)); return h('span', { class: 'lock', title: how(id), 'aria-label': how(id) }, h('span', { class: 'chn' }, String(CHAPTERS.indexOf(c) + 1).padStart(2, '0')), h('span', { class: 'pal' }, Array.from({ length: PALIERS }, (_, k) => h('i', { class: k < palier(c.id) ? 'on' : '' })))); };
-  const el = h('main', { class: 'screen coll' }, topBar(false, 'Collection'),
+  const how = id => { const c = CHS().find(x => x.mask === id); if (c) return t('how_ch', c.t); if (id === MODES.review.mask) return t('how_rev'); if (id === MODES.chrono.mask) return t('how_chrono'); return t('how_duel'); };
+  const lockInfo = id => { const c = CHS().find(x => x.mask === id); if (!c) return h('small', { title: how(id) }, how(id)); return h('span', { class: 'lock', title: how(id), 'aria-label': how(id) }, h('span', { class: 'chn' }, String(CHS().indexOf(c) + 1).padStart(2, '0')), h('span', { class: 'pal' }, Array.from({ length: PALIERS }, (_, k) => h('i', { class: k < palier(c.id) ? 'on' : '' })))); };
+  const el = h('main', { class: 'screen coll' }, topBar(false, t('nav').collection),
     h('section', { class: 'cards' }, ids.map(id => { const o = owned(id), m = MASKS[id];
       return h(o ? 'a' : 'div', { class: 'ccard' + (o ? '' : ' locked'), style: { '--mc': m.c }, href: o ? `https://mauktenieb.github.io/insertkoin/fauna-${id}.html` : null, target: '_blank', rel: 'noopener' },
-        h('span', { class: 'no' }, 'N° ' + String(m.no).padStart(2, '0')), (o ? mask(id, 'win', 'md') : h('div', { class: 'disc' }, mask(id, 'idle', 'md'))), h('b', { class: 'nm' }, tp(m.n)), o ? h('small', { class: 'fl', 'aria-label': 'Fiche du Mask', title: 'Fiche du Mask' }, '↗') : lockInfo(id)); })),
+        h('span', { class: 'no' }, 'N° ' + String(m.no).padStart(2, '0')), (o ? mask(id, 'win', 'md') : h('div', { class: 'disc' }, mask(id, 'idle', 'md'))), h('b', { class: 'nm' }, tp(m.n)), o ? h('small', { class: 'fl', 'aria-label': t('sheet'), title: t('sheet') }, '↗') : lockInfo(id)); })),
     navBar('collection'));
   return { el };
 }
@@ -647,12 +657,12 @@ function Progres() {
   const days = {}; st.log.forEach(l => { const d = days[l.d] || (days[l.d] = { ok: 0, n: 0 }); d.ok += l.ok; d.n += l.n; });
   const last7 = Array.from({ length: 7 }, (_, k) => { const d = new Date(Date.now() - (6 - k) * 864e5).toISOString().slice(0, 10); return [d, days[d]]; });
   const maxN = Math.max(10, ...last7.map(([, v]) => v ? v.n : 0));
-  const el = h('main', { class: 'screen prog' }, topBar(false, 'Progrès'),
-    h('section', { class: 'kpi' }, [['⭐', st.xp, 'XP'], ['🔥', st.streak.n, 'jours de suite'], S.known(st) ? ['🧠', S.known(st), 'mots appris'] : ['👀', Object.keys(st.cards).length, Object.keys(st.cards).length >= 2 ? 'mots et règles vus' : 'mot ou règle vu'], ['🃏', Object.keys(st.masks).length, 'Masks gagnés']].map(([i, v, t]) => h('div', {}, h('span', { class: 'ic' }, i), h('b', {}, v), h('small', {}, t)))),
-    h('h3', {}, '7 derniers jours'),
-    h('div', { class: 'bars' }, last7.map(([d, v]) => h('div', { class: 'b', title: v ? `${v.ok} / ${v.n}` : '0' }, h('i', { style: { height: (v ? Math.max(12, v.ok / maxN * 100) : 0) + '%' } }, h('i', { style: { height: v ? '100%' : '0%' } })), h('small', {}, v ? `${v.ok}/${v.n}` : '\u00a0'), h('small', {}, ['D', 'L', 'M', 'M', 'J', 'V', 'S'][new Date(d).getDay()])))),
-    h('h3', {}, 'Chapitres'),
-    h('ul', { class: 'list' }, CHAPTERS.map(c => h('li', {}, mask(c.mask, 'idle', 'xs'), tp(c.t), h('span', { class: 'pal' }, Array.from({ length: PALIERS }, (_, k) => h('i', { class: k < palier(c.id) ? 'on' : '' })))))),
+  const el = h('main', { class: 'screen prog' }, topBar(false, t('nav').progres),
+    h('section', { class: 'kpi' }, [['⭐', st.xp, t('xp')], ['🔥', st.streak.n, t('k_days')], S.known(st) ? ['🧠', S.known(st), t('k_learnt')] : ['👀', Object.keys(st.cards).length, t('k_seen', Object.keys(st.cards).length)], ['🃏', Object.keys(st.masks).length, t('k_masks')]].map(([i, v, t]) => h('div', {}, h('span', { class: 'ic' }, i), h('b', {}, v), h('small', {}, t)))),
+    h('h3', {}, t('last7')),
+    h('div', { class: 'bars' }, last7.map(([d, v]) => h('div', { class: 'b', title: v ? `${v.ok} / ${v.n}` : '0' }, h('i', { style: { height: (v ? Math.max(12, v.ok / maxN * 100) : 0) + '%' } }, h('i', { style: { height: v ? '100%' : '0%' } })), h('small', {}, v ? `${v.ok}/${v.n}` : '\u00a0'), h('small', {}, t('days')[new Date(d).getDay()])))),
+    h('h3', {}, t('chapters')),
+    h('ul', { class: 'list' }, CHS().map(c => h('li', {}, mask(c.mask, 'idle', 'xs'), tp(c.t), h('span', { class: 'pal' }, Array.from({ length: PALIERS }, (_, k) => h('i', { class: k < palier(c.id) ? 'on' : '' })))))),
     navBar('progres'));
   return { el };
 }
@@ -660,37 +670,69 @@ function Progres() {
 // ---------- RÉGLAGES ----------
 // Mesures de plaisir de jeu des 30 derniers jours, calculées sur cet appareil
 function mesures() {
-  const m = S.plaisir(st), pc = v => v == null ? '–' : Math.round(v * 100) + ' %';
+  const m = S.plaisir(st), pc = v => v == null ? '–' : t('pct', Math.round(v * 100));
   const row = (pic, t, v) => h('li', {}, h('span', {}, pic + ' ' + t), h('b', {}, v));
-  return h('section', { class: 'mesures' }, h('h3', {}, 'Mesures de jeu, 30 jours'),
-    h('ul', {}, row('▶', 'Parties lancées', String(m.parties)), row('⏱', 'Durée médiane', m.duree == null ? '–' : Math.max(1, Math.round(m.duree / 60)) + ' min'),
-      row('⏹', 'Parties quittées en cours', pc(m.abandons)), row('🔁', 'Retour le lendemain', pc(m.retour)), row('⚔', 'Part des duels', pc(m.duel))));
+  return h('section', { class: 'mesures' }, h('h3', {}, t('mes_h')),
+    h('ul', {}, row('▶', t('m_parties'), String(m.parties)), row('⏱', t('m_duree'), m.duree == null ? '–' : Math.max(1, Math.round(m.duree / 60)) + t('min')),
+      row('⏹', t('m_ab'), pc(m.abandons)), row('🔁', t('m_ret'), pc(m.retour)), row('⚔', t('m_duel'), pc(m.duel))));
 }
 function Reglages() {
-  const sl = (k, t) => h('label', { class: 'set' }, h('span', {}, t), h('input', { type: 'range', min: 0, max: 1, step: .05, value: st.settings[k], oninput: e => { st.settings[k] = +e.target.value; A.setVolumes(st.settings); }, onchange: () => { S.save(st); if (k === 'voice') A.say('Hello!'); else A.sfx('ok'); } }));
+  const sl = (k, t) => h('label', { class: 'set' }, h('span', {}, t), h('input', { type: 'range', min: 0, max: 1, step: .05, value: st.settings[k], oninput: e => { st.settings[k] = +e.target.value; A.setVolumes(st.settings); }, onchange: () => { S.save(st); if (k === 'voice') A.say(HELLO[PAR().learn]); else A.sfx('ok'); } }));
   const tg = (k, t) => h('label', { class: 'set' }, h('span', {}, t), h('input', { type: 'checkbox', checked: !!st.settings[k], onchange: e => { st.settings[k] = e.target.checked ? 1 : 0; A.setVolumes(st.settings); S.save(st); } }));
-  const code = h('textarea', { class: 'code', rows: 3, 'aria-label': 'Code de sauvegarde' });
-  const el = h('main', { class: 'screen regl' }, topBar(false, 'Réglages'),
-    sl('voice', '🗣️ Voix'), sl('sfx', '🔔 Effets'), sl('music', '🎵 Musique'), tg('motion', '💥 Secousses et étincelles'), tg('webvoice', '🔈 Voix du navigateur pour les phrases sans enregistrement'),
+  const code = h('textarea', { class: 'code', rows: 3, 'aria-label': t('code_aria') });
+  const el = h('main', { class: 'screen regl' }, topBar(false, t('nav').reglages),
+    sl('voice', t('s_voice')), sl('sfx', t('s_sfx')), sl('music', t('s_music')), tg('motion', t('s_motion')), tg('webvoice', t('s_webvoice')),
+    h('button', { class: 'set langs-go', onclick: () => { A.sfx('tap'); push(Langues()); } }, h('span', {}, t('s_langs')), h('b', {}, `${ENDO[PAR().ui]} → ${cap(LN())} · ${st.cl || '6e'}`)),
     mesures(),
-    h('h3', {}, 'Sauvegarde'),
-    h('p', { class: 'hint' }, 'Ta progression reste sur cet appareil. Pour la retrouver ailleurs, copie ce code et colle-le dans cette case sur l\'autre appareil.'),
+    h('h3', {}, t('save_h')),
+    h('p', { class: 'hint' }, t('save_hint')),
     code,
-    h('div', { class: 'acts' }, h('button', { class: 'cta ghost2', onclick: () => { code.value = S.exportCode(st); code.select(); } }, '📤 Code'),
-      h('button', { class: 'cta ghost2', onclick: () => { try { st = S.importCode(code.value); S.save(st); A.setVolumes(st.settings); code.value = '✔ Progression chargée.'; } catch { code.value = 'Ce code ne marche pas. Recopie-le en entier.'; } } }, '📥 Charger')),
-    h('p', { class: 'credits' }, 'Masks : Korhogo Fauna, Mauk Tenieb. Voix : Kokoro 82M (Apache 2.0), via Internet Archive. ', h('a', { href: 'CREDITS.md', target: '_blank' }, 'Crédits')),
+    h('div', { class: 'acts' }, h('button', { class: 'cta ghost2', onclick: () => { code.value = S.exportCode(st); code.select(); } }, t('code')),
+      h('button', { class: 'cta ghost2', onclick: () => { try { st = S.importCode(code.value); S.save(st); A.setVolumes(st.settings); applyP(); code.value = t('loaded'); } catch { code.value = t('badcode'); } } }, t('load'))),
+    h('p', { class: 'credits' }, t('credits'), h('a', { href: 'CREDITS.md', target: '_blank' }, t('credits_a'))),
     navBar('reglages'));
   return { el };
 }
 
+// ---------- LANGUES ----------
+// Langue parlée, langue apprise, classe ; un parcours sans chapitre reste grisé
+function Langues(first = false) {
+  let ui = st.p ? PAR().ui : lang(), learn = st.p ? PAR().learn : null, cl = st.cl;
+  const has = (p, c) => CHAPTERS.some(x => x.p === p && (!c || x.cl === c));
+  const el = h('main', { class: 'screen langs' });
+  let fk = null;
+  const chip = (on, lab, fn, dis = false) => h('button', { class: 'chip' + (on ? ' on' : ''), disabled: dis, 'aria-pressed': on ? 'true' : 'false', 'data-f': lab, onclick: () => { A.sfx('tap'); fn(); fk = lab; draw(); } }, lab);
+  const row = (ic, lab, kids) => h('section', { class: 'lrow', role: 'group', 'aria-label': lab }, h('span', { class: 'ic', title: lab, 'aria-hidden': 'true' }, ic), h('div', { class: 'chips' }, kids));
+  function draw() {
+    setLang(ui);
+    const ps = PARCOURS.filter(p => p.ui === ui);
+    if (!ps.some(p => p.learn === learn && has(p.id))) learn = (ps.find(p => has(p.id)) || {}).learn || null;
+    const P = ps.find(p => p.learn === learn), cls = P ? SCHOOLS[P.school].classes : [];
+    if (!P || !cl || !has(P.id, cl)) cl = P ? cls.find(c => has(P.id, c)) || null : null;
+    el.replaceChildren(
+      first ? h('header', { class: 'top' }, h('span'), h('h1', {}, '🌐'), h('span')) : topBar(true, t('langs_screen')),
+      h('section', { class: 'hero' }, mask('unkle_maukie', 'win', 'md')),
+      row('🗣️', t('i_speak'), Object.keys(ENDO).map(l => chip(l === ui, ENDO[l], () => { ui = l; }))),
+      row('🎯', t('i_learn'), ps.map(p => chip(p.learn === learn, (has(p.id) ? '' : '🔒 ') + cap(t('langs')[p.learn]), () => { learn = p.learn; }, !has(p.id)))),
+      row('🎓', t('school_class'), (cls.length ? cls : SCHOOLS[ps[0].school].classes).map(c => chip(c === cl, c, () => { cl = c; }, !P || !has(P.id, c)))),
+      !P || !cl ? null : h('button', { class: 'cta', onclick: () => { st.p = P.id; st.cl = cl; S.save(st); applyP(); while (stack.length) stack.pop()?.leave?.(); push(Carte()); } }, '▶️ ' + t('go')));
+    fitAll(el);
+    if (fk) [...el.querySelectorAll('.chip')].find(b => b.dataset.f === fk)?.focus({ preventScroll: true });
+  }
+  draw();
+  return { el, leave() { if (st.p) applyP(); } };
+}
+
 // ---------- démarrage ----------
 async function boot() {
+  if (!st.p) setLang(guess()); else applyP();
   A.setVolumes(st.settings);
   const dl = Promise.all([A.loadVoices(), Promise.resolve()]);
   document.addEventListener('pointerdown', () => { A.unlock(); const top = stack[stack.length - 1]; const mu = top && (top.music === undefined ? 'musique/sun.mp3' : top.music); if (mu) A.playMusic(mu); }, { once: true });
-  push(Carte()); await dl;
+  if (st.p) push(Carte()); else push(Langues(true));
+  await dl;
   addEventListener('pagehide', () => S.save(st)); document.addEventListener('visibilitychange', () => { if (document.hidden) S.save(st); });
-  if (S.locked) alert('Cette sauvegarde vient d\'une version plus récente de l\'appli : recharge la page pour la mettre à jour.');
+  if (S.locked) alert(t('locked'));
   navigator.serviceWorker?.register('sw.js').catch(() => {});
   // raccourcis clavier : 1-7 pour les options
   document.addEventListener('keydown', e => { if (/^[1-7]$/.test(e.key) && !(e.target instanceof HTMLInputElement)) { const b = document.querySelector(`.area:not([data-locked]) .opt[data-k="${e.key}"]:not(:disabled)`); if (b) b.click(); else window.__buf = { k: e.key, t: performance.now() }; } });

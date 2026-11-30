@@ -147,3 +147,20 @@ export const MODES = {
   duel: { mask: 'grand_colonel', t: 'Duel' },
   chrono: { mask: 'malika', t: 'Chrono' },
 };
+
+// Parcours : langue de l'élève → langue apprise, classes du collège de son pays (docs/TRILINGUE.md)
+export const SCHOOLS = {
+  fr: { classes: ['6e', '5e', '4e', '3e'] },
+  hu: { classes: ['5.', '6.', '7.', '8.'] },
+  ie: { classes: ['1st year', '2nd year', '3rd year'] },
+};
+export const PARCOURS = [
+  { id: 'fr-en', ui: 'fr', learn: 'en', school: 'fr' },
+  { id: 'fr-hu', ui: 'fr', learn: 'hu', school: 'fr' },
+  { id: 'hu-en', ui: 'hu', learn: 'en', school: 'hu' },
+  { id: 'hu-fr', ui: 'hu', learn: 'fr', school: 'hu' },
+  { id: 'en-fr', ui: 'en', learn: 'fr', school: 'ie' },
+  { id: 'en-hu', ui: 'en', learn: 'hu', school: 'ie' },
+];
+// Les chapitres écrits jusqu'ici forment le parcours français → anglais, classe de 6e
+CHAPTERS.forEach(c => { c.p ??= 'fr-en'; c.cl ??= '6e'; });

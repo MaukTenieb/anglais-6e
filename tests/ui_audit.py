@@ -33,6 +33,10 @@ async def screens(pg):
   await pg.click('.tile >> nth=0'); await pg.wait_for_timeout(300); await pg.click('.act >> nth=1'); await pg.wait_for_timeout(700); yield 'seance'
   for k, n in enumerate(['revisions', 'defi', 'collection', 'progres', 'reglages']):
     await pg.goto(URL); await pg.wait_for_timeout(700); await pg.click(f'.nav button >> nth={k+1}'); await pg.wait_for_timeout(600); yield n
+  # écran des langues, dans les trois langues de l'écran
+  await pg.click('.langs-go'); await pg.wait_for_timeout(500); yield 'langues-fr'
+  for l, k in (('English', 'en'), ('Magyar', 'hu')):
+    await pg.click(f'.langs .chip >> text={l}'); await pg.wait_for_timeout(300); yield 'langues-' + k
 async def main():
   seed = open(os.path.join(os.path.dirname(__file__), 'seed.json')).read()
   rep = {}; tot = 0

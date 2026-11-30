@@ -172,6 +172,14 @@ h3 { margin: 6px 0 0; font: 400 22px/1 "Bebas Neue", sans-serif; letter-spacing:
 .set { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 12px; background: var(--panel); min-height: 52px }
 .set input[type=range] { width: 45%; accent-color: var(--gold); height: 44px }
 .set input[type=checkbox] { accent-color: var(--gold); flex: none; width: 30px; height: 30px; margin: 7px }
+.set.langs-go { width: 100%; font: inherit; color: inherit; text-align: left; border: 0; cursor: pointer }
+.set.langs-go b { font-weight: 700; text-align: right }
+.langs .lrow { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 12px; margin: 12px 0 }
+.langs .lrow > .ic { font-size: 1.7em; text-align: center }
+.langs .chip { padding: 5px 14px; min-width: 44px; justify-content: center }
+.langs .chip:disabled { opacity: .5; cursor: default }
+.langs .hero { display: flex; justify-content: center }
+.langs > .cta { margin-top: 18px }
 .code { width: 100%; padding: 10px; border-radius: 12px; background: #0f0d0a; border: 1px solid var(--line); font-family: "DM Mono", monospace; font-size: 12px }
 .credits { color: var(--dim); font-size: 13px }
 /* étincelles et nombres (game-feel) */

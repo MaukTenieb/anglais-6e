@@ -21,10 +21,15 @@ export function unlock() { ensure(); if (ctx.state === 'suspended') ctx.resume()
 export async function loadVoices() { try { idx = await (await fetch('voix/index.json')).json(); } catch { idx = {}; } }
 let current = null;
 function duck(on) { if (music && music._fallback) music.volume = gain01(settings.music) * (on ? 0.25 : 1); if (!ctx) return; const t = ctx.currentTime; bus.duck.gain.cancelScheduledValues(t); bus.duck.gain.setTargetAtTime(on ? 0.25 : 1, t, on ? 0.02 : 0.25); }
-export function say(text, { fr = false } = {}) {
+// Langue apprise : clé des voix enregistrées (anglais sans préfixe, sinon FR: ou HU:) et voix du navigateur
+const LOC = { en: 'en-GB', fr: 'fr-FR', hu: 'hu-HU' };
+let learn = 'en';
+export function setLearn(l) { learn = LOC[l] ? l : 'en'; }
+export function say(text, { fr = false, lang = null } = {}) {
   if (!text || muted) return Promise.resolve();
   ensure(); stopVoice();
-  const k = fr ? 'FR:' + text : text;
+  const L = lang || (fr ? 'fr' : learn);
+  const k = L === 'en' ? text : L.toUpperCase() + ':' + text;
   const file = idx && idx[k];
   if (file) {
     return new Promise(res => {
@@ -38,7 +43,7 @@ export function say(text, { fr = false } = {}) {
   if (!settings.webvoice || !('speechSynthesis' in window)) return Promise.resolve();
   return new Promise(res => {
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = fr ? 'fr-FR' : 'en-GB'; u.rate = fr ? 1 : 0.9; u.volume = gain01(settings.voice);
+    u.lang = LOC[L]; u.rate = L === 'en' ? 0.9 : 1; u.volume = gain01(settings.voice);
     const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.replace('_', '-').startsWith(u.lang));
     if (v) u.voice = v;
     duck(true); u.onend = u.onerror = () => { duck(false); res(); };

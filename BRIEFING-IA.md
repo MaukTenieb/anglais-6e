@@ -132,6 +132,7 @@ Site statique en modules ES, servi par GitHub Pages : https://mauktenieb.github.
 | `js/audio.js` | voix enregistrées (`voix/index.json` : texte → fichier), bruitages, limiteur, baisse de la musique sous la voix ; voix du navigateur en secours |
 | `js/live.js` | Masks animés en WebGL, profondeur calculée une fois depuis la silhouette |
 | `js/picto.js` | pictos SVG à une encre à la place des emojis |
+| `js/i18n.js`, `js/i18n/*.js` | textes de l'écran en français, anglais et hongrois ; `t(clé)` donne le texte dans la langue de l'élève (docs/TRILINGUE.md) |
 | `css/app.css` | feuille de style unique, un bloc par format (83 `!important`) |
 | `sw.js` | cache hors ligne |
 
@@ -160,6 +161,8 @@ Lance d'abord un serveur local depuis la racine : `python3 -m http.server 8765`.
 | `node tests/couverture.mjs` | lexique A1 du programme officiel (`tests/programme6e.json`) |
 | `node tests/requetes.mjs` | preuves de REQUETES.md vérifiables par le code |
 | `python3 tests/intonation.py` | les questions de l'exercice d'intonation montent, les affirmations descendent (mesure de hauteur) |
+| `HU_DIC=<dossier>/hu_HU python3 tests/i18n.py` | textes de l'écran : mêmes clés en français, anglais et hongrois, orthographe passée par Hunspell |
+| `HU_DIC=<dossier>/hu_HU python3 tests/hongrois.py` | formes hongroises du moteur `js/hu.js` acceptées par Hunspell hu_HU |
 | `node tests/simulate.mjs 60` | 60 élèves modélisés sur 30 jours : réussite, paliers, séries d'erreurs |
 | `OUT=/tmp python3 tests/screens.py` | chargement sur ordinateur, téléphone en portrait et en paysage : zéro erreur |
 | `python3 tests/ui_audit.py` | 9 écrans × 3 formats : focus, texte sous 12 px, contraste sous 4,5:1, débordements, cibles sous 40 px |
