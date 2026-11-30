@@ -8,15 +8,18 @@ const F = fsrs({ request_retention: 0.9, enable_fuzz: true, maximum_interval: 36
 function fresh() {
   return {
     version: SAVE_VERSION, xp: 0, streak: { n: 0, last: null }, chapters: {}, cards: {}, masks: {},
-    log: [], acc: {}, p: null, cl: null, settings: { music: 0.5, sfx: 0.8, voice: 1, motion: (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 0 : 1, webvoice: 1 },
+    log: [], acc: {}, p: null, r: null, n: null, settings: { music: 0.5, sfx: 0.8, voice: 1, motion: (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 0 : 1, webvoice: 1 },
   };
 }
 function migrate(d) {
   // version 1 : forme initiale. Les versions suivantes ajouteront ici leurs étapes.
   const f = fresh();
   const m = { ...f, ...d, settings: { ...f.settings, ...(d.settings || {}) }, version: SAVE_VERSION };
-  // Sauvegardes d'avant le choix de langue : parcours français → anglais, 6e
-  if (!m.p) { m.p = 'fr-en'; m.cl = '6e'; }
+  // Sauvegardes d'avant le choix de langue : parcours français → anglais
+  if (!m.p) m.p = 'fr-en';
+  // Sauvegardes d'avant les rythmes : parcours intense, niveau 1
+  if (!m.r) { m.r = 'intense'; m.n = '1'; }
+  delete m.cl; delete m.lv;
   return m;
 }
 const ok = d => d && Number.isInteger(d.version) && typeof d.xp === 'number' && d.cards && typeof d.cards === 'object' && d.chapters && typeof d.chapters === 'object' && Array.isArray(d.log ?? []);

@@ -43,7 +43,7 @@ async def main():
   async with async_playwright() as p:
     b = await p.chromium.launch()
     # deux parcours jouables : français → anglais (sauvegarde de test) et français → hongrois
-    seeds = [('', seed), ('hu-', json.dumps({**json.loads(seed), 'p': 'fr-hu', 'cl': '6e'}))]
+    seeds = [('', seed), ('hu-', json.dumps({**json.loads(seed), 'p': 'fr-hu', 'r': 'calme', 'n': '1'}))]
     for (pre, sd), (fmt, (w, h, mob)) in [(x, y) for x in seeds for y in SIZES.items()]:
       ctx = await b.new_context(viewport={'width': w, 'height': h}, is_mobile=mob, has_touch=mob)
       fmt = pre + fmt

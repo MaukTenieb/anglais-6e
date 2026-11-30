@@ -2,6 +2,17 @@
 
 Décision de Mauk Tenieb du 30 nov. 2026 : l'appli enseigne trois langues, le français, l'anglais et le hongrois. Chaque élève apprend l'une d'elles depuis une autre, et l'écran parle la langue de l'élève. Les niveaux suivent les classes du collège du pays de l'élève, dans l'Union européenne.
 
+## Rythmes et niveaux
+
+Décision de Mauk Tenieb du 30 nov. 2026 : chaque langue apprise propose un parcours calme et un parcours intense, en 4 niveaux chacun. L'écran parle de rythme et de niveau ; la correspondance avec l'école reste dans ce document.
+
+| Rythme | Équivalent scolaire | Niveau 1 | Niveau 2 | Niveau 3 | Niveau 4 |
+|---|---|---|---|---|---|
+| intense | première langue vivante (LV1, LVA) | A1+ (6e) | A2 (5e) | A2+ (4e) | B1 (3e) |
+| calme | deuxième langue vivante (LV2, LVB), dès la 5e | A1 | A1+ | A2 | A2+ |
+
+Niveaux CECR du rythme intense : programme français cité plus bas. Rythme calme : colonnes LVB du même programme (A2 en fin de 3e), niveau 4 au-delà du collège. Correspondance avec les classes hongroises et irlandaises : à vérifier aux sources (kerettanterv 2020, spécification du Junior Cycle).
+
 ## Les six parcours
 
 | Langue de l'élève | Langue apprise | Classes suivies |
@@ -41,30 +52,56 @@ Les colonnes LVB du programme français (6e A1, 5e A1+, 4e A1+, 3e A2) servent a
 
 Mesure : `node tests/parcours.mjs` (600 tirages par chapitre). La dernière colonne compte les phrases que l'appli fait dire, et celles qui ont une voix enregistrée ; les autres passent par la voix du navigateur.
 
-| Parcours | Classe | Chapitres | Exercices distincts | Phrases à dire avec voix enregistrée |
-|---|---|---|---|---|
-| fr-en | 6e | 15 | 4553 | 1556 / 2955 (53 %) |
-| fr-en | 5e | 0 | 0 | – |
-| fr-en | 4e | 0 | 0 | – |
-| fr-en | 3e | 0 | 0 | – |
-| fr-hu | 6e | 5 | 1151 | 0 / 585 (0 %) |
-| fr-hu | 5e | 0 | 0 | – |
-| fr-hu | 4e | 0 | 0 | – |
-| fr-hu | 3e | 0 | 0 | – |
-| hu-en | 5. | 0 | 0 | – |
-| hu-en | 6. | 0 | 0 | – |
-| hu-en | 7. | 0 | 0 | – |
-| hu-en | 8. | 0 | 0 | – |
-| hu-fr | 5. | 0 | 0 | – |
-| hu-fr | 6. | 0 | 0 | – |
-| hu-fr | 7. | 0 | 0 | – |
-| hu-fr | 8. | 0 | 0 | – |
-| en-fr | 1st year | 0 | 0 | – |
-| en-fr | 2nd year | 0 | 0 | – |
-| en-fr | 3rd year | 0 | 0 | – |
-| en-hu | 1st year | 0 | 0 | – |
-| en-hu | 2nd year | 0 | 0 | – |
-| en-hu | 3rd year | 0 | 0 | – |
+| Parcours | Rythme | Niveau | Chapitres | Exercices distincts | Phrases à dire avec voix enregistrée |
+|---|---|---|---|---|---|
+| fr-en | calme | 1 | 0 | 0 | – |
+| fr-en | calme | 2 | 0 | 0 | – |
+| fr-en | calme | 3 | 0 | 0 | – |
+| fr-en | calme | 4 | 0 | 0 | – |
+| fr-en | intense | 1 | 15 | 4553 | 1556 / 2955 (53 %) |
+| fr-en | intense | 2 | 0 | 0 | – |
+| fr-en | intense | 3 | 0 | 0 | – |
+| fr-en | intense | 4 | 0 | 0 | – |
+| fr-hu | calme | 1 | 5 | 1151 | 585 / 585 (100 %) |
+| fr-hu | calme | 2 | 0 | 0 | – |
+| fr-hu | calme | 3 | 0 | 0 | – |
+| fr-hu | calme | 4 | 0 | 0 | – |
+| fr-hu | intense | 1 | 0 | 0 | – |
+| fr-hu | intense | 2 | 0 | 0 | – |
+| fr-hu | intense | 3 | 0 | 0 | – |
+| fr-hu | intense | 4 | 0 | 0 | – |
+| hu-en | calme | 1 | 0 | 0 | – |
+| hu-en | calme | 2 | 0 | 0 | – |
+| hu-en | calme | 3 | 0 | 0 | – |
+| hu-en | calme | 4 | 0 | 0 | – |
+| hu-en | intense | 1 | 0 | 0 | – |
+| hu-en | intense | 2 | 0 | 0 | – |
+| hu-en | intense | 3 | 0 | 0 | – |
+| hu-en | intense | 4 | 0 | 0 | – |
+| hu-fr | calme | 1 | 0 | 0 | – |
+| hu-fr | calme | 2 | 0 | 0 | – |
+| hu-fr | calme | 3 | 0 | 0 | – |
+| hu-fr | calme | 4 | 0 | 0 | – |
+| hu-fr | intense | 1 | 0 | 0 | – |
+| hu-fr | intense | 2 | 0 | 0 | – |
+| hu-fr | intense | 3 | 0 | 0 | – |
+| hu-fr | intense | 4 | 0 | 0 | – |
+| en-fr | calme | 1 | 0 | 0 | – |
+| en-fr | calme | 2 | 0 | 0 | – |
+| en-fr | calme | 3 | 0 | 0 | – |
+| en-fr | calme | 4 | 0 | 0 | – |
+| en-fr | intense | 1 | 0 | 0 | – |
+| en-fr | intense | 2 | 0 | 0 | – |
+| en-fr | intense | 3 | 0 | 0 | – |
+| en-fr | intense | 4 | 0 | 0 | – |
+| en-hu | calme | 1 | 0 | 0 | – |
+| en-hu | calme | 2 | 0 | 0 | – |
+| en-hu | calme | 3 | 0 | 0 | – |
+| en-hu | calme | 4 | 0 | 0 | – |
+| en-hu | intense | 1 | 0 | 0 | – |
+| en-hu | intense | 2 | 0 | 0 | – |
+| en-hu | intense | 3 | 0 | 0 | – |
+| en-hu | intense | 4 | 0 | 0 | – |
 
 ## Construction
 

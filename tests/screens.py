@@ -10,7 +10,7 @@ async def main():
       pg=await b.new_page(viewport={'width':w,'height':h},is_mobile=mob,has_touch=mob,device_scale_factor=1)
       errs=[]; pg.on('pageerror',lambda e: errs.append(str(e))); pg.on('console',lambda m: m.type=='error' and errs.append(m.text))
       await pg.goto('http://localhost:8765/'); await pg.wait_for_timeout(900)
-      # premier lancement : écran des langues, puis français → anglais, 6e
+      # premier lancement : écran des langues, puis français → anglais, intense, niveau 1
       await pg.screenshot(path=f'{OUT}/s-{name}-0.png')
       await pg.click('.langs .chip >> text=Français'); await pg.click('.langs .cta'); await pg.wait_for_timeout(600)
       await pg.screenshot(path=f'{OUT}/s-{name}-1.png')

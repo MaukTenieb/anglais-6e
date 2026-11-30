@@ -1,6 +1,6 @@
 // Interface du jeu. Écrans en pile (skill game-ui-ux), retours en trois niveaux (skill game-feel).
 import { installPictos } from './picto.js';
-import { CHAPTERS, MASKS, MODES, FACE, VOCAB, PARCOURS, SCHOOLS } from './data.js';
+import { CHAPTERS, MASKS, MODES, FACE, VOCAB, PARCOURS, RYTHMES, NIVEAUX } from './data.js';
 import { t, lang, setLang, ENDO, guess } from './i18n.js';
 import { animate as animateLive, kick as kickLive } from './live.js';
 import { make, rngFrom, GENS, ALLWORDS } from './gen.js';
@@ -25,10 +25,10 @@ const CH = Object.fromEntries(CHAPTERS.map(c => [c.id, c]));
 const PALIERS = 5;
 // Parcours de l'élève : langue de l'écran, langue apprise, classe (docs/TRILINGUE.md)
 const PAR = () => PARCOURS.find(p => p.id === st.p) || PARCOURS[0];
-const CHS = () => CHAPTERS.filter(c => c.p === PAR().id && c.cl === (st.cl || '6e'));
+const CHS = () => CHAPTERS.filter(c => c.p === PAR().id && c.r === (st.r || 'intense') && c.n === (st.n || '1'));
 const LN = () => t('langs')[PAR().learn];
 const cap = x => x[0].toUpperCase() + x.slice(1);
-function applyP() { const P = PAR(); setLang(P.ui); A.setLearn(P.learn); document.title = t('title', LN(), st.cl || '6e'); }
+function applyP() { const P = PAR(); setLang(P.ui); A.setLearn(P.learn); document.title = t('title', LN(), st.r || 'intense', st.n || '1'); }
 const LOC = { en: 'en-GB', fr: 'fr-FR', hu: 'hu-HU' };
 // Cartes à réviser du seul parcours choisi
 const dueP = (now = new Date(), f = null) => S.dueKeys(st, now, k => { const c = keyChapter(k); return !!CH[c] && CH[c].p === PAR().id && (!f || f(k)); });
@@ -153,7 +153,7 @@ function go(k) {
 function topBar(back = true, title = '') {
   const due = dueP().length;
   return h('header', { class: 'top' },
-    back ? h('button', { class: 'ghost back', 'aria-label': t('back'), onclick: () => { A.sfx('tap'); pop(); } }, '←') : title ? h('span') : h('span', { class: 'logo' }, t('logo', LN(), st.cl || '6e')),
+    back ? h('button', { class: 'ghost back', 'aria-label': t('back'), onclick: () => { A.sfx('tap'); pop(); } }, '←') : title ? h('span') : h('span', { class: 'logo' }, t('logo', LN(), st.r || 'intense', st.n || '1')),
     title ? h('h1', {}, tp(title)) : h('span', {}),
     h('div', { class: 'stats' }, h('span', { title: t('streak_t') }, '🔥 ', st.streak.n), h('span', { title: 'XP' }, '⭐ ', st.xp), h('span', { title: t('due_t') }, '🔁 ', due)));
 }
@@ -684,7 +684,7 @@ function Reglages() {
   const code = h('textarea', { class: 'code', rows: 3, 'aria-label': t('code_aria') });
   const el = h('main', { class: 'screen regl' }, topBar(false, t('nav').reglages),
     sl('voice', t('s_voice')), sl('sfx', t('s_sfx')), sl('music', t('s_music')), tg('motion', t('s_motion')), tg('webvoice', t('s_webvoice')),
-    h('button', { class: 'set langs-go', onclick: () => { A.sfx('tap'); push(Langues()); } }, h('span', {}, t('s_langs')), h('b', {}, `${ENDO[PAR().ui]} → ${cap(LN())} · ${st.cl || '6e'}`)),
+    h('button', { class: 'set langs-go', onclick: () => { A.sfx('tap'); push(Langues()); } }, h('span', {}, t('s_langs')), h('b', {}, `${ENDO[PAR().ui]} → ${cap(LN())} · ${t('rs')[st.r || 'intense']} ${st.n || '1'}`)),
     mesures(),
     h('h3', {}, t('save_h')),
     h('p', { class: 'hint' }, t('save_hint')),
@@ -699,8 +699,8 @@ function Reglages() {
 // ---------- LANGUES ----------
 // Langue parlée, langue apprise, classe ; un parcours sans chapitre reste grisé
 function Langues(first = false) {
-  let ui = st.p ? PAR().ui : lang(), learn = st.p ? PAR().learn : null, cl = st.cl;
-  const has = (p, c) => CHAPTERS.some(x => x.p === p && (!c || x.cl === c));
+  let ui = st.p ? PAR().ui : lang(), learn = st.p ? PAR().learn : null, r = st.r || 'intense', n = st.n || '1';
+  const has = (p, rr, nn) => CHAPTERS.some(x => x.p === p && (!rr || x.r === rr) && (!nn || x.n === nn));
   const el = h('main', { class: 'screen langs' });
   let fk = null;
   const chip = (on, lab, fn, dis = false) => h('button', { class: 'chip' + (on ? ' on' : ''), disabled: dis, 'aria-pressed': on ? 'true' : 'false', 'data-f': lab, onclick: () => { A.sfx('tap'); fn(); fk = lab; draw(); } }, lab);
@@ -709,15 +709,18 @@ function Langues(first = false) {
     setLang(ui);
     const ps = PARCOURS.filter(p => p.ui === ui);
     if (!ps.some(p => p.learn === learn && has(p.id))) learn = (ps.find(p => has(p.id)) || {}).learn || null;
-    const P = ps.find(p => p.learn === learn), cls = P ? SCHOOLS[P.school].classes : [];
-    if (!P || !cl || !has(P.id, cl)) cl = P ? cls.find(c => has(P.id, c)) || null : null;
+    const P = ps.find(p => p.learn === learn);
+    if (P && !has(P.id, r)) r = RYTHMES.find(x => has(P.id, x)) || r;
+    if (P && !has(P.id, r, n)) n = NIVEAUX.find(x => has(P.id, r, x)) || n;
+    const ok = P && has(P.id, r, n);
     el.replaceChildren(
       first ? h('header', { class: 'top' }, h('span'), h('h1', {}, '🌐'), h('span')) : topBar(true, t('langs_screen')),
       h('section', { class: 'hero' }, mask('unkle_maukie', 'win', 'md')),
       row('🗣️', t('i_speak'), Object.keys(ENDO).map(l => chip(l === ui, ENDO[l], () => { ui = l; }))),
       row('🎯', t('i_learn'), ps.map(p => chip(p.learn === learn, (has(p.id) ? '' : '🔒 ') + cap(t('langs')[p.learn]), () => { learn = p.learn; }, !has(p.id)))),
-      row('🎓', t('school_class'), (cls.length ? cls : SCHOOLS[ps[0].school].classes).map(c => chip(c === cl, c, () => { cl = c; }, !P || !has(P.id, c)))),
-      !P || !cl ? null : h('button', { class: 'cta', onclick: () => { st.p = P.id; st.cl = cl; S.save(st); applyP(); while (stack.length) stack.pop()?.leave?.(); push(Carte()); } }, '▶️ ' + t('go')));
+      row('⏱️', t('r_row'), RYTHMES.map(x => chip(x === r, t('rs')[x], () => { r = x; }, !P || !has(P.id, x)))),
+      row('📶', t('n_row'), NIVEAUX.map(x => chip(x === n, x, () => { n = x; }, !P || !has(P.id, r, x)))),
+      !ok ? null : h('button', { class: 'cta', onclick: () => { st.p = P.id; st.r = r; st.n = n; S.save(st); applyP(); while (stack.length) stack.pop()?.leave?.(); push(Carte()); } }, '▶️ ' + t('go')));
     fitAll(el);
     if (fk) [...el.querySelectorAll('.chip')].find(b => b.dataset.f === fk)?.focus({ preventScroll: true });
   }
