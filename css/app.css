@@ -68,7 +68,7 @@ a { color: var(--gold) }
 .act { display: flex; align-items: center; gap: 10px; padding: 14px; min-height: 60px; font-weight: 600; text-align: left; border-radius: 3px; background: var(--paper2); color: var(--inkp); border: 0; box-shadow: inset 0 0 0 2px var(--inkp), 0 3px 0 #000; min-width: 0; overflow: hidden }
 .act .ic { font-size: 1.5em; color: var(--red) }
 .act:hover:not(:disabled) { border-color: var(--mc) }
-.act:disabled { opacity: .45; background: #3a332b; color: #8a7d6b; box-shadow: inset 0 0 0 2px #2a241d }
+.act:disabled { background: #2e2822; color: #b3a58c; box-shadow: inset 0 0 0 2px #4a4036 }
 .bubble { position: relative; margin: 0; padding: 12px 14px; font-weight: 600; flex: 1; border-radius: 3px; border: 0; background: var(--paper2); color: var(--inkp); box-shadow: inset 0 0 0 2px var(--inkp) }
 /* écoute */
 .rule { padding: 14px 16px; border-radius: var(--r); background: var(--panel); border-left: 4px solid var(--mc); position: relative }

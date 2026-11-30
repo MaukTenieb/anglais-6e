@@ -162,5 +162,33 @@ export const PARCOURS = [
   { id: 'en-fr', ui: 'en', learn: 'fr', school: 'ie' },
   { id: 'en-hu', ui: 'en', learn: 'hu', school: 'ie' },
 ];
+// Parcours français → hongrois, A1 (docs/HONGROIS.md) : générateurs dans js/hu-gen.js
+CHAPTERS.push(
+  { id: 'hu1', kind: 'g', p: 'fr-hu', cl: '6e', mask: 'hatra_loves', t: "L'harmonie vocalique", en: 'Magánhangzó-harmónia', rules: [
+    ["Voyelles d'arrière et d'avant", "Le hongrois range ses voyelles en deux familles. Arrière : a, á, o, ó, u, ú. Avant : e, é, i, í, ö, ő, ü, ű. Un mot à voyelles d'arrière prend un suffixe d'arrière : ház → házban. Un mot à voyelles d'avant prend un suffixe d'avant : kert → kertben."],
+    ['Trois formes', "Certains suffixes ont trois formes : -hoz, -hez, -höz. Après ö, ő, ü ou ű en dernière syllabe, le suffixe s'arrondit : házhoz, kerthez, erdőhöz."],
+    ['Mots à part', "Quelques mots en i ou í prennent les suffixes d'arrière : híd → hídon. Les mots qui mêlent les deux familles suivent l'usage : kávé → kávéban, sofőr → sofőrhöz."],
+  ], ex: [['házban', 'dans la maison'], ['kertben', 'dans le jardin'], ['erdőhöz', 'vers la forêt'], ['hídon', 'sur le pont']] },
+  { id: 'hu2', kind: 'g', p: 'fr-hu', cl: '6e', mask: 'unkle_maukie', t: 'Les articles et le pluriel', en: 'Névelők, többes szám', rules: [
+    ['a / az', "L'article défini se dit a devant une consonne et az devant une voyelle : a ház, az iskola. Il reste identique au pluriel et pour tous les noms : le hongrois ignore le genre."],
+    ['egy', "L'article indéfini est egy, le nombre « un » : egy ház, egy alma. Après egy, le nom reste au singulier."],
+    ['Pluriel -k', "Le pluriel ajoute -k. Après une consonne, une voyelle de liaison suit l'harmonie : ház → házak, város → városok, kert → kertek, gyümölcs → gyümölcsök. Le a ou le e final s'allonge : alma → almák. Certains mots changent de radical : tó → tavak, híd → hidak, kenyér → kenyerek."],
+  ], ex: [['a ház', 'la maison'], ['az alma', 'la pomme'], ['egy kutya', 'un chien'], ['házak', 'des maisons'], ['almák', 'des pommes']] },
+  { id: 'hu3', kind: 'g', p: 'fr-hu', cl: '6e', mask: 'maiden_call', t: "L'accusatif -t", en: 'Tárgyeset', rules: [
+    ['Accusatif -t', "Le complément d'objet direct prend -t : Kenyeret eszem. (Je mange du pain.) La terminaison marque l'objet, et l'ordre des mots varie librement."],
+    ['Formes', "Après une voyelle, -t, avec allongement de a et e : alma → almát, kávé → kávét. Après l, n, r, s ou sz, souvent -t seul : asztal → asztalt, busz → buszt. Ailleurs, une voyelle de liaison : ház → házat, kert → kertet. Chaque accusatif s'apprend avec son mot."],
+    ['Défini, indéfini', "Látom a házat : je vois la maison (objet défini, conjugaison définie). Látok egy házat : je vois une maison (conjugaison indéfinie)."],
+  ], ex: [['Kenyeret eszem.', 'Je mange du pain.'], ['Látom a házat.', 'Je vois la maison.'], ['Látok egy almát.', 'Je vois une pomme.']] },
+  { id: 'hu4', kind: 'g', p: 'fr-hu', cl: '6e', mask: 'tsui_pen', t: 'Les lieux : Hol ? Hová ? Honnan ?', en: 'Hol? Hová? Honnan?', rules: [
+    ['Hol ? Où ?', "Dans un lieu : -ban / -ben (az iskolában, a kertben). Sur une surface : -on / -en / -ön (az asztalon, a széken, a tükrön). La gare, le marché et la rue prennent aussi -on : az állomáson, a piacon, az utcán."],
+    ['Hová ? Vers où ?', "Vers l'intérieur : -ba / -be. Az iskolába megyek. (Je vais à l'école.)"],
+    ["Honnan ? D'où ?", "De l'intérieur : -ból / -ből. Az iskolából jövök. (Je viens de l'école.)"],
+  ], ex: [['Az iskolában vagyok.', "Je suis à l'école."], ['Az iskolába megyek.', "Je vais à l'école."], ['Az iskolából jövök.', "Je viens de l'école."], ['A könyv az asztalon van.', 'Le livre est sur la table.']] },
+  { id: 'hu5', kind: 'g', p: 'fr-hu', cl: '6e', mask: 'aube', t: 'Être : lenni, nationalités, langues', en: 'Lenni', rules: [
+    ['lenni, être', "Présent : (én) vagyok, (te) vagy, (ő) van, (mi) vagyunk, (ti) vagytok, (ők) vannak. Le pronom sujet se dit pour insister ; la terminaison suffit."],
+    ['Ø à la 3e personne', "Devant un nom ou un adjectif, van et vannak disparaissent : Ő francia. (Il est français.) Péter orvos. (Péter est médecin.) Pour un lieu, van reste : Péter a házban van."],
+    ['Nationalités et langues', "Les nationalités s'écrivent en minuscules et s'accordent au pluriel : Mi franciák vagyunk. La langue prend -ul / -ül : Beszélek magyarul. (Je parle hongrois.)"],
+  ], ex: [['Francia vagyok.', 'Je suis français.'], ['Ő magyar.', 'Il est hongrois.'], ['Mi franciák vagyunk.', 'Nous sommes français.'], ['Beszélek magyarul.', 'Je parle hongrois.']] },
+);
 // Les chapitres écrits jusqu'ici forment le parcours français → anglais, classe de 6e
 CHAPTERS.forEach(c => { c.p ??= 'fr-en'; c.cl ??= '6e'; });

@@ -34,7 +34,7 @@ Les colonnes LVB du programme français (6e A1, 5e A1+, 4e A1+, 3e A2) servent a
 - Anglais pour francophones, 6e : 15 chapitres, lexique A1 184 / 184, attendus Eduscol 11 traités, 7 partiels, 4 absents (`node tests/attendus.mjs`).
 - Hongrois : moteur `js/hu.js` et lexique de 45 noms, contrôlés par Hunspell (`python3 tests/hongrois.py`) ; voir docs/HONGROIS.md.
 - Étapes 1 et 2 faites le 30 nov. 2026 : textes de l'écran dans `js/i18n/fr.js`, `en.js`, `hu.js` ; écran Langues (🗣️ langue parlée, 🎯 langue apprise, 🎓 classe) au premier lancement et dans les Réglages. Contrôle : `HU_DIC=<dossier>/hu_HU python3 tests/i18n.py` (mêmes clés dans les trois langues, orthographe par Hunspell fr, en_GB et hu_HU).
-- Étape 3, charpente : `PARCOURS` et `SCHOOLS` dans `js/data.js` ; chaque chapitre porte son parcours (`p`) et sa classe (`cl`) ; la Carte, le Défi, les Progrès et la Collection montrent le parcours choisi. Un parcours sans chapitre reste grisé dans l'écran Langues. Chapitres présents : français → anglais, 6e.
+- Étape 3, charpente : `PARCOURS` et `SCHOOLS` dans `js/data.js` ; chaque chapitre porte son parcours (`p`) et sa classe (`cl`) ; la Carte, le Défi, les Progrès et la Collection montrent le parcours choisi. Un parcours sans chapitre reste grisé dans l'écran Langues. Chapitres présents : français → anglais, 6e (15 chapitres) ; français → hongrois, 6e (5 chapitres A1, docs/HONGROIS.md). Les révisions FSRS se limitent aux cartes du parcours choisi.
 - Voix : `js/audio.js` cherche les voix enregistrées sous la clé du texte (anglais), `FR:` (français) ou `HU:` (hongrois), puis la voix du navigateur dans la langue apprise.
 
 ## Construction

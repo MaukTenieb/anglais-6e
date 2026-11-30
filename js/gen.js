@@ -1,6 +1,7 @@
 // Générateurs d'exercices. Chaque générateur reçoit un tirage (rng) et un niveau (1 à 3)
 // et rend un exercice complet. Toutes les variations restent dans le vocabulaire et les règles des leçons.
 import { VOCAB, HOURS } from './data.js';
+import { HU_GENS } from './hu-gen.js';
 import { article, plural, third, ing, past, isRegularPast, PAST_TAUGHT, BE, BE_PAST, numberWords, ordinalWords, ordinalSuffix, DAYS, MONTHS } from './lang.js';
 
 // ---------- tirage reproductible ----------
@@ -628,7 +629,7 @@ const N = [
 ];
 
 // ======================= ROUTAGE =======================
-export const GENS = { ...G, n1: N };
+export const GENS = { ...G, n1: N, ...HU_GENS };
 for (const ch of Object.keys(VOCAB)) GENS[ch] = [...vocabGens(ch), ...(EXTRA[ch] || [])];
 
 export function make(ch, r, lvl = 2, gi = null) {

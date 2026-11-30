@@ -42,9 +42,12 @@ async def main():
   rep = {}; tot = 0
   async with async_playwright() as p:
     b = await p.chromium.launch()
-    for fmt, (w, h, mob) in SIZES.items():
+    # deux parcours jouables : français → anglais (sauvegarde de test) et français → hongrois
+    seeds = [('', seed), ('hu-', json.dumps({**json.loads(seed), 'p': 'fr-hu', 'cl': '6e'}))]
+    for (pre, sd), (fmt, (w, h, mob)) in [(x, y) for x in seeds for y in SIZES.items()]:
       ctx = await b.new_context(viewport={'width': w, 'height': h}, is_mobile=mob, has_touch=mob)
-      if seed: await ctx.add_init_script("if(!sessionStorage.s){sessionStorage.s=1;localStorage.setItem('a6e.save'," + json.dumps(seed) + ")}")
+      fmt = pre + fmt
+      if sd: await ctx.add_init_script("if(!sessionStorage.s){sessionStorage.s=1;localStorage.setItem('a6e.save'," + json.dumps(sd) + ")}")
       pg = await ctx.new_page(); await pg.goto(URL); await pg.wait_for_timeout(900)
       async for name in screens(pg):
         r = await pg.evaluate(JS, mob); r = {k: (sorted(set(v))[:8] if isinstance(v, list) else v) for k, v in r.items()}

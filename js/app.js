@@ -30,6 +30,8 @@ const LN = () => t('langs')[PAR().learn];
 const cap = x => x[0].toUpperCase() + x.slice(1);
 function applyP() { const P = PAR(); setLang(P.ui); A.setLearn(P.learn); document.title = t('title', LN(), st.cl || '6e'); }
 const LOC = { en: 'en-GB', fr: 'fr-FR', hu: 'hu-HU' };
+// Cartes à réviser du seul parcours choisi
+const dueP = (now = new Date(), f = null) => S.dueKeys(st, now, k => { const c = keyChapter(k); return !!CH[c] && CH[c].p === PAR().id && (!f || f(k)); });
 const PRAISE_L = { en: ['Yes!', 'Spot on!', 'Nice one!'], fr: ['Oui\u00a0!', 'Bien joué\u00a0!', 'Exact\u00a0!'], hu: ['Igen!', 'Ügyes!', 'Pontosan!'] };
 const HELLO = { en: 'Hello!', fr: 'Bonjour\u00a0!', hu: 'Szia!' };
 
@@ -149,7 +151,7 @@ function go(k) {
   push(map[k]());
 }
 function topBar(back = true, title = '') {
-  const due = S.dueKeys(st).length;
+  const due = dueP().length;
   return h('header', { class: 'top' },
     back ? h('button', { class: 'ghost back', 'aria-label': t('back'), onclick: () => { A.sfx('tap'); pop(); } }, '←') : title ? h('span') : h('span', { class: 'logo' }, t('logo', LN(), st.cl || '6e')),
     title ? h('h1', {}, tp(title)) : h('span', {}),
@@ -260,7 +262,7 @@ function pickItems(opt) {
   const { ch, mode, n } = opt;
   const items = [];
   if (mode === 'revisions') {
-    const keys = S.dueKeys(st).slice(0, n);
+    const keys = dueP().slice(0, n);
     for (const k of keys) { const it = forKey(k); if (it) items.push(it); }
     return items;
   }
@@ -270,7 +272,7 @@ function pickItems(opt) {
     return items;
   }
   const lvl = S.level(st, ch);
-  const due = S.dueKeys(st, new Date(), k => keyChapter(k) === ch).slice(0, Math.floor(n * .3));
+  const due = dueP(new Date(), k => keyChapter(k) === ch).slice(0, Math.floor(n * .3));
   for (const k of due) { const it = forKey(k); if (it) items.push(it); }
   let guard = 0;
   while (items.length < n && guard++ < 400) {
@@ -605,16 +607,16 @@ function Memory(id) {
 
 // ---------- RÉVISIONS ----------
 function Revisions() {
-  const due = S.dueKeys(st);
+  const due = dueP();
   const m = MASKS[MODES.review.mask];
   const byCh = {}; due.forEach(k => { const c = keyChapter(k); if (c) byCh[c] = (byCh[c] || 0) + 1; });
   const el = h('main', { class: 'screen rev', style: { '--mc': m.c } }, topBar(false, t('nav').revisions),
-    h('section', { class: 'hero row' }, mask(MODES.review.mask, due.length ? 'look' : 'win', 'md actor'), h('p', { class: 'bubble' }, due.length ? t('rev_due', due.length) : S.dueKeys(st, new Date(Date.now() + 864e5)).length ? t('rev_ok_tom') : t('rev_ok'))),
+    h('section', { class: 'hero row' }, mask(MODES.review.mask, due.length ? 'look' : 'win', 'md actor'), h('p', { class: 'bubble' }, due.length ? t('rev_due', due.length) : dueP(new Date(Date.now() + 864e5)).length ? t('rev_ok_tom') : t('rev_ok'))),
     h('ul', { class: 'list' }, Object.entries(byCh).map(([c, n]) => h('li', {}, mask(CH[c].mask, 'idle', 'xs'), tp(CH[c].t), h('b', {}, n)))),
     due.length ? h('button', { class: 'cta', onclick: () => push(Jeu({ mode: 'revisions' })) }, t('rev_go', Math.min(10, due.length))) : null,
-    !due.length ? h('p', { class: 'hint' }, t('rev_tom', S.dueKeys(st, new Date(Date.now() + 864e5)).length)) : null,
+    !due.length ? h('p', { class: 'hint' }, t('rev_tom', dueP(new Date(Date.now() + 864e5)).length)) : null,
     !due.length ? h('button', { class: 'cta', onclick: () => { const c = (st.log.at(-1) || {}).ch || CHS()[0].id; push(Jeu({ ch: c, mode: 'seance' })); } }, t('seance_of', CH[(st.log.at(-1) || {}).ch || CHS()[0].id].t)) : null,
-    (() => { const day = 864e5, now = Date.now(); const mid = new Date(); mid.setHours(24, 0, 0, 0); const end = d => new Date(mid.getTime() + d * day); const counts = Array.from({ length: 7 }, (_, d) => d === 0 ? due.length : S.dueKeys(st, end(d)).length - S.dueKeys(st, end(d - 1)).length); const mx = Math.max(1, ...counts);
+    (() => { const day = 864e5, now = Date.now(); const mid = new Date(); mid.setHours(24, 0, 0, 0); const end = d => new Date(mid.getTime() + d * day); const counts = Array.from({ length: 7 }, (_, d) => d === 0 ? due.length : dueP(end(d)).length - dueP(end(d - 1)).length); const mx = Math.max(1, ...counts);
       return h('section', { class: 'forecast' }, h('h3', {}, t('next7')), h('div', { class: 'bars' }, counts.map((n, d) => h('div', { class: 'b', title: `${n}` }, h('i', { style: { height: (n ? Math.max(12, n / mx * 100) : 0) + '%' } }, h('i', { style: { height: n ? '100%' : '0%' } })), h('small', {}, n || '\u00a0'), h('small', {}, d === 0 ? t('today') : t('days')[new Date(now + d * day).getDay()])))),
         h('p', { class: 'hint' }, t('solid', S.known(st)))); })(),
     navBar('revisions'));
