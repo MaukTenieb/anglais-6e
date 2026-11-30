@@ -153,3 +153,34 @@ Nouveaux groupes :
 - Nouvel exercice d'écoute (Le présent simple, g6.phs) : 16 mots enregistrés avec Kokoro, choix entre [s], [z] et [ɪz], avec la règle dans la correction.
 - Accent tonique : exercice d'écoute (Daily life, v2.stress), 12 mots enseignés dans l'appli et enregistrés ; l'élève choisit la syllabe accentuée (to-●MA-to).
 - Intonation : exercice d'écoute (Daily life, v2.into), 8 phrases en question et en affirmation. Kokoro rend les questions en descente (rapport fin / corps de 0,53 à 0,58 mesuré) ; tools/intonation.py corrige la courbe avec Praat. `python3 tests/intonation.py` : 8 paires sur 8 séparées, questions au-dessus de 0,92, affirmations sous 0,86.
+
+### Attendus de fin de 6e d'Eduscol (29 nov. 2026)
+
+Source : « Attendus de fin d'année de 6e, anglais », Eduscol, https://eduscol.education.fr/document/56040/download. Mesure : `node tests/attendus.mjs` (critère explicite par attendu sur 9 872 exercices produits). Avant les exercices du 29 nov. : 10 traités, 2 partiels, 10 absents. Ajouts : consigne orale (v5), suite d'un conte entendu (v4), question-réponse écrite et à l'écoute (v1), saluer, réagir, faire répéter (v2) ; 32 voix Kokoro enregistrées.
+
+| Compétence | Attendu | Exercices | Consignes | État | Exemples de consignes |
+|---|---|---|---|---|---|
+| Compréhension de l'oral | Suivre le fil d'une histoire simple | 90 | 1 | partiel | Écoute le passage du conte, puis choisis la phrase qui suit. (écoute) |
+| Compréhension de l'oral | Comprendre un message oral court | 192 | 5 | traité | Écoute la question et choisis la réponse. (écoute) / Écoute et choisis le mot entendu. (écoute) |
+| Compréhension de l'oral | Comprendre une consigne orale et agir | 90 | 1 | partiel | Écoute la consigne (écoute) |
+| Compréhension de l'écrit | Comprendre des textes courts et simples | 270 | 5 | traité | Lis la description. Elle est… / Lis la description. Ses cheveux sont… |
+| Compréhension de l'écrit | Identifier la trame narrative d'un récit | 92 | 2 | traité | Complète le conte. / Remets les lettres en ordre |
+| Compréhension de l'écrit | Traiter les informations et agir | 270 | 3 | traité | Règlement de l'école / Écoute la consigne (écoute) |
+| Expression orale en continu | Repères phonologiques (accent tonique, intonation, -s final) | 602 | 3 | traité | Écoute (écoute) / Écoute la voix (écoute) |
+| Expression orale en continu | Se présenter et présenter les autres | 0 | 0 | absent |  |
+| Expression orale en continu | Raconter | 1 | 1 | partiel | Dis le mot à voix haute. |
+| Expression orale en continu | Décrire son environnement, des personnes, exprimer ses goûts | 12 | 1 | partiel | Dis le mot à voix haute. |
+| Interaction orale | Échanger des informations | 90 | 2 | traité | Réponds à ton camarade. / Écoute la question et choisis la réponse. (écoute) |
+| Interaction orale | Exprimer ses émotions, ses souhaits, réagir | 31 | 1 | partiel | Que dis-tu ? |
+| Interaction orale | Clarifier ou faire clarifier | 29 | 1 | partiel | Que dis-tu ? |
+| Interaction orale | Établir un contact (saluer, prendre congé, remercier) | 30 | 1 | partiel | Que dis-tu ? |
+| Expression écrite | Épeler, copier, écrire sous la dictée | 540 | 3 | traité | Remets les lettres en ordre / Écris le mot anglais. |
+| Expression écrite | Raconter (écrit) | 90 | 2 | traité | Passe au prétérit / Passe la phrase au prétérit avec le repère. |
+| Expression écrite | Écrire des phrases simples sur une trame connue | 1479 | 25 | traité | Remets dans l'ordre (proche). / Remets dans l'ordre (loin). |
+| Expression écrite | Écrire pour décrire, informer, donner un avis | 0 | 0 | absent |  |
+| Médiation | Prendre des notes, paraphraser | 0 | 0 | absent |  |
+| Médiation | Expliciter un message pour autrui (traduire) | 120 | 3 | traité | Traduis en anglais. / Traduis en anglais. Plusieurs réponses justes |
+| Médiation | Identifier des repères culturels | 248 | 4 | traité | Trouve l'intrus / Trouve la nationalité. |
+| Médiation | Coopérer, contribuer à un échange | 0 | 0 | absent |  |
+
+attendus traités : 11 / 22 ; partiels : 7 ; absents : 4 (exercices examinés : 9872)

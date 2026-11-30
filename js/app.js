@@ -70,12 +70,16 @@ function home() { A.stopVoice(); while (stack.length > 1) { const s = stack.pop(
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && stack.length > 1 && !document.querySelector('dialog[open]')) { if (stack.at(-1)?.el.classList.contains('jeu') && !confirm('Quitter la partie ?')) return; pop(); } });
 
 // Texte trop long pour sa case : défilement sur place, façon téléprompteur
+// mesure refaite quand la case change de taille et quand les polices finissent de charger
+function fitOne(t) {
+  const inner = t.firstElementChild; if (!inner || !t.isConnected) return;
+  const over = inner.scrollWidth - t.clientWidth;
+  t.classList.toggle('roll', over > 2); t.style.setProperty('--roll', `-${over + 8}px`); t.style.setProperty('--dur', `${Math.max(4, over / 18)}s`);
+}
+const tpObs = 'ResizeObserver' in window ? new ResizeObserver(es => es.forEach(e => fitOne(e.target))) : null;
+document.fonts?.addEventListener('loadingdone', () => document.querySelectorAll('.tp').forEach(fitOne));
 function fitAll(el) {
-  requestAnimationFrame(() => el.querySelectorAll('.tp').forEach(t => {
-    const inner = t.firstElementChild; if (!inner) return;
-    const over = inner.scrollWidth - t.clientWidth;
-    t.classList.toggle('roll', over > 2); t.style.setProperty('--roll', `-${over + 8}px`); t.style.setProperty('--dur', `${Math.max(4, over / 18)}s`);
-  }));
+  requestAnimationFrame(() => el.querySelectorAll('.tp').forEach(t => { fitOne(t); tpObs?.observe(t); }));
 }
 const tp = (txt, cls = '') => h('span', { class: 'tp ' + cls }, h('span', {}, txt));
 
@@ -219,24 +223,24 @@ function Ecoute(id) {
 
 // ---------- Caractères des Masks en duel (transposés de leurs fiches Korong!) ----------
 const TRAITS = {
-  unkle_maukie: { t: 'Il mène la danse : ton temps de réponse raccourcit à chaque question.', timer: i => Math.max(6, 14 - i * 0.6), drum: 1 },
-  dogxim: { t: 'Il joue la rupture : une question sur quatre compte double, pour lui comme pour toi.', dbl: i => i % 4 === 3 },
-  c7h5n3o6: { t: 'Golem épais et sourd, il encaisse : il lui faut 11 bonnes réponses au lieu de 8.', hp: 11 },
+  unkle_maukie: { t: 'Unkle Maukie danse et mène la partie : ton temps de réponse raccourcit à chaque question.', timer: i => Math.max(6, 14 - i * 0.6), drum: 1 },
+  dogxim: { t: 'dogXim aime le désordre : une question sur quatre compte double, pour lui comme pour toi.', dbl: i => i % 4 === 3 },
+  c7h5n3o6: { t: 'C7H5N3O6 est un golem gris et sourd, un insecte dans la poitrine : il lui faut 11 bonnes réponses au lieu de 8.', hp: 11 },
   naphta: { t: 'Naphta joue avec le hasard : sur une question sur quatre, une erreur te coûte deux allumettes.', fire: i => i % 4 === 1 },
-  tsui_pen: { t: 'Le Papillon labyrinthique brouille la vue : les réponses apparaissent au bout de deux secondes.', veil: 2000 },
-  honey_buzzard: { t: 'Il garde l\'horloge : un tour sur trois se joue en six secondes.', timer: i => i % 3 === 2 ? 6 : null },
-  hatra_loves: { t: 'Il tire en arrière, au galop : les réponses changent de place au bout d\'une seconde.', bounce: 1000 },
-  croisiere_noire: { t: 'Ruche sans fond : quatre réponses par question, et des questions plus difficiles.', lvl: 3, buzz: 1 },
-  aube: { t: 'La lumière revient toujours : chacune de tes erreurs lui rend une allumette.', heal: 1 },
-  silent_pact: { t: 'Homme voilé et muet : duel sans voix ni bruitages.', mute: 1 },
-  maiden_call: { t: 'Sa voix passe par un vieux téléphone : une question sur trois se fait à l\'écoute seule.', listen: i => i % 3 === 1 },
-  plague_of_justinian: { t: 'La contagion gagne : ton temps de réponse raccourcit à chaque tour.', timer: i => Math.max(5, 16 - i) },
-  poisoned_well: { t: 'Il appâte, puis il empoisonne : une question facile, puis une difficile.', alt: 1 },
-  cadaver_synod: { t: 'Le tribunal frappe le favori : quand tu mènes, une erreur te coûte deux allumettes.', lead: 1 },
-  truce: { t: 'Deux jumeaux en miroir : deux bonnes réponses de suite pour leur retirer une allumette.', pair: 1 },
-  grand_colonel: { t: 'L\'officier soviétique passe toutes les leçons en revue : il lui faut 12 bonnes réponses.', hp: 12, mix: 1 },
+  tsui_pen: { t: 'Ts\'ui Pên voit le monde comme un labyrinthe : les réponses apparaissent au bout de deux secondes.', veil: 2000 },
+  honey_buzzard: { t: 'Honey Buzzard, tête de buse et smoking noir, garde l\'horloge : un tour sur trois se joue en six secondes.', timer: i => i % 3 === 2 ? 6 : null },
+  hatra_loves: { t: 'Hátra Lövés, cavalier des steppes, tire en se retournant : les réponses changent de place au bout d\'une seconde.', bounce: 1000 },
+  croisiere_noire: { t: 'Croisière Noire change de forme, ruche, abeille ou taureau : quatre réponses par question, et des questions plus difficiles.', lvl: 3, buzz: 1 },
+  aube: { t: 'Aube ramène la lumière chaque matin : chacune de tes erreurs lui rend une allumette.', heal: 1 },
+  silent_pact: { t: 'Silent Pact est un homme voilé et muet : duel sans voix ni bruitages.', mute: 1 },
+  maiden_call: { t: 'Maiden Call parle par un vieux téléphone : une question sur trois se fait à l\'écoute seule.', listen: i => i % 3 === 1 },
+  plague_of_justinian: { t: 'Plague of Justinian répand la contagion : ton temps de réponse raccourcit à chaque tour.', timer: i => Math.max(5, 16 - i) },
+  poisoned_well: { t: 'Pour Poisoned Well, les mots sont du venin : une question facile, puis une difficile.', alt: 1 },
+  cadaver_synod: { t: 'Cadaver Synod rend des verdicts : quand tu mènes, une erreur te coûte deux allumettes.', lead: 1 },
+  truce: { t: 'Truce, ce sont deux jumeaux en miroir : deux bonnes réponses de suite pour leur retirer une allumette.', pair: 1 },
+  grand_colonel: { t: 'Grand Colonel, officier soviétique, passe toutes les leçons en revue : il lui faut 12 bonnes réponses.', hp: 12, mix: 1 },
   malika: { t: 'Après une erreur, ta prochaine bonne réponse rapporte 3 secondes.' },
-  auvergne: { t: 'Il fredonne un air d\'Auvergne : note grave, réponse à gauche ; note aiguë, réponse à droite.' },
+  auvergne: { t: 'Auvergne fredonne un air de son pays : note grave, réponse à gauche ; note aiguë, réponse à droite.' },
 };
 // Devises reprises des fiches, pour les Masks dont la devise convient à des enfants de 11 ans
 const MOTTO = { unkle_maukie: 'Decide from the dance floor of things.', aube: 'Light dawns anew.', auvergne: 'Men become equal by covenant and right.', cadaver_synod: 'Judgement is stronger than death!', croisiere_noire: 'Shelter brings expansion.', hatra_loves: 'Surviving is striking from behind.', honey_buzzard: 'Even nothing is something that is nothing.', maiden_call: 'I\'ll come if you come.', malika: 'I am the debt of the fire.', naphta: 'Presence is the essence of power.', plague_of_justinian: 'In contagion strength.', truce: 'Do we have an agreement?', tsui_pen: 'Infinity breathes wisdom.' };
@@ -295,6 +299,7 @@ function forKey(k) {
 
 function Jeu(opt) {
   const mode = opt.mode, ch = opt.ch;
+  const play = S.playStart(st, mode);
   const guideId = mode === 'duel' ? (opt.boss ? MODES.duel.mask : CH[ch].mask) : mode === 'chrono' ? MODES.chrono.mask : mode === 'revisions' ? MODES.review.mask : CH[ch].mask;
   const T = mode === 'duel' || mode === 'chrono' || mode === 'revisions' ? (TRAITS[guideId] || {}) : {};
   const n = mode === 'chrono' ? 40 : mode === 'duel' ? 18 : 10;
@@ -377,7 +382,7 @@ function Jeu(opt) {
   const fmtQ = q => { const parts = q.split('___'); return parts.flatMap((p, k) => k ? [h('span', { class: 'blank' }, '____'), p] : [p]); };
 
   function renderChoice(it) {
-    const box = h('div', { class: 'choices' + (it.opts.length > 4 ? ' many' : '') });
+    const box = h('div', { class: 'choices' + (it.opts.length > 4 ? ' many' : '') + (it.opts.some(o => o.length > 32) ? ' long' : '') });
     it.opts.forEach((o, k) => box.append(h('button', { class: 'opt', 'data-k': k + 1, onclick: e => answer(it, o, e.currentTarget) }, tp(o))));
     area.append(box);
     if (mode === 'duel' && T.veil) { const v = h('div', { class: 'veil', 'aria-hidden': 'true' }, '🦋 🦋 🦋'); box.append(v); setTimeout(() => v.remove(), T.veil); }
@@ -503,6 +508,7 @@ function Jeu(opt) {
 
   function finish() {
     if (done) return; done = true; clearInterval(tInt); A.stopVoice();
+    S.playEnd(play);
     const total = mode === 'chrono' ? Math.max(i, 1) : items.length;
     const rate = okN / Math.max(1, mode === 'chrono' ? i || 1 : total);
     const won = mode === 'duel' ? boss <= 0 || (hp > 0 && rate >= .8) : rate >= .8;
@@ -652,12 +658,21 @@ function Progres() {
 }
 
 // ---------- RÉGLAGES ----------
+// Mesures de plaisir de jeu des 30 derniers jours, calculées sur cet appareil
+function mesures() {
+  const m = S.plaisir(st), pc = v => v == null ? '–' : Math.round(v * 100) + ' %';
+  const row = (pic, t, v) => h('li', {}, h('span', {}, pic + ' ' + t), h('b', {}, v));
+  return h('section', { class: 'mesures' }, h('h3', {}, 'Mesures de jeu, 30 jours'),
+    h('ul', {}, row('▶', 'Parties lancées', String(m.parties)), row('⏱', 'Durée médiane', m.duree == null ? '–' : Math.max(1, Math.round(m.duree / 60)) + ' min'),
+      row('⏹', 'Parties quittées en cours', pc(m.abandons)), row('🔁', 'Retour le lendemain', pc(m.retour)), row('⚔', 'Part des duels', pc(m.duel))));
+}
 function Reglages() {
   const sl = (k, t) => h('label', { class: 'set' }, h('span', {}, t), h('input', { type: 'range', min: 0, max: 1, step: .05, value: st.settings[k], oninput: e => { st.settings[k] = +e.target.value; A.setVolumes(st.settings); }, onchange: () => { S.save(st); if (k === 'voice') A.say('Hello!'); else A.sfx('ok'); } }));
   const tg = (k, t) => h('label', { class: 'set' }, h('span', {}, t), h('input', { type: 'checkbox', checked: !!st.settings[k], onchange: e => { st.settings[k] = e.target.checked ? 1 : 0; A.setVolumes(st.settings); S.save(st); } }));
   const code = h('textarea', { class: 'code', rows: 3, 'aria-label': 'Code de sauvegarde' });
   const el = h('main', { class: 'screen regl' }, topBar(false, 'Réglages'),
     sl('voice', '🗣️ Voix'), sl('sfx', '🔔 Effets'), sl('music', '🎵 Musique'), tg('motion', '💥 Secousses et étincelles'), tg('webvoice', '🔈 Voix du navigateur pour les phrases sans enregistrement'),
+    mesures(),
     h('h3', {}, 'Sauvegarde'),
     h('p', { class: 'hint' }, 'Ta progression reste sur cet appareil. Pour la retrouver ailleurs, copie ce code et colle-le dans cette case sur l\'autre appareil.'),
     code,

@@ -78,3 +78,27 @@ export function level(st, ch) {
   const l = Object.values(st.acc).map(a => a.lvl);
   return l.length ? Math.max(1, Math.round(l.reduce((x, y) => x + y, 0) / l.length)) : 1;
 }
+
+// Mesures de plaisir de jeu, calculées sur l'appareil : zéro donnée envoyée ailleurs.
+// Chaque partie lancée laisse une ligne { d: jour, m: mode, fin: 0 ou 1, dur: secondes } ; 300 lignes au plus.
+const day = t => new Date(t).toISOString().slice(0, 10);
+export function playStart(st, mode, now = Date.now()) {
+  const p = { d: day(now), m: mode, t0: now, fin: 0 };
+  st.plays = [...(st.plays || []), p].slice(-300);
+  return p;
+}
+export function playEnd(p, now = Date.now()) { p.fin = 1; p.dur = Math.round((now - p.t0) / 1000); }
+export function plaisir(st, now = Date.now()) {
+  const P = (st.plays || []).filter(p => now - p.t0 < 30 * 864e5);
+  const fin = P.filter(p => p.fin && p.dur > 0).map(p => p.dur).sort((a, b) => a - b);
+  const days = [...new Set(P.map(p => p.d))].filter(d => d !== day(now)).sort();
+  const next = d => day(new Date(d + 'T12:00:00Z').getTime() + 864e5);
+  const has = new Set(P.map(p => p.d));
+  return {
+    parties: P.length,
+    duree: fin.length ? fin[fin.length >> 1] : null,
+    abandons: P.length ? P.filter(p => !p.fin).length / P.length : null,
+    retour: days.length ? days.filter(d => has.has(next(d))).length / days.length : null,
+    duel: P.length ? P.filter(p => p.m === 'duel').length / P.length : null,
+  };
+}

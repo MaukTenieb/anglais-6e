@@ -108,15 +108,7 @@ Chaque chapitre a son Mask guide. Chaque Mask a une voix Kokoro (numéro de locu
 | Malika | après une erreur, la bonne réponse suivante rapporte 3 secondes |
 | Auvergne | indice sonore : note grave, réponse à gauche ; note aiguë, à droite |
 
-Chaque trait commence par un fait tiré du lore officiel, le billet Substack https://korhogo.substack.com/p/mighty-fauna-sips-your-gas, puis donne la règle de jeu. Exemples :
-- Honey Buzzard garde l'horloge ;
-- Maiden Call parle par un vieux téléphone ;
-- Ts'ui Pên est le Papillon labyrinthique ;
-- Silent Pact est voilé et muet.
-
-Grand Colonel est un officier soviétique, d'après le commanditaire. Le billet laisse Malika exempte de description : son image reste à recevoir de Mauk Tenieb.
-
-Toute nouvelle image de Mask se vérifie dans ce billet avant d'entrer dans l'appli. Le lore évolue : relis le billet à chaque reprise.
+Décision de Mauk Tenieb du 29 nov. 2026 : le lore entre dans l'appli s'il s'écrit en français direct, passé par Boileau. Chaque trait de duel donne un fait concret tiré du billet https://korhogo.substack.com/p/mighty-fauna-sips-your-gas, puis la règle de jeu. Exemple : « Maiden Call parle par un vieux téléphone : une question sur trois se fait à l'écoute seule. »
 
 ## 7. Le jeu
 
@@ -140,7 +132,7 @@ Site statique en modules ES, servi par GitHub Pages : https://mauktenieb.github.
 | `js/audio.js` | voix enregistrées (`voix/index.json` : texte → fichier), bruitages, limiteur, baisse de la musique sous la voix ; voix du navigateur en secours |
 | `js/live.js` | Masks animés en WebGL, profondeur calculée une fois depuis la silhouette |
 | `js/picto.js` | pictos SVG à une encre à la place des emojis |
-| `css/app.css` | feuille de style unique (110 `!important`, voir section 13) |
+| `css/app.css` | feuille de style unique, un bloc par format (83 `!important`) |
 | `sw.js` | cache hors ligne |
 
 ## 9. Les chaînes de fabrication
@@ -218,10 +210,8 @@ Pièges de l'environnement :
 ## 13. Le travail qui reste
 
 1. **Voix** : fait le 29 nov. 2026 (2198 phrases et 332 mots enregistrés). `node tests/requetes.mjs` vérifie les mots ; repasse la chaîne de la section 9 après chaque ajout.
-2. **Ton des Masks** : traits de duel ancrés dans le lore (fait le 29 nov. 2026) ; reste à étendre la même méthode aux bulles des Masks.
-3. **Feuille de style** : la réécrire format par format (ordinateur, téléphone en portrait, paysage), avec une règle par format et zéro bloc « Jury ».
-   - Les 110 `!important` soutiennent la mise en page : en retirer un quart change 11 à 13 écrans.
-   - D'où une réécriture contrôlée au pixel à chaque étape.
+2. **Ton des Masks** : traits de duel réécrits le 29 nov. 2026, un fait du billet en français direct puis la règle.
+3. **Feuille de style** : réécrite le 29 nov. 2026 par `tools/refonte_css.py` (base, seuils, un bloc par format, zéro bloc « Jury », 83 `!important`) ; contrôle par `STYLES=1 tests/capture_det.py` puis `tests/compare_styles.py`.
 4. **Téléphone réel** : mesurer la chauffe et la cadence sur un téléphone d'entrée de gamme pendant 15 minutes de jeu. En rendu logiciel, les Masks animés prennent 5 ms par image. Piste à la charge de l'IA : une session automatisée de 15 minutes, menée dans le navigateur intégré à l'application de bureau Claude du PC de Mauk Tenieb, avec le relevé du temps par image en début et en fin de session ; puis la même mesure sous l'émulation de processeur ralenti des outils de développement (ralentissement × 4 et × 6).
 5. **Attendus de fin de 6e** : confronter les exercices au document Eduscol « Attendus de fin d'année, anglais, 6e », compétence par compétence (compréhension de l'oral et de l'écrit, expression, interaction), avec un tableau de correspondance.
 6. **Phonologie** : les trois prononciations du -s final sont traitées (g6.phs). L'accent tonique (v2.stress) et l'intonation (v2.into) aussi. Kokoro fait descendre les questions : `tools/intonation.py` corrige leur courbe avec Praat, et `python3 tests/intonation.py` le vérifie. Toute nouvelle phrase d'intonation passe par ces deux outils.

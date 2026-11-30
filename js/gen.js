@@ -457,6 +457,16 @@ function vocabGens(ch) {
 // exercices propres à chaque axe
 const EXTRA = {
   v1: [
+    (r, lvl) => { // attendus de 6e, interaction orale : échanger des informations (se présenter, répondre à une question)
+      const T = [['How old are you?', "I'm eleven.", "How old are you? demande l'âge : I'm + nombre.", 'age'], ["What's your name?", 'My name is Tom.', "What's your name? demande le prénom : My name is…", 'name'],
+        ['Where are you from?', "I'm from Scotland.", "Where are you from? demande le pays d'origine : I'm from + pays.", 'place'], ['Where do you live?', 'I live in London.', 'Where do you live? demande la ville : I live in + ville.', 'place'],
+        ['How are you?', "I'm fine, thank you.", 'How are you? demande des nouvelles : I\'m fine, thank you.', 'feel'], ['Have you got a pet?', 'Yes, I have got a dog.', 'Have you got…? se répond avec have got.', 'yes'],
+        ["What's your favourite colour?", "It's blue.", 'What… favourite colour? demande une couleur : It\'s + couleur.', 'thing'], ['Can you swim?', 'Yes, I can.', 'Can you…? se répond avec can : Yes, I can.', 'yes'],
+        ['Do you like pizza?', 'Yes, I do.', 'Do you like…? se répond avec do : Yes, I do.', 'yes'], ['When is your birthday?', "It's in May.", 'When is your birthday? demande une date : It\'s in + mois.', 'time']];
+      const t = r.pick(T), wrong = r.sample(T.filter(x => x[3] !== t[3]), 3).map(x => x[1]);
+      const listen = lvl >= 3;
+      return choice('int.ask', listen ? 'Écoute la question et choisis la réponse.' : 'Réponds à ton camarade.', listen ? '🔊' : `— ${t[0]}`, t[1], r.shuffle([t[1], ...wrong]),
+        { say: listen ? t[0] : `${t[0]} ${t[1]}`, ...(listen ? { listen: 1 } : {}), why: t[2] }); },
     (r) => { // programme 6e, axe 1 : nationalités
       const T = [['England', 'English', 'anglais'], ['France', 'French', 'français'], ['Spain', 'Spanish', 'espagnol'], ['Italy', 'Italian', 'italien'], ['Scotland', 'Scottish', 'écossais'], ['Wales', 'Welsh', 'gallois'], ['Ireland', 'Irish', 'irlandais'], ['the USA', 'American', 'américain'], ['Germany', 'German', 'allemand'], ['China', 'Chinese', 'chinois']];
       const t = r.pick(T), nm = r.pick(['Tom', 'Lily', 'Sam', 'Amelia', 'Leo']);
@@ -494,6 +504,14 @@ const EXTRA = {
       return choice(`vd:v1.${trap}`, `Lis la description. ${q}`, en, a, r.shuffle(uniq(o)), { say: en, why }); },
   ],
   v2: [
+    (r) => { // attendus de 6e, interaction orale : établir un contact, réagir, faire répéter
+      const T = [['Tu arrives en classe le matin.', 'Good morning!', 'contact', 'Good morning : bonjour, le matin.'], ['Tu quittes tes amis après les cours.', 'Goodbye! See you tomorrow.', 'contact', 'Goodbye, see you tomorrow : au revoir, à demain.'],
+        ['Ton ami te présente sa sœur.', 'Nice to meet you!', 'contact', 'Nice to meet you : enchanté, enchantée.'], ['Ta grand-mère t\'offre un cadeau.', 'Thank you very much!', 'react', 'Thank you very much : merci beaucoup.'],
+        ['Ton équipe gagne le match.', 'Yes! We won!', 'react', 'We won : nous avons gagné (prétérit de win).'], ['Ton ami a une bonne note.', 'Well done!', 'react', 'Well done : bravo.'],
+        ['Tu as mal compris la question du professeur.', 'Can you repeat, please?', 'clarify', 'Can you repeat, please? : peux-tu répéter, s\'il te plaît ?'], ['Tu cherches le sens d\'un mot.', 'What does it mean?', 'clarify', 'What does it mean? : qu\'est-ce que ça veut dire ?'],
+        ['Le professeur parle trop vite.', 'Can you speak slowly, please?', 'clarify', 'Can you speak slowly, please? : peux-tu parler lentement, s\'il te plaît ?']];
+      const t = r.pick(T), wrong = r.sample(T.filter(x => x[2] !== t[2]), 3).map(x => x[1]);
+      return choice('int.' + t[2], 'Que dis-tu ?', t[0], t[1], r.shuffle([t[1], ...wrong]), { say: t[1], why: t[3] }); },
     (r) => { // attendus de 6e, phonologie : l'intonation distingue la question de l'affirmation
       const S = ["You're tired", 'She likes pizza', "It's raining", 'You have a dog', "He's at school", "They're French", "You're ready", 'Tom plays the guitar'];
       const s = r.pick(S), q = r() < .5, A = '↗ question', B = '↘ affirmation';
@@ -539,6 +557,12 @@ const EXTRA = {
       const t = r.pick(T); return choice('vs:v3.act', 'Trouve la traduction.', t[0], t[1], r.shuffle(uniq([t[1], ...r.sample(T.map(x => x[1]).filter(x => x !== t[1]), 2)])), { say: t[0] }); },
   ],
   v4: [
+    (r) => { // attendus de 6e, compréhension de l'oral : suivre le fil d'une histoire simple
+      const S = ['Once upon a time, a brave heroine left her village on a long journey.', 'She walked into dark woods full of strange noises.', 'There, she met a small creature with blue wings.',
+        'An evil villain wanted to destroy the little creature.', 'The heroine was frightened, but she fought the villain.', 'In the end, she saved the creature and went home.'];
+      const k = r.int(0, S.length - 2), others = r.sample(S.filter((_, i) => i !== k && i !== k + 1), 2);
+      return choice('co.tale', 'Écoute le passage du conte, puis choisis la phrase qui suit.', '🔊', S[k + 1], r.shuffle([S[k + 1], ...others]),
+        { say: S[k], listen: 1, why: `Le conte suit l'ordre des événements : « ${S[k]} » puis « ${S[k + 1]} »` }); },
     (r) => { // programme 6e : coordination et connecteurs du récit
       const T = [['I like cats ___ dogs.', 'and', 'ajoute'], ['I like cats ___ I don\'t like dogs.', 'but', 'oppose'], ['Do you want tea ___ juice?', 'or', 'propose un choix'], ['___, the prince opened the door. Then he saw the dragon.', 'First', 'ouvre le récit'], ['First, she woke up. ___, she ran to the castle.', 'Then', 'enchaîne l\'étape suivante'], ['It was raining, ___ we stayed at home.', 'so', 'donne la conséquence']];
       const t = r.pick(T);
@@ -557,6 +581,10 @@ const EXTRA = {
       const t = r.pick(T); const FRT = { journey: 'voyage', woods: 'bois', creature: 'créature', destroy: 'détruire', frightened: 'effrayée', saved: 'a sauvé' }; return choice('vs:v4.tale', 'Complète le conte.', t[0], t[1], r.shuffle(t[2]), { say: t[0].replace('___', t[1]), why: `${t[1]} = ${FRT[t[1]]} : le seul mot qui donne une phrase logique.` }); },
   ],
   v5: [
+    (r) => { // attendus de 6e, compréhension de l'oral : comprendre une consigne et agir
+      const T = [['Sit down!', 'Assieds-toi !'], ["Don't move!", 'Ne bouge pas !'], ['Listen!', 'Écoute !'], ["Don't talk!", 'Ne parle pas !'], ['Stand up!', 'Lève-toi !'], ["Don't laugh!", 'Ne ris pas !'], ['Sing!', 'Chante !'], ["Don't look at the audience!", 'Ne regarde pas le public !']];
+      const t = r.pick(T);
+      return choice('co.cmd', 'Écoute la consigne : que fais-tu ?', '🔊', t[1], opts(r, t[1], T.map(x => x[1]), 4), { say: t[0], listen: 1, why: `${t[0]} = ${t[1]}` }); },
     (r) => { // programme 6e : impératif affirmatif et négatif (indications de scène)
       const T = [['Assieds-toi !', 'Sit down!'], ['Ne bouge pas !', "Don't move!"], ['Écoute !', 'Listen!'], ['Ne parle pas !', "Don't talk!"], ['Lève-toi !', 'Stand up!'], ['Ne ris pas !', "Don't laugh!"], ['Chante !', 'Sing!'], ['Ne regarde pas le public !', "Don't look at the audience!"]];
       const t = r.pick(T), neg = t[1].startsWith("Don't"), base = neg ? t[1].slice(6) : t[1];
