@@ -1,4 +1,6 @@
-# Appli trilingue : français, anglais, hongrois
+# LingoRhogo, appli trilingue : français, anglais, hongrois
+
+Nom décidé par Mauk Tenieb le 30 nov. 2026 : LingoRhogo.
 
 Décision de Mauk Tenieb du 30 nov. 2026 : l'appli enseigne trois langues, le français, l'anglais et le hongrois. Chaque élève apprend l'une d'elles depuis une autre, et l'écran parle la langue de l'élève. Les niveaux suivent les classes du collège du pays de l'élève, dans l'Union européenne.
 

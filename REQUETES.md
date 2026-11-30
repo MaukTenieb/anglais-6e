@@ -4,6 +4,7 @@ Liste vivante des demandes de Mauk Tenieb sur l'appli, avec la preuve de leur é
 
 | Demande | État | Preuve |
 |---|---|---|
+| Le programme s'appelle LingoRhogo (décision de Mauk Tenieb, 30 nov. 2026) | à faire | nom à porter dans le titre de la page, le logo, docs/TRILINGUE.md et le briefing ; nom du dépôt et adresse du site à trancher avec Mauk Tenieb |
 | Français de l'interface soumis à Boileau | fait | passes Boileau des 29 nov. ; aucune formule mise en scène dans js/app.js |
 | Masculin et féminin français acceptés pour les mots anglais neutres | fait | `tests/validate.mjs`, 0 défaut |
 | Pictos plutôt que texte | fait | js/picto.js |
